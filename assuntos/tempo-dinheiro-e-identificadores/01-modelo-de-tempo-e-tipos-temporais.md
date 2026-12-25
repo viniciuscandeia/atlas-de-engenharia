@@ -30,9 +30,9 @@ relacionados: [tempo-dinheiro-e-identificadores/02-fusos-horarios-e-horario-de-v
 
 **Escalas de tempo e época.**
 
-- O **tempo universal coordenado (UTC)** é a escala civil de referência: segue o tempo atômico, mas recebe **segundos intercalares** para ficar próximo da rotação da Terra. Um dia UTC pode ter 86.399, 86.400 ou 86.401 segundos; o segundo intercalar é escrito como 23:59:60. Anúncios vêm com poucos meses de antecedência, então a distância exata em segundos entre um instante atual e outro distante no futuro não é computável.
-- O **tempo atômico internacional (TAI)** é contínuo, sem intercalares: diferença para UTC cresce de forma discreta.
-- Muitos sistemas de computação usam uma contagem que ignora segundos intercalares (cada dia = 86.400 s). Consequência prática: ao tratar a contagem como "segundos físicos", há erro de até alguns segundos acumulados; para o domínio de negócio isso quase sempre é irrelevante, mas deve ser uma escolha consciente. A sincronização de relógios físicos e sua incerteza ficam em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/) e [05-relogio-como-dependencia](./05-relogio-como-dependencia.md).
+- O **tempo universal coordenado (UTC)** é a escala civil de referência: anda no ritmo do tempo atômico e difere dele por um número inteiro de segundos. Entre 1972 e 2016 recebeu 27 **segundos intercalares**, todos positivos, para ficar próximo da rotação da Terra; cada um é escrito como 23:59:60 e deu 86.401 segundos ao seu dia. Isso acaba: a CGPM decidiu em 2026 que o UTC passa a ser contínuo em 20 de maio de 2027, com tolerância |UT1−UTC| de até 3 600 s, e a base pública de fusos já trata a tabela como encerrada. O cuidado que resta é com o passado: carimbos `23:59:60` em dados antigos e contagens que incluem ou ignoram os 27.
+- O **tempo atômico internacional (TAI)** é contínuo, sem intercalares: está 37 s à frente do UTC desde 2017.
+- Muitos sistemas de computação usam uma contagem que ignora segundos intercalares (cada dia = 86.400 s). Consequência prática: ao tratar a contagem como "segundos físicos", há erro de até 27 segundos entre instantes de 1972 a 2016; para o domínio de negócio isso quase sempre é irrelevante, mas deve ser uma escolha consciente. A sincronização de relógios físicos e sua incerteza ficam em [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/) e [05-relogio-como-dependencia](./05-relogio-como-dependencia.md).
 - A **época de referência** é a origem arbitrária da contagem. Instantes antes dela são negativos. Contagens numéricas só são interoperáveis se a época e a unidade forem documentadas no contrato.
 - Calendários: a maior parte dos sistemas usa o calendário gregoriano proléptico (regras atuais estendidas ao passado). Para datas históricas ou outros calendários, a conversão passa por uma contagem fixa de dias (número de dia sequencial) comum a todos os calendários.
 
@@ -213,6 +213,8 @@ Casos de teste mínimos: `adjacentes([01/01,01/02),[01/02,01/03))` verdadeiro; m
 
 **Sites/guias de referência**
 
+- BIPM, Resolução 5 da 28ª CGPM (2026) — https://www.bipm.org/en/cgpm-2026/resolution-5 — embasa: UTC contínuo a partir de 20 de maio de 2027, |UT1−UTC| de até 3 600 s, continuidade por vários séculos.
+- IANA, tabela de segundos intercalares da base de fusos — https://data.iana.org/time-zones/data/leapseconds — embasa: 27 segundos intercalares, todos positivos, o último em 31/12/2016; tabela encerrada, sem novos previstos. A lista derivada em https://data.iana.org/time-zones/data/leap-seconds.list embasa TAI−UTC de 37 s desde 1º/1/2017.
 - Noda Time, *Core concepts* — https://nodatime.org/3.1.x/userguide/concepts — embasa: instante, duração, período, tipos locais, com deslocamento e com zona e o uso de cada um.
 - Documentação da API de data e hora do JDK 8 (pacote java.time), *package summary* — https://docs.oracle.com/javase/8/docs/api/java/time/package-summary.html — embasa: escolha entre tipos locais, instante e com zona, preferir o tipo mais simples, ano-mês e mês-dia, datas como objetos ISO no modelo de dados.
 - TC39, documentação da proposta Temporal — https://tc39.es/proposal-temporal/docs/ — embasa: separação entre tipos exatos e tipos "planos", duração sem balanceamento automático, ambiguidade ao converter tipo plano em exato.

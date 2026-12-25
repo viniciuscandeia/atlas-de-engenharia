@@ -41,7 +41,7 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 3. **DEVE** tratar tamanho de página omitido ou zero como "usar o padrão" (sem erro), valor acima do máximo como "reduzir ao máximo" e valor negativo como erro de validação do cliente. Porque: comportamento previsível e tolerante evita falhas por diferença de limite entre versões; negativo é erro inequívoco ([formato de erro](./10-formato-de-erro.md)).
 4. **DEVE** documentar que o servidor pode devolver menos itens que o pedido, inclusive zero, mesmo havendo mais dados; o único sinal de fim é a ausência do cursor/indicador de continuação. Porque: filtros aplicados após a leitura, limites de tempo e itens ocultos por permissão tornam páginas curtas legítimas; cliente que usa "página curta = fim" perde dados.
 5. **DEVE** definir uma ordenação **total e determinística** para toda coleção paginada: as chaves de ordenação do cliente (ou o padrão do servidor) mais um critério de desempate único e imutável (normalmente o identificador do recurso) como última chave. Porque: sem desempate, itens com chave igual saem em ordem arbitrária entre chamadas e páginas se sobrepõem ou pulam itens.
-6. **DEVE** usar a mesma direção de comparação em todas as chaves da cláusula de continuação que a direção da ordenação, e inverter *todas* as comparações e direções ao paginar para trás. Porque: misturar direções ou inverter parcialmente quebra a equivalência com a ordem total.
+6. **DEVE** usar em cada chave da continuação a direção da ordenação dela, e inverter *todas* as comparações e direções ao paginar para trás. Com direções mistas (`a asc, b desc`), **DEVE** usar a forma expandida por chave (`a > :a OU (a = :a E b < :b)`), nunca comparação de tuplas. Porque: a comparação de tuplas aplica um único sentido a todas as chaves, e inverter parcialmente quebra a equivalência com a ordem total.
 7. **DEVE** tornar o cursor opaco: string segura para URL, sem estrutura documentada, que o cliente só recebe e devolve inalterado. Porque: opacidade permite trocar a técnica, os campos e a codificação sem quebrar clientes. Codificação reversível simples (Base64 de texto legível) **não** conta como opacidade; clientes a decodificam e passam a depender dela.
 8. **DEVE** tratar o cursor como indicação de **onde continuar**, nunca como autorização: autenticar e autorizar a cada requisição, com ou sem cursor, e nunca incluir dados sensíveis legíveis no token. Porque: o cursor circula em URLs, logs e histórico e pode ser copiado ou forjado.
 9. **DEVE** assinar ou proteger contra adulteração (assinatura ou autenticação) todo cursor que codifique valores usados diretamente em consultas, e validar seu conteúdo como entrada não confiável (tipos, faixas, parametrização da consulta). Porque: cursor forjado é entrada controlada pelo atacante e vetor de injeção ou de enumeração fora do escopo permitido.
@@ -62,6 +62,9 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 24. **EVITAR** aceitar `tamanho` e `cursor` e **também** número de página no mesmo endpoint sem regra de precedência. Porque: combinações ambíguas geram resultados imprevisíveis; rejeitar a combinação.
 25. **EVITAR** oferecer salto arbitrário (`página = 5000`) a clientes máquina a máquina. Porque: salto é caro e raramente necessário para quem consome tudo em sequência; reserve-o para interfaces humanas com volume limitado.
 26. **EVITAR** paginar em memória no servidor após carregar todo o conjunto, exceto para coleções comprovadamente pequenas. Porque: preserva a forma do contrato, mas não protege o recurso que a paginação deveria proteger.
+27. **DEVE** paginar só por chaves não nulas, ou tratar o nulo na continuação (predicado por caso ou chave derivada não nula). Porque: comparar com nulo resulta em desconhecido, e as linhas com nulo somem das páginas seguintes sem erro.
+28. **DEVE** gravar no cursor o valor da chave com a precisão exata do armazenamento. Porque: truncar microssegundos para milissegundos no token repete ou pula itens no limite da página.
+29. **DEVE**, quando o cliente guarda o cursor e volta depois para buscar o que mudou (sincronização incremental), ordenar por uma posição que respeite a ordem de commit (posição no log de mudanças) ou parar a leitura antes da transação aberta mais antiga; e **DEVERIA** oferecer reconciliação periódica. Porque: identificador e carimbo são gerados antes do commit; a transação que confirma depois com valor menor fica atrás do cursor e nunca é entregue.
 
 ## Decisões
 
@@ -69,7 +72,8 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 |---|---|---|
 | A coleção cresce sem limite ou recebe escrita frequente | Cursor opaco por conjunto de chaves | Coleção pequena e quase estática: deslocamento é aceitável, ainda sob cursor opaco |
 | O cliente humano precisa saltar para a página N e o volume é limitado | Deslocamento/página, com contagem e ordenação total, documentando instabilidade | Cursor, com navegação sequencial apenas |
-| O cliente consome tudo em sequência (sincronização, integração) | Cursor opaco, avanço apenas | — |
+| O cliente percorre a coleção uma vez, do início ao fim (exportação, carga inicial) | Cursor opaco, avanço apenas | — |
+| O cliente retoma do último cursor para buscar novidades (sincronização incremental) | Ordem por posição de commit ou leitura com margem atrás da transação aberta mais antiga, mais reconciliação: ver [captura de mudanças](../banco-de-dados/23-cdc-captura-de-mudancas.md), [marca d'água](../componentes-comuns-de-produto/08-sincronizacao-e-reindexacao-do-indice.md) e [sincronização incremental](../integracao-e-legado/10-polling-e-sincronizacao-incremental.md) | Cursor por criação ou identificador só se a perda ocasional for aceitável e documentada |
 | A navegação precisa de "voltar" | Cursor bidirecional (cursor do anterior, comparações invertidas) ou pilha de cursores no cliente | Apenas avançar, se voltar for desnecessário |
 | A ordenação é por coluna não única | Acrescentar desempate único e imutável como última chave | Nunca paginar sem desempate |
 | A ordenação usa campo que pode mudar durante a leitura | Aceitar a limitação e documentar, ou ordenar por campo imutável (criação, identificador sequencial) | Usar snapshot |
@@ -77,7 +81,7 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 | O cliente pede contagem total | Opt-in explícito, estimativa quando o custo for alto, cap ("mais de N") | Omitir; devolver apenas indicador "há mais" |
 | O cliente só precisa saber se há mais | Leitura antecipada de `n + 1` | — |
 | O endpoint existe sem paginação | Introduzir paginação compatível (ver "Migração") | Endpoint novo versionado, se o contrato antigo for inviável |
-| O armazenamento não suporta comparação de tuplas | Reescrever a continuação com comparações escalares (`a < x OR (a = x AND b < y)`) com predicado redundante para guiar o índice | Usar comparação de tuplas |
+| O armazenamento não suporta comparação de tuplas, ou as chaves têm direções diferentes | Reescrever a continuação com comparações escalares (`a < x OU (a = x E b < y)`), com predicado redundante para guiar o índice | Usar comparação de tuplas |
 | O conjunto de resultados cruza fragmentos/shards | O cursor codifica uma posição por fragmento | Ordenação global por chave única, mesclando |
 | A API é de consulta em grafo | Convenção de conexões com cursor por aresta (ver [05](./05-apis-de-consulta-em-grafo.md)) | Parâmetros e campos da API de recursos |
 
@@ -107,7 +111,10 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 **Ao revisar**
 
 - [ ] A última chave de `ORDER BY` é única? Rodar listagem completa com escritas simultâneas e verificar ausência de duplicatas dos itens estáveis.
-- [ ] A consulta de continuação usa as mesmas direções da ordenação e funciona com índice (plano sem varredura e descarte).
+- [ ] A consulta de continuação usa as mesmas direções da ordenação (forma expandida se forem mistas) e funciona com índice (plano sem varredura e descarte).
+- [ ] Nenhuma chave de ordenação admite nulo, ou a continuação trata o nulo; há teste com linhas nulas no limite da página.
+- [ ] O cursor guarda as chaves com a precisão do armazenamento.
+- [ ] Endpoint usado para sincronização incremental tem teste com transação que confirma fora da ordem dos identificadores.
 - [ ] Nenhum cálculo de contagem total é executado por padrão.
 - [ ] Cursor é opaco, assinado ou validado, e vinculado ao contexto; nada sensível legível.
 - [ ] Última página não devolve cursor; página vazia legítima não é tratada como fim pelo cliente de referência.
@@ -134,6 +141,7 @@ Relação entre elas: conjunto de chaves é uma estratégia de **execução** (a
 | Cursor com TTL implícito que apaga após horas sem aviso | TTL documentado + erro específico de expiração |
 | Parâmetros de paginação diferentes por endpoint | Padronizar nomes e envelope em toda a API |
 | Páginas fundas disparam alertas de CPU e abuso | Teto de profundidade (deslocamento) ou migrar para cursor |
+| Integração incremental perde registros sem erro | Ordenar por posição de commit ou manter margem atrás da transação aberta mais antiga; reconciliar |
 | Ordenação por campo mutável gera duplicatas | Ordenar por campo imutável ou usar snapshot |
 | Voltar página produz ordem diferente | Inverter todas as chaves e depois reverter o bloco para a ordem de exibição |
 
@@ -182,7 +190,7 @@ função listar(cliente, tamanho, cursor):
     há_mais = tamanho(linhas) > tamanho
     itens = primeiros tamanho de linhas
     proximo = se há_mais
-              então codificar(assinar({criado_em: ultimo(itens).criado_em,
+              então codificar(assinar({criado_em: ultimo(itens).criado_em,   // precisão da coluna
                                        id: ultimo(itens).id,
                                        contexto: hash(cliente, ordem), v: 1}))
               senão ausente
@@ -201,9 +209,10 @@ função listar(cliente, tamanho, cursor):
 **Migração de endpoint sem paginação.**
 
 ```
-Fase 1 (aditiva): aceitar tamanho/cursor opcionais. Sem tamanho: devolver até um limite
-                  padrão amplo (documentado) e emitir proximo_cursor quando houver mais.
-                  Anunciar a mudança de comportamento; informar o limite em cabeçalho/campo.
+Fase 1: aceitar tamanho/cursor opcionais. Sem tamanho: devolver até um limite padrão amplo
+        (documentado) e emitir proximo_cursor quando houver mais.
+        Só é aditiva se o limite passar da maior coleção existente por consumidor (medir antes);
+        se truncar alguém, é mudança incompatível: seguir [16] e [17].
 Fase 2: medir clientes que ignoram proximo_cursor (resposta truncada sem consumir cursor).
 Fase 3: baixar o limite padrão em etapas, com aviso (ver [14] e [17]).
 Fase 4: cursor interno passa de {deslocamento} para {chaves}; o contrato não muda.
@@ -232,6 +241,7 @@ Fase 4: cursor interno passa de {deslocamento} para {chaves}; o contrato não mu
 
 **Sites/guias de referência**
 
+- PostgreSQL, documentação, *Row and Array Comparisons* — https://www.postgresql.org/docs/current/functions-comparisons.html — embasa: comparação de linhas da esquerda para a direita com um só operador, resultado desconhecido quando o par decisivo contém nulo.
 - Google AIP-158, Pagination — https://google.aip.dev/158 — embasa: tamanho de página opcional com padrão e máximo, tratamento de negativo, tokens opacos e não autorizadores, sinal de fim por token vazio, contagem total opcional/estimativa, expiração de token, paginação desde o início por compatibilidade, erro por argumentos alterados.
 - Microsoft REST API Guidelines (Azure) — https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md — embasa: link absoluto para o próximo, omissão na última página, evitar contagem total por custo, documentar possível duplicação ou salto, paginação não retroativa.
 - Documentação de API da Stripe, Pagination — https://docs.stripe.com/pagination e https://docs.stripe.com/api/pagination — embasa: cursor ancorado em identificador (para frente e para trás, mutuamente exclusivos), tamanho padrão 10 e máximo 100, indicador "há mais", iteração automática, ordem reversa cronológica.

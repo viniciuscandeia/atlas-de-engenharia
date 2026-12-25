@@ -33,7 +33,7 @@ relacionados: [arquitetura-de-clientes/10-estrategias-de-renderizacao, arquitetu
 
 **Custo de JavaScript.** Byte por byte, JavaScript custa muito mais que imagem ou HTML: além do download, há parse, compilação e execução, e o custo de CPU é multiplicado em aparelhos baixos (a mesma carga levou de 3 a 6 vezes mais em aparelhos de entrada que em topo de linha). Parse e compilação melhoraram e saem em parte da thread principal; download e execução dominam o custo atual.
 
-**Dispositivo e rede de referência.** O orçamento só faz sentido contra um alvo explícito. Referência global recente: celular de ~US$ 350 (classe intermediária de 2020-2021), desktop com CPU de entrada e até 8 GB de RAM, rede de percentil 75 de ~7 Mbps de descida, ~1,4 Mbps de subida e ~94 ms de RTT. A referência histórica do modelo RAIL era celular intermediário em 3G lenta (400 ms de RTT, 400 kbps), hoje conservadora. A conexão efetiva costuma ser pior que o rótulo da rede.
+**Dispositivo e rede de referência.** O orçamento só faz sentido contra um alvo explícito. Referência global da edição de 2026: celular intermediário só com 4G, notebook com CPU de entrada, rede de 9 Mbps de descida, 3 Mbps de subida e 100 ms de RTT. A série é revista periodicamente: releia a edição vigente antes de fixar números. A referência histórica do modelo RAIL era celular intermediário em 3G lenta (400 ms de RTT, 400 kbps), hoje conservadora. A conexão efetiva costuma ser pior que o rótulo da rede.
 
 ## Regras
 
@@ -88,10 +88,10 @@ Orçamentos de bytes comprimidos para a primeira carga, sob a referência global
 
 | Meta de carga | Perfil | Total | Marcação, imagens, fontes | JS |
 |---|---|---|---|---|
-| 3 s | Pesado em JS | ~730 KiB | ~365 KiB | ~365 KiB |
-| 3 s | Centrado em marcação | ~1,4 MiB | ~1,3 MiB | ~75 KiB |
-| 5 s | Pesado em JS | ~1,3 MiB | ~650 KiB | ~650 KiB |
-| 5 s | Centrado em marcação | ~2,5 MiB | ~2,4 MiB | ~100 KiB |
+| 3 s | Pesado em JS | ~1,2 MiB | ~0,6 MiB | ~0,6 MiB |
+| 3 s | Centrado em marcação | ~2,0 MiB | ~1,7 MiB | ~0,3 MiB |
+| 5 s | Pesado em JS | ~2,3 MiB | ~1,15 MiB | ~1,15 MiB |
+| 5 s | Centrado em marcação | ~3,7 MiB | ~3,2 MiB | ~0,6 MiB |
 
 Ponto de partida antigo e mais austero: até 170 KB comprimidos de recursos críticos, interativo em até 5 s em rede lenta.
 
@@ -184,16 +184,16 @@ Esquema neutro de orçamento (arquivo de configuração versionado, verificado n
 ```
 orcamento:
   referencia:
-    dispositivo: "celular intermediário (~US$350)"
-    rede: { descida_mbps: 7, rtt_ms: 94 }
+    dispositivo: "celular intermediário, só 4G"
+    rede: { descida_mbps: 9, subida_mbps: 3, rtt_ms: 100 }   # edição de 2026; rever a cada edição
     percentil: 75
   metas:
     LCP_s: 2.5
     INP_ms: 200
     CLS: 0.1
   bytes_comprimidos_primeira_carga:
-    js_total_kib: 365
-    marcacao_imagens_fontes_kib: 365
+    js_total_kib: 630
+    marcacao_imagens_fontes_kib: 630
     fontes_familias_max: 2
     requisicoes_origens_externas_max: 5
   terceiros:
@@ -242,7 +242,7 @@ Esquema de reserva de espaço e prioridade para o elemento do LCP:
 
 **Blogs**
 
-- Alex Russell, *The Performance Inequality Gap, 2024* — https://infrequently.org/2024/01/performance-inequality-gap-2024/ — embasa: dispositivo e rede de referência, tabela de orçamentos em bytes, JS custa mais por byte.
+- Alex Russell, *The Performance Inequality Gap, 2026* — https://infrequently.org/2025/11/performance-inequality-gap-2026/ — embasa: dispositivo e rede de referência, tabela de orçamentos em bytes, JS custa mais por byte.
 - Harry Roberts, *CSS and Network Performance* — https://csswizardry.com/2018/11/css-and-network-performance/ — embasa: CSS bloqueia renderização, CSS crítico, mídia, evitar importação, ordem de script e CSS.
 
 **Sites/guias de referência**

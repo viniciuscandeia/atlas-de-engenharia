@@ -190,14 +190,24 @@ repositorio_pedidos:                                      # fonte única de verd
 # 4. Fronteira de confiança
 função confirmar_pedido(cmd):
   # cliente
+  se envio_em_curso: retornar                               # duplo toque
   se campos_invalidos(cmd): mostrar_erro(); retornar        # conveniência
+  # uma chave por intenção, gravada com o comando antes do primeiro envio; já existe? usa a que está lá
+  intencao = armazenamento_local.criar_ou_ler(cmd.id_pedido, { cmd, chave: nova_chave_de_idempotencia() })
   mostrar_estado("enviando")                                # resposta visual imediata
-  resposta = servidor.confirmar(cmd, versao_cliente)
+  resposta = servidor.confirmar(intencao.cmd, intencao.chave, versao_cliente)
   # servidor (autoridade)
-  #   valida identidade, permissão, preço, estoque, limites
+  #   valida identidade, permissão, preço, estoque, limites; reconhece a chave repetida
   #   rejeita versao_cliente < versao_minima com orientação de atualização
-  se resposta.erro_de_rede: mostrar_estado("falha", acao="tentar de novo"), manter dados locais
-  senão: atualizar repositorio_pedidos com resposta.pedido  # estado desce, evento subiu
+  se resposta.sucesso:
+    apagar(intencao); atualizar repositorio_pedidos com resposta.pedido   # estado desce, evento subiu
+  senão se resposta não chegou, é 429 ou 5xx, ou code == "OPERACAO_EM_ANDAMENTO":
+    mostrar_estado("sem confirmação", acao="tentar de novo")  # resultado desconhecido: mesmo comando, mesma chave
+  senão se resposta.code == "CLIENTE_VERSAO_NAO_SUPORTADA":
+    mostrar_tela_de_atualizacao()                           # a intenção fica guardada
+  senão:
+    apagar(intencao); mostrar_erro(resposta)                # recusa definitiva: corrigir e enviar com chave nova
+  # aplicativo fechado no meio: ao reabrir, a intenção guardada aparece como "sem confirmação"
 
 # 5. Mecanismos de correção prontos antes do lançamento
 configuracao_remota: { funcionalidade_X: ligada|desligada, versao_minima: N }

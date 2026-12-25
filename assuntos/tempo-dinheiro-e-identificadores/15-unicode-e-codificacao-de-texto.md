@@ -181,9 +181,9 @@ Pseudocódigo. Estrutura de contrato, truncamento seguro e política de erro. Os
 # Contrato do campo (uma definição, compartilhada por interface, serviço e armazenamento)
 campo "titulo":
   codificacao            = UTF-8
-  limite_bytes           = 255      # armazenamento e protocolo
   limite_grafemas        = 60       # experiência do usuário
-  limite_pontos_por_grafema = 16    # impede cluster patológico
+  limite_pontos_por_grafema = 16    # impede cluster patológico; emoji padronizado chega a 10 pontos
+  limite_bytes           = 3840     # armazenamento e protocolo: 60 × 16 × 4 (regra 14)
   categorias_proibidas   = [controle_C0_C1 (exceto tab/LF onde permitido), direcionais, tag, ZWSP, U+FEFF no meio]
 
 # Decodificação na fronteira
@@ -208,12 +208,13 @@ funcao validar(titulo, contrato):
 
 # Truncamento seguro (exibição), nunca no armazenamento de dado de negócio
 funcao truncar_para_exibir(texto, max_grafemas, max_bytes):
+  se contar_grafemas(texto) <= max_grafemas e bytes_utf8(texto) <= max_bytes: retorna texto   # cabe inteiro
   saida = ""
   para cada g em segmentar_grafemas(texto):
     se contar_grafemas(saida) + 1 > max_grafemas - 1: break      # reserva a reticência
     se bytes_utf8(saida) + bytes_utf8(g) > max_bytes - bytes_utf8("…"): break
     saida = saida + g
-  retorna (saida + "…") se saida != texto senão texto
+  retorna saida + "…"
 
 # Corte em bytes sem partir ponto de código (dado, protocolo)
 funcao cortar_bytes_utf8(bytes, max):
@@ -228,6 +229,8 @@ funcao cortar_bytes_utf8(bytes, max):
 afirmar tamanho_em_bytes_utf8("é") == 2 e contar_grafemas("é") == 1
 afirmar contar_grafemas("é") == 1 e pontos("é") == 2
 afirmar contar_grafemas(emoji_composto_zwj) == 1 e pontos(emoji_composto_zwj) > 1
+afirmar validar(repetir(emoji_composto_zwj, 60), titulo) passa           # 60 × 17 bytes = 1020
+afirmar truncar_para_exibir(repetir("a", 60), 60, 3840) == repetir("a", 60)   # exatamente no limite
 afirmar decodificar([C2, 41, 42], SUBSTITUIR) == "�" + "A" + "B"
 afirmar decodificar([C0, 80], REJEITAR) falha          # sobrelongo
 afirmar decodificar([ED, A0, 80], REJEITAR) falha      # substituto codificado
@@ -238,7 +241,7 @@ afirmar decodificar([ED, A0, 80], REJEITAR) falha      # substituto codificado
 **Livros**
 
 - Victor Stinner, *Programming with Unicode* (publicado abertamente online), capítulos 3 (definições, mojibake), 7 (BOM, pares substitutos), 14 (problemas de decodificadores não estritos e segurança) — https://unicodebook.readthedocs.io/definitions.html e https://unicodebook.readthedocs.io/issues.html (índice: https://unicodebook.readthedocs.io/) — embasa: definição de mojibake (bytes decodificados com a codificação errada ou concatenação de codificações), rejeição de sobrelongos e substitutos, validar depois de decodificar.
-- The Unicode Standard (Unicode Consortium), capítulo 3 (Conformance), definições D76 (valor escalar), C9/C10 (tratamento de sequências mal formadas), Tabela 3-7 (UTF-8 bem formado), substituição por subparte máxima — https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/ — embasa: UTF-8 bem formado, política de substituição por U+FFFD, proibição de tratar sequências mal formadas como caracteres.
+- The Unicode Standard (Unicode Consortium), capítulo 3 (Conformance), definições D76 (valor escalar), C9/C10 (tratamento de sequências mal formadas), Tabela 3-7 (UTF-8 bem formado), substituição por subparte máxima — https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/ — embasa: UTF-8 bem formado, política de substituição por U+FFFD, proibição de tratar sequências mal formadas como caracteres.
 
 **Artigos/papers**
 
@@ -254,6 +257,7 @@ afirmar decodificar([ED, A0, 80], REJEITAR) falha      # substituto codificado
 
 **Sites/guias de referência**
 
+- Unicode, *Emoji ZWJ Sequences for UTS #51*, versão 18.0 — https://www.unicode.org/Public/emoji/latest/emoji-zwj-sequences.txt — embasa: a maior sequência recomendada tem 10 pontos de código (35 bytes em UTF-8).
 - UTF-8 Everywhere — https://utf8everywhere.org/ — embasa: UTF-8 como padrão, limites de campo em unidades de código, grafemas para cursor/seleção, UTF-16 não é largura fixa, conversão apenas na fronteira, BOM não recomendado em UTF-8.
 - Unicode FAQ: UTF-8, UTF-16, UTF-32 & BOM — https://www.unicode.org/faq/utf_bom.html — embasa: tamanhos das formas, ordem de bytes e bytes de BOM, substitutos isolados inválidos, não caracteres válidos, uso de U+2060.
 - WHATWG Encoding Standard — https://encoding.spec.whatwg.org/ — embasa: exigir UTF-8, prioridade do BOM sobre o rótulo, decodificação com substituição ou falha, rótulos legados mapeados para uma codificação única.

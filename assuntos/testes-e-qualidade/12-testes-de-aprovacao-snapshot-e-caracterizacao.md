@@ -61,7 +61,7 @@ relacionados: [testes-e-qualidade/01-fundamentos-de-testes-e-qualidade, testes-e
 13. **DEVERIA** medir se as entradas exercitam o código (cobertura de linhas e ramos durante a captura) e complementar com sabotagem ou mutação (ver [testes de mutação](./16-testes-de-mutacao.md)). Porque: captura em massa sem cobertura dá falsa segurança.
 14. **DEVERIA** descartar ou promover para asserção explícita um teste de caracterização quando a regra for entendida e confirmada. Porque: a caracterização é andaime temporário; o conhecimento confirmado merece teste que explique a intenção.
 15. **EVITAR** aprovar por reflexo a diferença que "parece pequena". Porque: o hábito de aprovar sem ler é o modo de falha dominante da técnica.
-16. **EVITAR** guardar como referência saída com dados pessoais ou segredos reais. Porque: a referência é versionada e amplamente copiada; use dados sintéticos (ver [dados de teste](./13-dados-de-teste.md)).
+16. **EVITAR** guardar como referência saída com dados pessoais ou segredos reais. Dado derivado de produção, mesmo pseudonimizado, também não entra em referência versionada. Porque: a referência fica no repositório, é amplamente copiada e escapa de pedido de exclusão; use dados sintéticos (ver [dados de teste](./13-dados-de-teste.md)).
 17. **EVITAR** usar snapshot como único teste de uma regra de negócio importante. Porque: o teste prova "não mudou", não "está certo"; combine com asserções explícitas nos casos críticos.
 18. **EVITAR** comparar saída que depende de detalhes irrelevantes (espaços, ordem de campos de serialização, versões de bibliotecas, localidade, fuso). Porque: cada detalhe vira uma fonte de falso positivo.
 
@@ -96,7 +96,7 @@ relacionados: [testes-e-qualidade/01-fundamentos-de-testes-e-qualidade, testes-e
 - [ ] Listar as fontes de não determinismo (tempo, identificadores, aleatoriedade, ordem, localidade, caminhos, ponto flutuante) e escolher controle ou mascaramento para cada uma.
 - [ ] Definir o formato canônico e legível da saída e o limite de tamanho por referência.
 - [ ] Para legado: escolher o ponto de entrada de teste (menor fronteira que ainda exercite o código) e como extrair a saída; se faltar ponto de observação, registrar a necessidade de ajuste mínimo (ver [testabilidade](./06-testabilidade.md) e [integração e legado](../integracao-e-legado/)).
-- [ ] Planejar a geração de entradas: valores relevantes por parâmetro, combinações, entradas reais anonimizadas e casos de borda.
+- [ ] Planejar a geração de entradas: valores relevantes por parâmetro, combinações, casos de borda e, se forem indispensáveis, entradas históricas sanitizadas, usadas em área controlada e fora do repositório.
 - [ ] Definir como medir se as entradas exercitam o código (cobertura) e quando parar de capturar.
 - [ ] Definir o critério de descarte ou promoção da caracterização.
 
@@ -110,7 +110,7 @@ relacionados: [testes-e-qualidade/01-fundamentos-de-testes-e-qualidade, testes-e
 - [ ] A referência é pequena o bastante para ser lida e nomeada de modo informativo?
 - [ ] Defeitos conhecidos fixados na referência estão registrados como tais, com identificação do defeito?
 - [ ] A referência ausente faz o teste falhar em vez de se criar sozinha?
-- [ ] Há dados pessoais ou segredos na referência?
+- [ ] A referência está livre de dados pessoais (inclusive pseudonimizados) e de segredos?
 - [ ] Regras críticas têm também asserção explícita?
 
 ## Antipadrões
@@ -128,7 +128,7 @@ relacionados: [testes-e-qualidade/01-fundamentos-de-testes-e-qualidade, testes-e
 | Teste de caracterização mantido por anos como se fosse especificação | Promover regras confirmadas a asserções explícitas; remover o resto |
 | Snapshot como única proteção de uma regra de negócio crítica | Acrescentar asserção explícita e teste de propriedade |
 | Entradas escolhidas à mão, poucas, e o legado "coberto" | Gerar combinações e medir cobertura de ramos |
-| Referência com dados reais de clientes | Substituir por dados sintéticos ou anonimizados |
+| Referência com dados reais de clientes | Substituir por dados sintéticos; trocar nomes e identificadores não basta, porque o dado pseudonimizado continua pessoal |
 | Comparação executada só uma vez antes da reescrita | Reexecutar a cada alteração relevante e antes do corte |
 | Snapshot que só mostra o resultado e o nome do teste é vago | Nomear pelo resultado esperado; um cenário por referência |
 
@@ -197,11 +197,11 @@ Capturar também erros lançados como parte da saída: o comportamento atual inc
 
 ```
 // Modo paralelo (as duas versões executáveis ao mesmo tempo)
-para cada entrada em corpus_de_entradas:           // gerado, histórico anonimizado e casos de borda
+para cada entrada em corpus_de_entradas:           // gerado, casos de borda e histórico sanitizado (este só em área controlada)
     a = executar(versao_antiga, entrada)
     b = executar(versao_nova, entrada)
     a, b = normalizar(a), normalizar(b)
-    se a != b: registrar_divergencia(entrada, a, b)
+    se a != b: registrar_divergencia(entrada, a, b)   // no mesmo local controlado do corpus
 relatorio = agrupar_divergencias_por_causa(divergencias)
 
 para cada grupo em relatorio:
@@ -249,7 +249,7 @@ A revisão de diferença é o mecanismo de controle de qualidade da técnica. Pa
 
 1. **Delimitar** a área que vai mudar. Não caracterizar o sistema inteiro: caracterizar o que será tocado e o que depende dele.
 2. **Achar o ponto de observação** mais alto que ainda seja executável em teste (função, serviço, comando) e que exponha o resultado observável (valor retornado, texto gerado, registros persistidos, chamadas externas capturadas). Se o código só escreve em console, arquivo ou rede, capturar nesses pontos. Se for preciso abrir uma costura mínima, fazê-lo com a menor alteração possível e conhecida como segura, antes de caracterizar.
-3. **Gerar entradas:** valores de fronteira, combinações por produto cartesiano, e dados históricos anonimizados. Incluir entradas inválidas.
+3. **Gerar entradas:** valores de fronteira, combinações por produto cartesiano, e entradas inválidas. Se só o histórico real revelar os casos, sanitize-o e rode a comparação em área controlada, com prazo: entrada, saída e referência derivadas dele continuam dado pessoal pseudonimizado e não vão para o repositório ([dados de produção fora de produção](../ciclo-de-vida-dos-dados/14-dados-de-producao-fora-de-producao.md)). Para o que será versionado, fabrique uma entrada sintética com a mesma forma do caso encontrado.
 4. **Capturar saída** (incluindo exceções) e **normalizar** o não determinismo.
 5. **Ler a referência.** Marcar o que parece defeito. Registrar, mas não corrigir ainda: o objetivo desta fase é preservar.
 6. **Medir cobertura** durante a captura e acrescentar entradas até cobrir os ramos da área a ser alterada.

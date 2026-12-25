@@ -35,7 +35,7 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 
 1. **DEVE** prometer e documentar semântica ao menos uma vez, possibilidade de duplicatas e ausência de garantia de ordem. Porque: o receptor projeta idempotência e tolerância a desordem a partir do que está escrito.
 2. **DEVE** incluir em toda entrega um identificador estável entre tentativas (identificador da entrega) e o timestamp do fato (momento de ocorrência, com precisão suficiente para comparar), e DEVERIA incluir versão ou `updated_at` do recurso. Porque: deduplicação e descarte de eventos obsoletos dependem desses campos.
-3. **DEVE** publicar a política de retentativa (cronograma, prazo total), o timeout por tentativa, o critério de sucesso, o critério de desativação automática e a lista de endereços IP de origem, se houver. Porque: o receptor dimensiona resposta rápida, alertas e firewall conforme o contrato publicado.
+3. **DEVE** publicar a política de retentativa (cronograma, prazo total), a janela de reenvio manual, o prazo mínimo de deduplicação que decorre dos dois, o timeout por tentativa, o critério de sucesso, o critério de desativação automática e a lista de endereços IP de origem, se houver. Porque: o receptor dimensiona resposta rápida, retenção de identificadores, alertas e firewall conforme o contrato publicado.
 4. **DEVE** tratar como sucesso apenas respostas 2xx e como falha qualquer outro desfecho (não 2xx, timeout, reset de conexão, falha de TLS). Porque: ambiguidade no critério gera perda silenciosa ou duplicação inesperada.
 5. **DEVE** definir os tipos de evento com nomenclatura hierárquica e estável (`recurso.acao`), cada tipo com schema único, exemplos e schema formal. Ver [schema de eventos como contrato](./15-schema-de-eventos-como-contrato.md). Porque: o receptor roteia pelo tipo e valida pelo schema.
 6. **DEVE** permitir que o receptor ignore campos desconhecidos e documentar que novos campos e novos tipos de evento são mudanças compatíveis. Ver [compatibilidade e evolução de schema](./14-compatibilidade-e-evolucao-de-schema.md). Porque: sem isso toda evolução quebra clientes.
@@ -55,7 +55,7 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 14. **DEVE** assinar o corpo exato dos bytes enviados, junto com identificador da entrega e timestamp da tentativa, concatenados com separador inequívoco (`id.timestamp.corpo`). Porque: assinar só o corpo permite reaplicar uma entrega antiga; assinar uma versão reserializada quebra a verificação.
 15. **DEVE** usar HMAC com hash de pelo menos 256 bits (segredo único por endpoint) ou assinatura assimétrica; **EVITAR** hashes quebrados. Porque: segredo por endpoint limita o dano de um vazamento; assimétrica permite não repúdio e não obriga o provedor a revelar um segredo ao receptor.
 16. **DEVE** enviar identificador, timestamp e assinatura em cabeçalhos próprios, e o timestamp DEVE ser renovado a cada tentativa (o timestamp do fato fica no payload). Porque: a janela de frescor deve valer para a tentativa, não para o evento, que pode ter dias.
-17. **DEVE** documentar a verificação do receptor: usar o corpo bruto, comparação em tempo constante, janela de tolerância do timestamp (referência: cerca de 5 minutos, nunca zero), relógio sincronizado, memorização de identificadores vistos por pelo menos a janela. Porque: o provedor só protege se o receptor verificar corretamente.
+17. **DEVE** documentar a verificação do receptor em duas partes, com prazos diferentes. *Contra reapresentação:* corpo bruto, comparação em tempo constante, relógio sincronizado e janela de tolerância do timestamp (referência: cerca de 5 minutos, nunca zero). *Contra duplicata:* guardar o identificador da entrega por pelo menos o prazo total de retentativa mais a janela de reenvio manual, com restrição de unicidade, gravado na mesma transação do efeito ou do enfileiramento local. Porque: cada tentativa chega com timestamp novo e válido, horas ou dias depois; guardar o identificador só por 5 minutos deixa a retentativa tardia repetir o efeito, e gravá-lo antes do efeito, em transação separada, perde o evento se o processo cair no meio.
 18. **DEVE** gerar o segredo com entropia alta (24 a 64 bytes aleatórios) e exibir no cadastro com prefixo que o identifique como segredo de webhook. Porque: segredos fracos e sem marcação passam despercebidos em varreduras de vazamento.
 19. **DEVE** suportar rotação sem indisponibilidade: durante a janela de sobreposição, assinar com o segredo novo e o antigo e enviar todas as assinaturas, separadas por espaço, no mesmo cabeçalho; o receptor aceita se qualquer uma verificar. O segredo antigo expira em prazo configurável (referência: até 7 dias). Porque: a troca nunca é atômica entre provedor e receptor.
 20. **DEVERIA** oferecer rotação imediata (revogação sem sobreposição) para o caso de comprometimento. Porque: quando o segredo vazou, a sobreposição é risco.
@@ -67,8 +67,8 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 23. **DEVE** retentar com backoff exponencial e jitter, durante um prazo de horas a dias (referências: ~8 tentativas em 24 a 27 horas; ou até 3 dias). Porque: implantações e quedas do receptor passam de segundos; sem jitter, falhas simultâneas voltam juntas e derrubam o receptor em recuperação.
 24. **DEVE** definir timeout total por tentativa (referência: entre 10 e 30 s) cobrindo conexão, TLS e leitura da resposta, e limitar o tamanho lido da resposta. Porque: leitura lenta byte a byte (slowloris) prende trabalhadores se só houver timeout por leitura.
 25. **DEVE** tratar 3xx como falha e **NÃO DEVE** seguir redirecionamentos (ou, se seguir, validar cada salto com a mesma proteção e limitar a quantidade). Porque: redirecionamento é um caminho clássico de contorno da validação de destino.
-26. **DEVE** respeitar `Retry-After` em 429 e 503; tratar 429, 502 e 504 como sinal de carga e reduzir a taxa para aquele endpoint. Porque: o receptor está pedindo alívio.
-27. **DEVE** tratar 410 como pedido do receptor para parar: desativar o endpoint. Porque: é o único sinal explícito de descontinuação.
+26. **DEVE** respeitar `Retry-After` em 429 e 503, até um teto próprio que caiba no prazo total; tratar 429, 502 e 504 como sinal de carga e reduzir a taxa para aquele endpoint. Porque: o receptor está pedindo alívio, mas quem controla o destino não pode adiar a entrega indefinidamente.
+27. **DEVE** tratar 410 como pedido do receptor para parar: desativar o endpoint, cancelar as entregas pendentes dele e avisar o dono. Porque: é o único sinal explícito de descontinuação, e o dono pode não saber que o receptor respondeu assim.
 28. **DEVE** manter a mesma identidade de entrega em todas as tentativas e registrar cada tentativa (instante, status, latência, trecho da resposta). Porque: o log e a deduplicação dependem disso.
 29. **DEVE** desativar automaticamente endpoints que falham continuamente por vários dias, **após notificar o dono por outro canal** (e-mail, painel, webhook operacional), e DEVERIA pausar temporariamente (disjuntor) ao detectar falha repetida em janela curta. Porque: tentativas para destinos mortos desperdiçam capacidade; desativar sem avisar causa perda silenciosa. Notificações em si estão fora do escopo: ver [componentes comuns de produto](../componentes-comuns-de-produto/).
 30. **DEVE** conservar eventos de entregas esgotadas por um prazo definido para reenvio manual em vez de descartá-los. Porque: o cliente corrige o receptor e quer recuperar o que perdeu. O mecanismo de fila de mensagens mortas está em [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/).
@@ -84,17 +84,16 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 
 ### Proteção contra requisições forjadas a redes internas (SSRF)
 
-37. **DEVE** tratar a URL registrada como entrada hostil e impedir acesso a faixas privadas, loopback, link-local (inclusive o endereço do serviço de metadados da nuvem), reservadas e multicast, em IPv4 e IPv6, incluindo formas codificadas (decimal, octal, IPv4 dentro de IPv6). Porque: o cliente controla o destino; sem bloqueio, o provedor vira um proxy para a rede interna.
-38. **DEVE** validar o endereço **no momento da conexão**, resolvendo o nome uma vez e conectando àquele IP exato; **NÃO DEVE** validar no cadastro e resolver de novo no envio. Porque: DNS rebinding retorna IP público na checagem e privado na conexão.
+37. **DEVE** tratar a URL registrada como entrada hostil e conectar só a endereço de unicast global, em IPv4 e IPv6, recusando todo o resto, conforme a regra 8 de [SSRF e controle de saída](../seguranca-por-design/06-ssrf-e-controle-de-saida.md). O endereço de metadados do provedor em uso **DEVE** ser conferido à parte, porque nem sempre é link-local. Porque: o cliente controla o destino, e uma lista de faixas proibidas escrita de memória esquece alguma (o espaço compartilhado `100.64.0.0/10`, o IPv4 embutido em IPv6, os túneis de transição).
+38. **DEVE** validar o endereço **no momento de cada conexão**, inclusive em retentativas e reenvios, resolvendo o nome uma vez e conectando àquele IP exato; **NÃO DEVE** validar no cadastro e resolver de novo no envio. Porque: o DNS do cliente pode mudar depois do cadastro, e o DNS rebinding retorna IP público na checagem e privado na conexão.
 39. **DEVE** enviar todo o tráfego por um proxy de saída dedicado que resolve e filtra destinos, executado a partir de um segmento de rede sem acesso a serviços internos; o proxy é a única rota dos trabalhadores à internet. Porque: se a validação em código falhar, o ambiente ainda não alcança nada valioso.
 40. **DEVERIA** restringir a HTTPS e à porta padrão. Porque: elimina grande parte dos serviços internos acessíveis por outras portas.
-41. **DEVE** omitir ou truncar o corpo da resposta no log de entregas quando o destino for inesperado, e limitar o tamanho lido. Porque: SSRF cego usa o log de entregas visível ao cliente como canal de exfiltração.
-42. **DEVERIA** repetir a validação de destino a cada tentativa, não só na primeira. Porque: o DNS do cliente pode mudar depois do cadastro.
+41. **DEVE** truncar sempre o corpo da resposta guardado no log de entregas (referência: 1 KB), limitar o tamanho lido e omitir o corpo quando a conexão foi recusada pela proteção de saída ou o endpoint nunca respondeu 2xx. Porque: SSRF cego usa o log de entregas visível ao cliente como canal de exfiltração.
 
 ### Reenvio, log, reconciliação e testes
 
 43. **DEVE** oferecer log de entregas visível ao cliente (por evento e por endpoint: estados entregue, pendente, falho; cada tentativa com status HTTP, latência e próxima tentativa agendada), por API e por painel. Porque: a primeira pergunta do cliente é "o evento foi enviado?".
-44. **DEVE** oferecer reenvio manual de um evento e de um intervalo de falhas, com o mesmo identificador de evento e novo timestamp de tentativa; documentar a janela máxima em que o reenvio é possível. Porque: recuperação de queda longa exige reprocessar sem pedir suporte.
+44. **DEVE** oferecer reenvio manual de um evento e de um intervalo de falhas, com os mesmos identificadores de evento e de entrega e novo timestamp de tentativa; documentar a janela máxima em que o reenvio é possível. Porque: recuperação de queda longa exige reprocessar sem pedir suporte, e identificador novo faria o receptor repetir o efeito.
 45. **DEVE** oferecer endpoint de **consulta de eventos** (listar por tipo e intervalo de tempo, com paginação, ver [paginação](./09-paginacao.md)) com a mesma estrutura do payload e retenção documentada. Porque: reconciliação periódica corrige o que a entrega não garante (perda após fim de retentativas, desordem).
 46. **DEVERIA** oferecer envio de evento de teste para um endpoint, geração de exemplos por tipo e instruções para testar contra ambiente local (túnel ou encaminhador de linha de comando). Porque: ciclo de feedback curto reduz erros de integração.
 47. **DEVERIA** oferecer endpoint para confirmar a validade de uma entrega suspeita (recibo) ou ao menos permitir consultar o evento pela API. Porque: o receptor pode verificar a existência do evento sem confiar no corpo recebido.
@@ -113,8 +112,8 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 | Clientes e provedor são a mesma organização | Segredo simétrico (HMAC) por endpoint | Assinatura assimétrica, que não expõe segredo ao receptor |
 | Chave assimétrica compartilhada entre endpoints | Incluir identificador do endpoint no conteúdo assinado | Segredo por endpoint, sem esse campo |
 | A ordem importa para o negócio do receptor | Documentar ausência de garantia; enviar versão/timestamp; incentivar consultar o estado atual | Se for essencial, oferecer entrega ordenada por recurso como recurso separado e documentado, com custo de bloqueio de fila |
-| Endpoint responde 410 | Desativar na hora | Retentar conforme cronograma |
-| Endpoint falha por vários dias | Notificar e desativar automaticamente | Manter ativo enquanto houver sucesso intermitente |
+| Endpoint responde 410 | Desativar na hora, cancelar as pendentes e avisar o dono | Retentar conforme cronograma |
+| Endpoint falha por vários dias | Avisar o dono e, vencido o prazo do aviso, desativar | Manter ativo enquanto houver sucesso intermitente |
 | Falhas repetidas em janela curta | Disjuntor por endpoint | Seguir o cronograma normal |
 | Destino responde com 429 ou 503 e `Retry-After` | Respeitar o prazo e reduzir a taxa | Backoff normal |
 | Cliente precisa de rotação por vazamento | Rotação imediata | Rotação com sobreposição (padrão) |
@@ -139,7 +138,7 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 - [ ] Proxy de saída, segmento de rede isolado e validação do IP na conexão desenhados.
 - [ ] Geração do evento na mesma transação da mudança de estado.
 - [ ] Superfícies do cliente previstas: API de endpoints, log de entregas, reenvio, consulta de eventos, evento de teste.
-- [ ] Retenção de eventos e janela de reenvio definidas.
+- [ ] Retenção de eventos e janela de reenvio definidas, e o prazo mínimo de deduplicação do receptor publicado.
 
 **Ao revisar**
 
@@ -147,12 +146,12 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 - [ ] O timestamp da tentativa muda a cada tentativa; o identificador não muda.
 - [ ] Segredo único por endpoint, nunca em logs nem na resposta de listagem de entregas.
 - [ ] 3xx não é seguido; só 2xx é sucesso; 410 desativa; `Retry-After` é respeitado.
-- [ ] O IP é validado no momento da conexão, em IPv4 e IPv6, incluindo link-local e metadados da nuvem.
+- [ ] Em toda conexão, só unicast global é aceito, em IPv4 e IPv6 (o teste cobre `100.64.0.0/10`, IPv4 embutido em IPv6 e o endereço de metadados do provedor, link-local ou não).
 - [ ] Trabalhadores de envio não alcançam rede interna sem passar pelo proxy.
 - [ ] Um endpoint lento não aumenta a latência de entrega dos demais (teste de carga com destino lento).
-- [ ] O corpo da resposta no log é limitado e omitido para destinos inesperados.
+- [ ] O corpo da resposta no log é sempre truncado, e omitido quando a proteção de saída recusou o destino.
 - [ ] O dono é notificado antes da desativação automática.
-- [ ] Documentação inclui exemplo executável de verificação de assinatura e lista de IPs de origem.
+- [ ] Documentação inclui exemplo executável de verificação de assinatura e de deduplicação, e lista de IPs de origem.
 
 ## Antipadrões
 
@@ -164,6 +163,7 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 | Mesmo segredo para todos os endpoints | Segredo por endpoint |
 | Timestamp do evento reutilizado como timestamp de assinatura em retentativas | Timestamp novo por tentativa; timestamp do fato só no payload |
 | Receptor sem janela de tolerância ("tolerância 0") ou sem relógio sincronizado | Documentar janela (cerca de 5 min) e verificação de recenticidade obrigatória |
+| Receptor esquece os identificadores depois da janela de tolerância e repete o efeito na retentativa do dia seguinte | Guardar o identificador por todo o prazo de retentativa mais a janela de reenvio, na transação do efeito |
 | Validar a URL no cadastro e resolver DNS depois no envio | Resolver uma vez e conectar ao IP validado; repetir a cada tentativa |
 | Seguir redirecionamentos de forma automática | Tratar 3xx como falha |
 | Retentativa com intervalo fixo e curto, sem jitter | Backoff exponencial com jitter, cronograma de horas a dias |
@@ -171,8 +171,8 @@ Modelo mental: um **serviço de entrega** com cinco peças.
 | Payload completo com dados sensíveis para um destino não verificado | Carga enxuta ou verificação do endpoint |
 | Prometer "exatamente uma vez" ou "em ordem" | Documentar ao menos uma vez, sem ordem; entregar identificador e versão |
 | Log de entregas só interno; o cliente abre chamado para saber se enviou | Log por API e painel, com tentativas e próxima retentativa |
-| Reenvio gera novo identificador de evento | Manter o identificador; o receptor deduplica |
-| Corpo de resposta completo exibido no log para qualquer destino | Truncar e omitir para destinos inesperados |
+| Reenvio gera novo identificador de evento ou de entrega | Manter os identificadores; o receptor deduplica |
+| Corpo de resposta completo exibido no log | Truncar sempre; omitir quando a proteção de saída recusou o destino |
 | Sem endpoint de consulta; clientes perdem eventos esgotados | Consulta por tipo e intervalo, para reconciliação periódica |
 
 ## Exemplo agnóstico
@@ -182,60 +182,84 @@ Esquema neutro do cadastro e da entrega.
 ```
 endpoint(id, cliente_id, url, estado{ativo|pausado|desativado},
          tipos_assinados[], versao_payload, segredos[{valor, expira_em}],
-         taxa_max_por_min, falhas_consecutivas, desativa_apos_dias)
+         taxa_max_por_min, falhando_desde|null, avisado_em|null)
 
-evento(id, tipo, criado_em_fato, recurso_id, recurso_versao, dados|null)   -- imutavel
+evento(id, tipo, criado_em_fato, recurso_id, recurso_versao, dados|null,
+       distribuido_em|null)                                  -- só distribuido_em muda
 
-entrega(id, evento_id, endpoint_id, estado{pendente|entregue|esgotada},
-        proxima_tentativa_em, tentativas[])
+entrega(id, evento_id, endpoint_id, estado{pendente|enviando|entregue|esgotada|cancelada},
+        proxima_tentativa_em, reivindicada_por|null, reivindicada_ate|null,
+        UNIQUE(evento_id, endpoint_id))
 
 tentativa(entrega_id, n, enviada_em, status_http|null, latencia_ms, erro|null)
 ```
 
-Fan-out na mesma transação do fato (outbox):
+Evento na mesma transação do fato (outbox) e fan-out que pode ser repetido:
 
 ```
-begin
-  atualizar recurso
-  inserir evento(...)
-commit
--- processo separado:
-para cada endpoint ativo assinante do tipo do evento:
-  inserir entrega(evento, endpoint, pendente, agora)
+transação: atualizar recurso; inserir evento(...)
+
+-- processo separado
+para cada evento com distribuido_em nulo:
+  transação:
+    para cada endpoint ativo assinante do tipo:
+      inserir_se_ausente entrega(evento, endpoint, pendente, agora)   -- a unicidade absorve a repetição
+    evento.distribuido_em = agora
 ```
 
-Envio (trabalhador, rede isolada, por endpoint):
+Envio (trabalhador em rede isolada; a única saída é o proxy, que resolve o nome e checa o endereço):
 
 ```
-entrega = proxima_devida(endpoint)          -- concorrencia limitada por endpoint
-ip = resolver(host(entrega.url))
-se ip em faixa_bloqueada(ip) ou porta != 443: falhar_permanente(entrega, "destino_proibido")
-ts = agora_em_segundos()                     -- novo a cada tentativa
-corpo = serializar(evento, versao_payload)   -- bytes finais, nunca reserializados
+eu = novo_identificador()
+entrega = reivindicar(endpoint ativo, eu)       -- atualização atômica: pendente vencida, ou enviando com
+                                                -- reivindicada_ate vencida, vira enviando, por eu, até agora + POSSE
+                                                -- concorrência limitada por endpoint; POSSE > timeout_total
+ts = agora_em_segundos()                        -- novo a cada tentativa
+corpo = serializar(evento, versao_payload)      -- bytes finais, nunca reserializados
 base = entrega.id + "." + ts + "." + corpo
 assinaturas = [ base64(hmac_sha256(decodificar(s.valor), base)) para s em segredos vigentes ]
-resp = post(ip, entrega.url, corpo,
+resp = proxy_de_saida.post(endpoint.url, corpo,
             cabecalhos{ id: entrega.id, timestamp: ts,
                         assinatura: juntar(" ", ["v1," + a para a em assinaturas]) },
             timeout_total=15s, max_resposta=64KB, seguir_redirecionamento=nao)
-registrar_tentativa(entrega, resp)
-se 200 <= resp.status < 300: marcar entregue
-senao se resp.status == 410:  desativar(endpoint)
-senao: agendar_retentativa(entrega, backoff_exp(n) com jitter, respeitando Retry-After)
-       se prazo_total_excedido: marcar esgotada (mantem evento para reenvio manual)
-       atualizar falhas_consecutivas; se > limite_dias: notificar(dono) e desativar(endpoint)
+        -- no proxy: ip = resolver(host); se porta != 443 ou nao destino_publico(ip): erro "destino_proibido";
+        --           senao conectar a esse mesmo ip
+
+transação:                                      -- toda mudança da entrega é condicional a reivindicada_por = eu
+  registrar_tentativa(entrega, resp)
+  se 200 <= resp.status < 300:
+      entrega = entregue; endpoint.falhando_desde = nulo; endpoint.avisado_em = nulo
+  senao se resp.status == 410:
+      endpoint = desativado; entregas não concluídas do endpoint = cancelada; pedir_aviso_ao_dono(...)
+  senao:                                        -- inclui erro de rede, timeout e destino_proibido: o DNS pode mudar
+      endpoint.falhando_desde = endpoint.falhando_desde ou agora
+      proxima = agora + maior(backoff_exp(n) com jitter, menor(Retry-After, TETO_DE_ESPERA))
+      se proxima passa do prazo total: entrega = esgotada     -- evento mantido para reenvio manual
+      senao: entrega = pendente, proxima_tentativa_em = proxima
+
+-- rotina periódica
+endpoint falhando há mais de DIAS_PARA_AVISO e sem aviso:  pedir_aviso_ao_dono; avisado_em = agora
+endpoint avisado há mais de DIAS_PARA_DESATIVAR e ainda falhando:  desativado; cancelar pendentes
 ```
+
+Se o trabalhador cair depois de enviar e antes de gravar, a posse vence e a entrega sai de novo com o mesmo identificador: é a duplicata que o contrato já promete.
 
 Verificação no receptor (documentada pelo provedor):
 
 ```
 id, ts, sigs = cabecalhos
-rejeitar se abs(agora - ts) > tolerancia              -- tolerancia ~ 5 min, nunca 0
 base = id + "." + ts + "." + corpo_bruto
 esperada = base64(hmac_sha256(segredo, base))
-aceitar se alguma das sigs "v1,x" tem x igual a esperada (comparacao em tempo constante)
-se id ja visto dentro da janela: responder 2xx sem reprocessar
-processar; responder 2xx rapido (trabalho pesado vai para fila local)
+recusar se nenhuma das sigs "v1,x" tem x igual a esperada (comparacao em tempo constante)
+recusar se abs(agora - ts) > TOLERANCIA               -- reapresentação: ~5 min, nunca 0
+
+transação:
+  se inserir_se_ausente(recebidos, id, expira_em = agora + PRAZO_DE_DEDUPLICACAO):
+      inserir trabalho na fila local                  -- ou aplicar o efeito, se for local e curto
+                                                      -- se o id já existe, não fazer nada
+responder 2xx                                         -- só depois do commit, nos dois casos
+
+PRAZO_DE_DEDUPLICACAO >= prazo total de retentativa + janela de reenvio manual (publicados pelo provedor)
 ```
 
 Reconciliação:
@@ -246,7 +270,7 @@ POST /entregas/{id}/reenviar   |   POST /endpoints/{id}/reenviar-falhas?de=...&a
 POST /endpoints/{id}/evento-de-teste
 ```
 
-Para consumo do lado do receptor (idempotência, fila local, tratamento de desordem) ver [idempotency keys](./12-idempotency-keys.md); para fila e retentativa como mecanismo, [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/); para segredos e criptografia, [segurança por design](../seguranca-por-design/); para modo de entrega por canal aberto em vez de callback, [comunicação em tempo real com o cliente](./20-comunicacao-em-tempo-real-com-o-cliente.md).
+Para consumo do lado do receptor (idempotência, fila local, tratamento de desordem) ver [consumo de webhooks de terceiros](../integracao-e-legado/09-consumo-de-webhooks-de-terceiros.md) e [consumidores idempotentes](../mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao.md); para fila e retentativa como mecanismo, [mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/); para segredos e criptografia, [segurança por design](../seguranca-por-design/); para modo de entrega por canal aberto em vez de callback, [comunicação em tempo real com o cliente](./20-comunicacao-em-tempo-real-com-o-cliente.md).
 
 ## Referências
 

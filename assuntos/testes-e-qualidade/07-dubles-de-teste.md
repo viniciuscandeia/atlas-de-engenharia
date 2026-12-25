@@ -105,7 +105,7 @@ Dublê que verifica comportamento só é mock "de verdade" quando as expectativa
 - [ ] Refatorar sem mudar comportamento não quebraria o teste? (Simule mentalmente renomear/reordenar chamadas internas.)
 - [ ] O teste falharia se a produção estivesse quebrada? (Remova a lógica sob teste: ele deve ficar vermelho.)
 - [ ] Quantidade de configuração de dublês é pequena frente à asserção?
-- [ ] Há lógica dentro do dublê? Remover.
+- [ ] Há lógica dentro de stub ou mock? Remover. Em fake, cada regra implementada tem caso na suíte compartilhada?
 - [ ] O fake mudou junto com a implementação real, e a suíte compartilhada continua verde nos dois?
 
 ## Antipadrões
@@ -119,7 +119,7 @@ Dublê que verifica comportamento só é mock "de verdade" quando as expectativa
 | Mock encadeando mocks (retorna mock que retorna mock) | Violação de "diga, não pergunte"; introduzir papel que esconda a navegação. |
 | Verificação de chamadas a um stub de consulta | Remover; asserir só o resultado do SUT. |
 | Dublê contém `if`, parsing ou laço | Mover a lógica para dado fixo do teste ou para um fake verificado. |
-| Fake divergente da produção (aceita entrada que o real rejeita) | Suíte de contrato rodando contra fake e real; dono mantém ambos. |
+| Fake divergente da produção (aceita entrada que o real rejeita) | Suíte de contrato rodando contra fake e real, com um caso por regra que o fake promete, inclusive as de rejeição; dono mantém ambos. |
 | Cada equipe escreve seu próprio mock da mesma API | Fake oficial do dono, publicado junto da API. |
 | Mock de objeto de valor ou de estrutura sem colaboradores | Instanciar o real com builder. |
 | Mock do banco de dados da própria aplicação em toda a suíte | Banco real em integração; isolar domínio puro para o unitário. |
@@ -139,7 +139,8 @@ interface Notificador   { avisar(cliente, mensagem) }                  // comand
 // Fake mantido pelo dono do repositório
 class RepositorioPedidosEmMemoria implements RepositorioPedidos {
     mapa = {}
-    salvar(p)  { mapa[p.id] = copia(p) }       // mesmas regras do real: rejeita id duplicado
+    salvar(p)  { se p.id em mapa: erro IdDuplicado      // mesma regra do real
+                 mapa[p.id] = copia(p) }
     buscar(id) { return copia(mapa[id]) ou erro NaoEncontrado }
 }
 
@@ -149,7 +150,10 @@ suite ContratoRepositorioPedidos(fabrica):
         r = fabrica(); r.salvar(pedido(1)); asserir r.buscar(1) == pedido(1)
     teste "buscar inexistente sinaliza NaoEncontrado":
         asserir_erro NaoEncontrado em fabrica().buscar(99)
-// executada com fabrica = EmMemoria e fabrica = RepositorioReal
+    teste "salvar id já existente sinaliza IdDuplicado":
+        r = fabrica(); r.salvar(pedido(1)); asserir_erro IdDuplicado em r.salvar(pedido(1))
+// executada com fabrica = EmMemoria e fabrica = RepositorioReal; cada fabrica() devolve repositório vazio
+// toda regra que o fake promete tem um caso aqui: sem o terceiro, um fake que sobrescreve passaria
 
 // Teste 1: stub (entrada) + fake (estado) + estado final — sem mocks
 teste "confirma pedido quando há estoque":

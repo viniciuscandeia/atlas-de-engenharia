@@ -28,7 +28,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 
 **Invalidação.** Após uma escrita bem-sucedida, as cópias afetadas ficam sabidamente velhas. Invalidar = marcá-las como velhas (e revalidar as que estão visíveis). É a forma barata de manter coerência sem o cliente reimplementar regras do servidor.
 
-**Atualização otimista.** O cliente aplica o efeito esperado da escrita na cópia local antes da confirmação do servidor, para a interface responder instantaneamente. Se a escrita falhar, desfaz. Existem duas formas: (a) **na interface**: mostrar um item provisório derivado do estado da escrita em andamento, sem tocar na cópia; não exige reversão, só rotular o item como pendente e oferecer repetição em caso de falha; (b) **na cópia local**: gravar o valor esperado na cópia compartilhada, guardar o estado anterior e restaurá-lo no erro; todas as telas que leem aquela chave refletem a mudança.
+**Atualização otimista.** O cliente aplica o efeito esperado da escrita na cópia local antes da confirmação do servidor, para a interface responder instantaneamente. Se a escrita falhar, desfaz. Existem duas formas: (a) **na interface**: mostrar um item provisório derivado do estado da escrita em andamento, sem tocar na cópia; não exige reversão, só rotular o item como pendente e oferecer repetição em caso de falha; (b) **na cópia local**: registrar a mudança sobre a cópia compartilhada e, no erro, retirar só essa mudança; todas as telas que leem aquela chave refletem a mudança.
 
 **Cascata de requisições (waterfall).** Uma requisição só começa depois que outra termina. Cada degrau soma pelo menos uma ida e volta de rede. Origens típicas: dado dependente (o identificador vem da resposta anterior), componente pai que só desenha o filho depois de carregar, e carregamento tardio de código que só então dispara a busca. O custo cresce com a latência da rede, não com a largura de banda.
 
@@ -47,9 +47,9 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 5. **DEVE** tratar o cancelamento deliberado como fluxo normal: não exibir erro, não registrar como falha, não repetir automaticamente. Porque: cancelar é consequência de navegação ou de nova entrada do usuário.
 6. **DEVE** impedir que resposta antiga sobrescreva resposta nova: cancelar a busca obsoleta e, além disso, validar na chegada que a chave ainda é a corrente. Porque: o cancelamento pode não interromper o servidor nem a leitura já em trânsito; a validação na chegada é a garantia final.
 7. **DEVE** criar um controle de cancelamento por operação e propagar o sinal pela cadeia de chamadas. Porque: reutilizar um controle já cancelado faz as operações seguintes falharem na hora.
-8. **DEVE** definir um prazo de frescor explícito por tipo de dado, em vez de aceitar o padrão (frescor zero, que revalida a cada uso). Porque: o padrão equilibra mal custo e frescor para dados que mudam raramente.
-9. **DEVE** invalidar, após escrita bem-sucedida, todas as chaves que a escrita pode ter alterado (por prefixo/família de chaves quando houver), e revalidar as que estão ativas. Porque: sem invalidação a interface mostra o estado anterior à escrita.
-10. **DEVE**, numa atualização otimista na cópia local, nesta ordem: cancelar buscas em andamento da mesma chave, guardar o estado anterior, aplicar o valor esperado, e ao falhar restaurar o estado anterior; ao terminar (sucesso ou erro) revalidar com o servidor. Porque: sem cancelar, uma busca em voo sobrescreve o valor otimista; sem a revalidação final, a cópia pode divergir do servidor.
+8. **DEVE** definir um prazo de frescor explícito por tipo de dado, em vez de aceitar o padrão da biblioteca. Porque: o padrão muda de uma para outra (umas revalidam a cada uso, outras respondem do cache sem revalidar), então aceitá-lo é escolher sem saber entre tráfego demais e dado velho.
+9. **DEVE** invalidar, após escrita bem-sucedida, todas as chaves que a escrita pode ter alterado (por prefixo/família de chaves quando houver), e revalidar as que estão ativas; com outra escrita da mesma família em curso, a revalidação espera por ela (regra 10). Porque: sem invalidação a interface mostra o estado anterior à escrita.
+10. **DEVE**, numa atualização otimista na cópia local, nesta ordem: cancelar as buscas em andamento da família de chaves, contar a escrita como pendente, aplicar a mudança e, ao falhar, retirar só essa mudança do valor corrente, sem restaurar uma cópia anterior inteira. Revalidar com o servidor, em sucesso ou erro, quando a última escrita pendente da família terminar; toda escrita tem tempo máximo e o contador diminui em qualquer desfecho. Porque: sem cancelar, uma busca em voo sobrescreve o valor otimista; restaurar a cópia anterior apaga a outra escrita feita no intervalo; revalidar com escrita pendente traz de volta o valor antigo.
 11. **DEVE** usar atualização otimista apenas quando a escrita costuma ter sucesso, o efeito é previsível pelo cliente (sem cálculo, regra de negócio ou identificador gerados no servidor) e a falha é recuperável sem perda para o usuário. Porque: falha frequente ou efeito imprevisível faz a interface mentir e reverter com frequência.
 12. **DEVE** buscar em paralelo tudo que for independente e disparar a busca o mais cedo possível (na rota, não no componente folha). Porque: cada degrau serial custa uma ida e volta.
 13. **DEVERIA** eliminar dependências entre requisições na origem: o endpoint devolve o conjunto necessário à tela, ou a consulta do pai já inclui o dado do filho, ou a consulta sobe para um nível onde pai e filho são disparados juntos. Porque: é a única forma de remover o degrau em vez de apenas escondê-lo. A forma da API é tratada em [fronteira entre cliente e back-end](./12-fronteira-entre-cliente-e-back-end.md).
@@ -84,7 +84,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 | A busca falhou, mas há cópia local | Exibir a cópia, avisar discretamente, oferecer repetição | Tela de erro com repetição quando não há cópia |
 | O usuário está offline | Servir a cópia local e pausar buscas até reconectar; escritas duráveis e conflitos seguem [persistência local no cliente](./15-persistencia-local-no-cliente.md) e [sistemas distribuídos e consistência](../sistemas-distribuidos-e-consistencia/) | Mensagem clara de indisponibilidade |
 
-> Nota (posição minoritária): parte dos autores considera o prazo de frescor zero (revalidar sempre ao usar) o padrão mais seguro, por nunca exibir dado defasado por mais de uma ida e volta, e defende subir o prazo só com evidência de custo. A posição dominante em guias de camada de cache de consulta é, na prática, a mesma (padrão zero), mas recomenda ajustar o prazo por tipo de dado. Adote o ajuste explícito.
+> Nota (posição minoritária): parte dos autores considera o prazo de frescor zero (revalidar sempre ao usar) o padrão mais seguro, por nunca exibir dado defasado por mais de uma ida e volta, e defende subir o prazo só com evidência de custo. As bibliotecas divergem no padrão: há quem revalide a cada uso e quem nunca revalide o que já está em cache. Adote o ajuste explícito por tipo de dado.
 
 > Nota (posição minoritária): há quem prefira evitar cache de cliente próprio e deixar o servidor devolver a interface pronta, trocando a lógica de revalidação por renderização no servidor. Isso reduz o problema mas não o elimina para telas interativas. Ver [estratégias de renderização](./10-estrategias-de-renderizacao.md).
 
@@ -111,7 +111,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 - [ ] Cancelamento não aparece como erro para o usuário nem na telemetria de falhas.
 - [ ] Toda busca tem tempo máximo.
 - [ ] Após cada escrita, as chaves corretas são invalidadas; nenhuma invalidação total desnecessária.
-- [ ] Atualização otimista cancela buscas em voo, guarda o estado anterior, reverte no erro e revalida no fim.
+- [ ] Atualização otimista cancela buscas em voo, desfaz no erro só a própria mudança e revalida quando a última escrita da família termina; testada com duas escritas simultâneas em que uma falha.
 - [ ] A aba de rede da tela principal não mostra degraus seriais evitáveis nem requisições duplicadas.
 - [ ] Erros transitórios têm repetição com recuo; erros de contrato ou autorização não são repetidos.
 - [ ] O dado exibido em erro de revalidação não foi apagado.
@@ -128,7 +128,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 | Lista de itens e detalhe só aparecem após duas ou três idas e voltas seriais | Achatar a API, elevar consultas, buscar na rota em paralelo |
 | Pai exibe "carregando" e só então monta o filho, que dispara sua própria busca | Elevar a busca do filho ou antecipá-la na rota |
 | Depois de salvar, a lista continua mostrando o valor antigo | Invalidar a família de chaves afetadas ou gravar a resposta na cópia |
-| Após uma ação otimista falha, a interface mostra o valor errado indefinidamente | Guardar estado anterior, restaurar no erro e revalidar no fim |
+| Após uma ação otimista falha, a interface mostra o valor errado indefinidamente | Retirar a mudança que falhou e revalidar quando não houver escrita pendente |
 | Curtir/mover é otimista, mas 30% das escritas falham e o item pula | Remover o otimismo; mostrar pendente |
 | Invalidação total após qualquer escrita causa rajada de requisições | Invalidar por prefixo de chave afetado |
 | Busca disparada a cada tecla | Atraso curto (debounce) e cancelamento |
@@ -144,53 +144,68 @@ Pseudocódigo da camada de cache de consulta, com deduplicação, cancelamento, 
 
 ```
 cache: Mapa<ChaveSerializada, Entrada>
-Entrada = { valor?, buscadoEm?, erro?, estadoBusca: ociosa|buscando|falhou,
-            promessaEmVoo?, controleCancelamento?, frescorMs }
+Entrada = { base?, mudancas: [], buscadoEm?, erro?, falhas: 0, proximaTentativaEm?,
+            estadoBusca: ociosa|buscando|falhou, promessaEmVoo?, controleCancelamento?, frescorMs }
+valor(e) = e.base com cada mudança de e.mudancas aplicada em ordem     // o que a tela mostra
+escritasPendentes: Mapa<Prefixo, inteiro>
 
 funcao ler(chave, opcoes):
     e = cache.obter(serializar(chave)) ou criarEntrada(chave, opcoes.frescorMs)
-    se e.valor existe e agora() - e.buscadoEm < e.frescorMs:
+    se e.buscadoEm existe e agora() - e.buscadoEm < e.frescorMs:
         retornar e                          // fresca: nada de rede
+    se e.estadoBusca == falhou e agora() < e.proximaTentativaEm:
+        retornar e                          // recuo; "tentar de novo" chama revalidar direto
     revalidar(chave)                        // velha ou sem dado
     retornar e                              // devolve já o dado velho, se houver
 
 funcao revalidar(chave):
     e = cache.obter(serializar(chave))
+    se escritasPendentes[prefixoDe(chave)] > 0: retornar     // a última escrita revalida a família
     se e.promessaEmVoo existe: retornar e.promessaEmVoo      // deduplicação
     ctrl = novoControleCancelamento()
     e.controleCancelamento = ctrl
     e.estadoBusca = buscando
     p = buscar(chave, sinal=ctrl.sinal, tempoMax=5s)
     e.promessaEmVoo = p
-    p.entao(valor):
-        se ctrl.cancelado ou e.controleCancelamento != ctrl: retornar  // resposta obsoleta
-        e.valor = valor; e.buscadoEm = agora(); e.erro = nulo; e.estadoBusca = ociosa
-    p.aoFalhar(erro):
-        se ctrl.cancelado: retornar                       // cancelamento nao e erro
-        e.erro = erro; e.estadoBusca = falhou             // valor antigo permanece
-    p.aoTerminar: e.promessaEmVoo = nulo
+    // busca cancelada ou substituída não toca na entrada, em nenhum dos desfechos
+    p.entao(v):       se e.controleCancelamento == ctrl:
+                          e.base = v; e.buscadoEm = agora(); e.erro = nulo; e.falhas = 0; e.estadoBusca = ociosa
+    p.aoFalhar(erro): se e.controleCancelamento == ctrl:      // valor antigo permanece
+                          e.erro = erro; e.falhas += 1; e.estadoBusca = falhou
+                          e.proximaTentativaEm = agora() + recuoComVariacao(e.falhas)
+    p.aoTerminar:     se e.controleCancelamento == ctrl:
+                          e.promessaEmVoo = nulo; e.controleCancelamento = nulo
 
-funcao cancelar(chave):
-    e = cache.obter(serializar(chave))
-    se e.controleCancelamento: e.controleCancelamento.cancelar()
-    e.promessaEmVoo = nulo; e.estadoBusca = ociosa
+funcao cancelar(e):
+    c = e.controleCancelamento
+    e.controleCancelamento = nulo; e.promessaEmVoo = nulo; e.estadoBusca = ociosa
+    se c existe: c.cancelar()
 
 funcao invalidarPrefixo(prefixo):
     para cada (k, e) em cache onde k comeca com prefixo:
+        cancelar(e)                                         // busca iniciada antes da escrita traz dado velho
         e.buscadoEm = nulo                                  // marca como velha
         se existeConsumidorAtivo(k): revalidar(k.chave)
 
-funcao escrever(operacao, chaveAfetada, aplicarOtimista, aoDesfazer):
-    cancelar(chaveAfetada)                                  // evita sobrescrever o otimista
-    anterior = copiaProfunda(cache.obter(serializar(chaveAfetada)).valor)
-    cache.obter(...).valor = aplicarOtimista(anterior)
+// intencao = { operacao, chaveIdempotencia }, criada uma vez por ação do usuário
+funcao escrever(intencao, chaveAfetada, aplicar, aoFalhar):
+    familia = prefixoDe(chaveAfetada)
+    e = cache.obter(serializar(chaveAfetada)) ou criarEntrada(chaveAfetada)
+    mudanca = { id: intencao.chaveIdempotencia, aplicar }    // altera itens por id, nunca a lista inteira
+    escritasPendentes[familia] += 1
     tentar:
-        resposta = executar(operacao)
+        para cada x em cache com prefixo familia: cancelar(x)   // evita sobrescrever o otimista
+        e.mudancas = e.mudancas + [mudanca]
+        // repete com a mesma chave em falha de rede, 429 ou 5xx; prazo total limitado
+        resposta = executar(intencao.operacao, intencao.chaveIdempotencia, prazoTotal=20s)
+        se e.base existe: e.base = incorporar(e.base, resposta)
     falhar com erro:
-        cache.obter(...).valor = anterior                   // reversao
-        aoDesfazer(erro)                                    // avisar o usuario
+        // recusado: não gravou. Sem resposta: pode ter gravado, e a revalidação mostra a verdade
+        aoFalhar(erro, repetir = () => escrever(intencao, chaveAfetada, aplicar, aoFalhar))   // mesma chave
     finalmente:
-        invalidarPrefixo(prefixoDe(chaveAfetada))           // alinhar com o servidor
+        e.mudancas = e.mudancas sem mudanca.id              // só a própria; as demais continuam aplicadas
+        escritasPendentes[familia] -= 1
+        se escritasPendentes[familia] == 0: invalidarPrefixo(familia)
 
 // Carregamento de tela sem cascata
 funcao aoEntrarNaRota(rota):
@@ -217,6 +232,7 @@ Chave `["projetos", {usuarioId, pagina}]`: o prefixo `["projetos"]` permite inva
 **Blogs**
 
 - TkDodo (Dominik Dorfmeister), *Practical React Query* — https://tkdodo.eu/blog/practical-react-query — embasa: dado de servidor é emprestado e pertence ao servidor; prazo de frescor versus tempo de retenção; revalidação em segundo plano; chave de consulta como dependências; não copiar dado de consulta para estado local; consultas dependentes condicionadas.
+- TkDodo (Dominik Dorfmeister), *Concurrent Optimistic Updates in React Query* — https://tkdodo.eu/blog/concurrent-optimistic-updates-in-react-query — embasa: revalidar só quando não resta outra escrita relacionada em curso. O artigo não trata a reversão; desfazer só a própria mudança é dedução deste tópico.
 
 **Sites/guias de referência**
 
@@ -226,3 +242,5 @@ Chave `["projetos", {usuarioId, pagina}]`: o prefixo `["projetos"]` permite inva
 - MDN Web Docs, *AbortController* (e AbortSignal, timeout e AbortError) — https://developer.mozilla.org/en-US/docs/Web/API/AbortController — embasa: cancelamento de requisição, tratar cancelamento como não erro, distinguir expiração, um controle por operação, propagar o sinal.
 - web.dev, *Keeping things fresh with stale-while-revalidate* — https://web.dev/articles/stale-while-revalidate — embasa: equilíbrio entre imediatismo e frescor; adequação para dados que mudam em intervalos conhecidos.
 - Android Developers, *Data layer* — https://developer.android.com/topic/architecture/data-layer — embasa: repositório como ponto de acesso único, fonte única de verdade, modelos expostos imutáveis e reduzidos, operações vinculadas à tela versus ao app, erros expostos pela camada de dados, cache em memória.
+- TanStack Query, *Important Defaults* — https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults — embasa: padrão que considera o dado em cache velho e revalida ao montar, ao focar e ao reconectar.
+- Apollo Client, *Queries* — https://www.apollographql.com/docs/react/data/queries — embasa: padrão oposto, que responde do cache sem ir ao servidor quando o dado está completo.

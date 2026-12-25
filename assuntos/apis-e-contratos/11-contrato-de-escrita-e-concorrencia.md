@@ -42,7 +42,9 @@ A máscara resolve a ambiguidade de ausência: **o que está na máscara é escr
 ### Criação, identificador e upsert
 
 - **Identificador gerado pelo servidor:** o cliente envia o corpo sem identificador em uma operação de "criar na coleção"; a resposta traz o identificador e a localização do novo recurso. Não é idempotente sem apoio adicional (ver [idempotency keys](./12-idempotency-keys.md)).
-- **Identificador escolhido pelo cliente:** o cliente envia o identificador (ou o nome do recurso) e o servidor valida formato e unicidade. Permite repetir a requisição sem duplicar: a segunda tentativa colide com o recurso já criado e o servidor devolve conflito. Convém restringir o formato aceito.
+- **Identificador escolhido pelo cliente:** o cliente envia o identificador (ou o nome do recurso) e o servidor valida formato e unicidade. Convém restringir o formato aceito. O contrato declara o que a repetição recebe:
+  - *Identificador como chave de deduplicação* (padrão): repetir com o mesmo conteúdo devolve o recurso já criado, com significado de sucesso; conteúdo diferente devolve conflito. O cliente que perdeu a resposta repete e segue.
+  - *Criação estrita* (precondição "não existe"): qualquer repetição falha, mesmo a do próprio autor. Só serve se o cliente, ao receber a falha, relê o recurso e compara com o que enviou, para saber se a criação anterior foi dele. Ver [idempotency keys](./12-idempotency-keys.md).
 - **Upsert (criar se não existir):** substituição total no endereço do recurso é naturalmente upsert quando o identificador é do cliente. Para atualização parcial, upsert deve ser **opt-in explícito** na requisição, porque transforma um erro de "não encontrado" (muitas vezes um erro do cliente) em criação silenciosa. Quando permitido, os campos obrigatórios da criação continuam exigidos, e a autorização de criar deve ser checada à parte da de atualizar.
 - **Criar só se não existir:** uma precondição "nenhuma versão existente" torna a criação segura contra corrida entre dois clientes que escolheram o mesmo identificador.
 
@@ -93,12 +95,12 @@ Lote agrupa várias operações do mesmo tipo (obter, criar, atualizar, remover)
 3. **DEVERIA** oferecer atualização parcial como operação principal de modificação e deixar a substituição total apenas para recursos pequenos e estáveis. Porque: substituição total faz clientes antigos apagarem campos que não conhecem e transforma cada novo campo em risco de quebra.
 4. **DEVE** aplicar uma atualização parcial de forma atômica: todas as mudanças ou nenhuma. Porque: expor recurso parcialmente modificado viola qualquer invariante do recurso.
 5. **DEVE** expor um validador de versão em toda representação de recurso modificável e aceitá-lo como precondição em atualização, substituição e remoção. Porque: é o único meio de o contrato impedir atualização perdida sem bloqueio no cliente.
-6. **DEVE** comparar o validador com comparação forte na escrita e rejeitar divergência sem alterar o recurso, com status de precondição falha. Porque: validador fraco aceita representações diferentes como iguais e deixa a perda passar.
+6. **DEVE** comparar o validador com comparação forte na escrita e rejeitar divergência sem alterar o recurso, com status de precondição falha. A comparação e a gravação **DEVEM** ser uma operação atômica no armazenamento: escrita condicional à versão, trava de linha antes da leitura ou isolamento serializável com nova tentativa ([controle otimista](../concorrencia-e-estado/11-controle-otimista-e-pessimista-e-tratamento-de-conflito.md)). Porque: validador fraco aceita representações diferentes como iguais; e ler, comparar e gravar dentro de uma transação de leitura confirmada deixa duas requisições passarem no teste com a mesma versão, e a segunda apaga a primeira.
 7. **DEVERIA** exigir a precondição em recursos de alto risco de colisão (configuração compartilhada, saldos, documentos editados por pessoas) e responder com status de precondição obrigatória quando faltar. Porque: precondição opcional é ignorada por clientes preguiçosos.
 8. **DEVE** devolver na falha de precondição informação suficiente para reconciliar (estado atual ou como obtê-lo, versão atual). Porque: o cliente precisa decidir entre reler, mesclar ou descartar.
 9. **DEVE** devolver, em toda escrita bem-sucedida, a representação completa atual do recurso com a nova versão. Porque: o cliente encadeia a próxima escrita sem uma leitura extra que poderia pegar versão já modificada por terceiros.
 10. **DEVE** tornar o upsert opt-in explícito, exigir os campos obrigatórios de criação quando ele criar e verificar autorização de criação. Porque: upsert implícito converte erro de endereçamento em criação silenciosa e amplia privilégios sem querer.
-11. **DEVE** usar a precondição "não existe" na criação com identificador escolhido pelo cliente quando duplicata for erro. Porque: duas criações simultâneas com o mesmo identificador, sem isso, competem e a última pode sobrescrever.
+11. **DEVE** usar a precondição "não existe" na criação com identificador escolhido pelo cliente quando duplicata for erro, e documentar que o cliente relê e compara ao receber a falha. Porque: duas criações simultâneas com o mesmo identificador, sem isso, competem e a última pode sobrescrever; e a falha recebida numa repetição pode ser o sucesso da tentativa anterior.
 12. **DEVE** validar formato, tamanho e unicidade de identificadores escolhidos pelo cliente e documentar a regra. Porque: identificador do cliente entra em caminhos de URL e em chaves de armazenamento.
 13. **DEVE** documentar a semântica de remoção lógica: campos observáveis, visibilidade em leitura e listagem, restauração, purga, recriação com mesmo identificador. Porque: cada ponto omitido vira divergência entre clientes.
 14. **DEVE** escolher e declarar para cada operação em lote se é atômica ou de sucesso parcial, e declarar o tamanho máximo do lote. Porque: o cliente não consegue tratar falhas sem saber o contrato, e lote ilimitado é vetor de abuso.
@@ -122,7 +124,7 @@ Lote agrupa várias operações do mesmo tipo (obter, criar, atualizar, remover)
 | Precisa de edição granular de lista, mover/copiar ou precondição interna | Lista de operações com operação de teste | Máscara tratando a lista como valor inteiro |
 | Mudança é transição de estado ou ação de domínio | Operação nomeada | Atualização genérica |
 | Dois ou mais clientes podem editar o mesmo recurso | Validador de versão como precondição obrigatória | Validador opcional se escrita concorrente for rara e a perda tolerável |
-| Cliente escolhe o identificador e duplicata é erro | Criar com precondição "não existe" ou rejeitar colisão | Upsert opt-in se duplicata for aceitável |
+| Cliente escolhe o identificador e precisa repetir com segurança | Identificador como chave de deduplicação: mesmo conteúdo devolve o recurso existente, conteúdo diferente é conflito | Criação estrita com precondição "não existe", com releitura e comparação no cliente; upsert opt-in se sobrescrever for aceitável |
 | Itens do lote dependem entre si ou o cliente prefere tudo-ou-nada | Lote atômico, com limite de tamanho | Sucesso parcial, com resultado por item |
 | Lote é grande, itens independentes e retentar parte é barato | Sucesso parcial, ou lote assíncrono com relatório de falhas por posição | Lotes menores e atômicos |
 | Operação do lote é demorada | Lote devolvendo operação de longa duração | Resposta síncrona |
@@ -133,6 +135,8 @@ Lote agrupa várias operações do mesmo tipo (obter, criar, atualizar, remover)
 > Nota (posição minoritária): parte da literatura de APIs REST puras trata o método de atualização parcial apenas como "aplicar um documento de instruções" (documento de fusão ou lista de operações) e rejeita máscaras como estilo de RPC. A posição dominante em guias de grande escala é a máscara de campos ou o documento de fusão, conforme o recurso. Há também quem ofereça só substituição total com precondição obrigatória por simplicidade; funciona em recursos pequenos, mas herda a fragilidade a campos novos.
 
 > Nota (posição minoritária): a ausência de precondição pode ser tolerada ("last write wins") em recursos de baixo valor. A posição dominante é permitir a ausência por padrão e exigir somente onde a perda é cara; contratos com consistência estrita preferem exigir sempre.
+
+> Nota (posição minoritária): uma das diretrizes citadas exige que o lote síncrono seja atômico e reserva o sucesso parcial ao lote assíncrono, com as falhas nos metadados da operação. O exemplo deste tópico usa lote síncrono com 207; se os itens demoram, prefira a operação de longa duração ([13](./13-operacoes-de-longa-duracao.md)).
 
 ## Checklist
 
@@ -155,7 +159,7 @@ Lote agrupa várias operações do mesmo tipo (obter, criar, atualizar, remover)
 
 - [ ] Nenhuma atualização depende de "campo ausente = limpar" ou "campo ausente = preservar" sem declarar.
 - [ ] Atualização parcial é atômica e testada com um campo inválido no meio.
-- [ ] Cliente concorrente de teste recebe falha de precondição e o recurso permanece inalterado.
+- [ ] Duas escritas simultâneas com a mesma versão resultam em um sucesso e uma falha de precondição (teste em paralelo, não em sequência).
 - [ ] Escrita sem precondição, em recurso que a exige, é rejeitada com o status certo.
 - [ ] Resposta de escrita traz versão nova; a versão antiga não é mais aceita.
 - [ ] Lote vazio, acima do limite, com itens duplicados e com um item inválido tem comportamento definido e testado.
@@ -179,7 +183,7 @@ Lote agrupa várias operações do mesmo tipo (obter, criar, atualizar, remover)
 | Edição de lista por índice fecha em item errado após mudança concorrente | Substituir a lista inteira sob precondição, ou endereçar por chave estável |
 | Validador de versão por segundo; duas edições rápidas passam | Marca de versão derivada do estado ou contador |
 | Remoção lógica invisível ao contrato: "não encontrado" ora para apagado, ora para inexistente | Campos de remoção e leitura do recurso marcado |
-| Precondição checada depois de validar o corpo, ou fora da transação de escrita | Checar a precondição junto da gravação (atomicamente) |
+| Precondição checada fora da transação de escrita, ou por ler e comparar sem trava | Escrita condicional à versão; zero linhas afetadas é precondição falha |
 
 ## Exemplo agnóstico
 
@@ -203,22 +207,29 @@ servidor:
   2. se condicao_versao ausente e recurso exige => erro PRECONDICAO_OBRIGATORIA
   3. validar máscara: todo caminho existe e é gravável, senão erro VALIDACAO
   4. dentro de uma transação:
-       atual = ler(42)
+       atual = ler(42); se não existe => erro NAO_ENCONTRADO
        se atual.versao != condicao_versao => erro PRECONDICAO_FALHOU (com versao atual)
        novo = aplicar(atual, corpo, mascara)    # campos fora da máscara preservados
        validar_invariantes(novo)
-       gravar(novo, versao = proxima_versao())
+       linhas = atualizar documento com novo, versao = proxima_versao()
+                onde id = 42 e versao = condicao_versao     # é esta condição que protege
+       se linhas == 0 => desfazer, reler e responder PRECONDICAO_FALHOU (ou NAO_ENCONTRADO)
   5. responder 200 com recurso completo e nova versao "v8"
 
 # Cliente concorrente, ainda em "v7"
 PATCH /documentos/42  condicao_versao: "v7" ...
--> erro PRECONDICAO_FALHOU { versao_atual: "v8" }   # nada alterado; cliente relê e mescla
+-> 412 { type: "https://api.exemplo/erros/precondicao-falhou", code: "PRECONDICAO_FALHOU",
+         status: 412, title: "Versão desatualizada", instance: "req_2b81d0",
+         retryable: false, versao_atual: "v8" }   # nada alterado; cliente relê e mescla
 
 # Criação com identificador do cliente, sem duplicar
 PUT /documentos/novo-1
   condicao: "nao_existe"
   corpo: {...}
--> 201 com recurso e localização, ou erro PRECONDICAO_FALHOU se já existe
+-> 201 com recurso e localização, ou 412 PRECONDICAO_FALHOU se já existe
+# Se o 201 se perdeu, a repetição recebe 412: o cliente faz GET /documentos/novo-1 e compara.
+#   igual ao que enviou   => a criação anterior foi dele: sucesso
+#   diferente             => outro criou: escolher outro identificador ou avisar
 
 # Lote com sucesso parcial opt-in
 POST /documentos:atualizar-em-lote
@@ -226,11 +237,11 @@ POST /documentos:atualizar-em-lote
   itens: [ {id: 1, condicao_versao: "v3", mascara: [...], corpo: {...}},
            {id: 2, ...}, {id: 3, ...} ]      # máx. 100 itens
 
-resposta:
+resposta: 207
   situacao: "parcial"
   resultados: [
     {posicao: 0, ok: true,  recurso: {...}},
-    {posicao: 1, ok: false, erro: {codigo: "PRECONDICAO_FALHOU", ...}},
+    {posicao: 1, ok: false, erro: {code: "PRECONDICAO_FALHOU", status: 412, ...}},
     {posicao: 2, ok: true,  recurso: {...}} ]
 # modo "atomico": qualquer falha desfaz tudo e a resposta é um único erro
 ```
@@ -259,6 +270,7 @@ resposta:
 - Google AIP-134, *Standard Update* — https://google.aip.dev/134 — embasa: atualização parcial com máscara, máscara omitida/vazia/curinga, resposta com recurso completo, upsert opt-in, etag.
 - Google AIP-154, *Resource freshness validation* — https://google.aip.dev/154 — embasa: validador de versão, comparação forte versus fraca, falha em divergência, exigência opcional.
 - Google AIP-164, *Soft delete* — https://google.aip.dev/164 — embasa: campos de remoção e purga, restauração, visibilidade em leitura e listagem.
-- Google AIP-233, *Batch Create* — https://google.aip.dev/233 — embasa: lote atômico por padrão, sucesso parcial por opção, falhas por posição, limite de itens, campos elevados ao nível do lote.
+- Google AIP-233, *Batch Create* — https://google.aip.dev/233 — embasa: lote atômico por padrão, sucesso parcial por opção e só em lote assíncrono, falhas por posição, limite de itens, campos elevados ao nível do lote.
+- RFC 4918, *HTTP Extensions for WebDAV*, seção 11.1 — https://www.rfc-editor.org/rfc/rfc4918 — embasa: 207 como status de várias operações independentes.
 - Google AIP-231, *Batch Get* — https://google.aip.dev/231 — embasa: leitura em lote atômica, ordem da resposta igual à da entrada, rejeição de lote vazio.
 - MDN Web Docs, *HTTP conditional requests* — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests — embasa: problema da atualização perdida, concorrência otimista com precondição, criação com condição de inexistência, validação forte versus fraca.

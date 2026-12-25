@@ -1,7 +1,7 @@
 ---
 assunto: tempo-dinheiro-e-identificadores
 topico: relogio-como-dependencia
-resumo: "Como o código de aplicação deve obter o tempo corrente: escolha entre relógio de parede e monotônico, tolerância a saltos e segundo intercalar, relógio injetável, um único 'agora' por operação e testes determinísticos de datas-limite."
+resumo: "Como o código de aplicação deve obter o tempo corrente: escolha entre relógio de parede e monotônico, tolerância a saltos, relógio injetável, um único 'agora' por operação e testes determinísticos de datas-limite."
 quando_ler: "ao escrever código que lê a hora atual, mede duração, calcula expiração ou prazo, valida timestamps vindos de clientes, ou ao testar lógica que depende de tempo"
 relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-temporais, tempo-dinheiro-e-identificadores/02-fusos-horarios-e-horario-de-verao, tempo-dinheiro-e-identificadores/03-persistencia-e-transporte-de-tempo, tempo-dinheiro-e-identificadores/04-aritmetica-de-calendario-e-recorrencia, sistemas-distribuidos-e-consistencia, resiliencia-e-tolerancia-a-falhas, testes-e-qualidade, concorrencia-e-estado]
 ---
@@ -15,9 +15,9 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 
 **Duas perguntas distintas.** "Que horas são?" (parede) e "quanto durou?" (monotônico) não são intercambiáveis. Usar parede para duração é o erro mais comum; usar monotônico para registrar quando algo ocorreu é inútil (o valor não significa nada fora do processo).
 
-**Segundo intercalar.** O tempo civil (UTC) é ocasionalmente ajustado com um segundo extra (ou, em tese, um a menos) para acompanhar a rotação da Terra. Um minuto pode ter 61 segundos. A maioria dos relógios de parede de sistemas operacionais não representa o segundo 61: ou repete um segundo (retrocesso de 1 s) ou o absorve. Há dois tratamentos operacionais:
+**Segundo intercalar.** Entre 1972 e 2016, 27 minutos do tempo civil (UTC) tiveram 61 segundos, para acompanhar a rotação da Terra. Não há novos previstos: a CGPM decidiu em 2026 que o UTC passa a ser contínuo em 20 de maio de 2027 ([relógios físicos](../sistemas-distribuidos-e-consistencia/02-relogios-fisicos-e-incerteza-de-tempo.md)). O tema segue relevante para reprocessar instantes desse período e para fontes de tempo ainda configuradas para tratá-lo. A maioria dos relógios de parede de sistemas operacionais não representa o segundo 61, e houve dois tratamentos operacionais:
 
-- **Passo (step):** o relógio repete ou omite um segundo na virada.
+- **Passo (step):** o relógio repete um segundo na virada (retrocesso de 1 s).
 - **Diluição (smear):** o segundo é distribuído linearmente por horas (um padrão de 24 h, centrado no evento); durante a janela o relógio difere do UTC verdadeiro em até cerca de 0,5 s e roda ligeiramente mais devagar. Relógios com diluição e sem diluição **não podem ser misturados** na mesma frota, pois divergem durante a janela, e esquemas de diluição diferentes também divergem entre si.
 
 **Tempo de autoridade.** O relógio de um dispositivo cliente é controlado por quem o usa: pode estar errado, atrasado, adiantado ou deliberadamente adulterado. Qualquer decisão de negócio ou de segurança (expiração, ordem de eventos, prazo, cobrança) deve usar um relógio sob controle da organização, tipicamente o do servidor.
@@ -38,11 +38,11 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 8. **DEVE** tratar a hora informada pelo cliente como dado informativo (por exemplo, "hora em que o usuário diz ter ocorrido o evento") guardado ao lado do tempo de recepção do servidor, nunca como substituto dele. Porque: preserva a intenção do usuário (offline, fuso) sem comprometer a integridade.
 9. **DEVE** validar expiração e início de validade com semântica de intervalo semiaberto explícita (válido enquanto `agora < expira_em`; válido a partir de `agora >= valido_desde`) e com tolerância (folga) pequena e configurável quando emissor e verificador usam relógios diferentes. Porque: diferença entre relógios causa rejeições espúrias; folga grande, por outro lado, estende a validade além do desejado.
 10. **DEVE** calcular `expira_em` no momento da emissão, a partir do relógio de autoridade, e armazená-lo como instante absoluto, em vez de recalcular "emitido_em + prazo" na verificação com regras que possam mudar. Porque: mudar o prazo de configuração não deve alterar retroativamente a validade de itens já emitidos, a menos que isso seja intencional.
-11. **DEVE** definir, para cada deployment, uma política única de segundo intercalar (passo ou diluição) e aplicá-la a todos os nós, sem misturar fontes com e sem diluição. Porque: durante a janela as fontes divergem em até cerca de meio segundo e clientes podem rejeitar fontes "discordantes".
+11. **DEVERIA** conferir se as fontes de tempo da frota não misturam as que ainda diluem o segundo intercalar por configuração com as que não diluem, e tratar o segundo `60` ao reprocessar instantes até 2016. Porque: na janela de diluição as fontes divergiam em até cerca de meio segundo e clientes podiam rejeitar fontes "discordantes"; em sistema novo não há mais o que planejar para eventos futuros.
 12. **DEVERIA** representar leituras monotônicas com tipo distinto do tipo de instante (por exemplo, `PontoMonotonico` versus `Instante`) para impedir que o compilador aceite a mistura. Porque: o erro de misturar escalas é silencioso e só aparece em produção.
 13. **DEVERIA** gravar instantes de eventos em precisão e fonte uniformes e nunca usar o relógio de parede de duas máquinas para decidir "quem escreveu por último" sem proteção adicional. Porque: o desvio entre relógios descarta escritas legítimas silenciosamente (ver [sistemas distribuídos e consistência](../sistemas-distribuidos-e-consistencia/)).
 14. **DEVERIA** auditar o código por leituras diretas do relógio (busca por chamadas da função global de hora) como verificação de revisão ou de análise estática. Porque: toda leitura direta é um ponto não testável e uma fonte potencial de "agoras" divergentes.
-15. **DEVERIA** executar, em integração contínua, uma suíte de testes de lógica temporal que salta o relógio para frente e para trás e cruza datas-limite. Porque: os caminhos de tratamento de salto raramente executam em produção (o intervalo entre dois segundos intercalares chegou a passar de três anos) e bugs ali ficam latentes.
+15. **DEVERIA** executar, em integração contínua, uma suíte de testes de lógica temporal que salta o relógio para frente e para trás e cruza datas-limite. Porque: os caminhos de tratamento de salto raramente executam em produção (correção brusca de sincronização, restauração de máquina virtual e ajuste manual são raros) e bugs ali ficam latentes.
 16. **EVITAR** usar relógio de parede para timeouts, medição de latência, `sleep` até um instante calculado, intervalos de retentativa e verificação de "há quanto tempo". Porque: um salto do relógio dispara ou atrasa tudo de uma vez.
 17. **EVITAR** usar monotônico para tempo que atravessa suspensão da máquina, reinicialização do processo ou migração entre máquinas (por exemplo, "faltam 2 h para expirar"). Porque: o valor não persiste e pode não incluir o tempo suspenso; para isso, persista um instante absoluto.
 18. **EVITAR** confiar em ordem de timestamps de parede como ordem causal. Porque: relógios saltam e divergem; para ordem real use contadores e relógios lógicos (tópico próprio, fora de escopo aqui).
@@ -59,12 +59,12 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 | O tempo vem do cliente e influencia expiração, preço, ordem ou segurança | Ignorar; usar o tempo do servidor | Se for dado de intenção do usuário, guardar ao lado do tempo do servidor |
 | Mesmo fluxo precisa da hora em vários lugares (domínio, repositório, auditoria) | Ler uma vez e passar como parâmetro/contexto | Se não for possível, injetar um relógio por requisição que memorize a primeira leitura |
 | A lógica depende de "agora" e precisa de teste | Injetar a interface de relógio; usar relógio fixo/controlável no teste | Se o legado impede injeção, isolar a leitura em um único adaptador e trocá-lo nos testes |
-| A frota roda segundo intercalar | Escolher uma política única: diluição em todos os nós (preferida em frotas internas) ou passo em todos | Em serviços públicos de sincronização ou com exigência legal de UTC estrito, não diluir (ver nota) |
+| Alguma fonte de tempo da frota ainda tem diluição de segundo intercalar configurada | Uma política só em todos os nós, ou remover a diluição (ver nota) | Nada a configurar; tratar o segundo `60` só em dado histórico |
 | Emissor e verificador de tempo são máquinas diferentes | Aceitar folga pequena (segundos a poucos minutos) | Se exigir precisão maior, ver tópico de sincronização e incerteza (sistemas distribuídos) |
 | Precisa de unicidade ou ordem monotônica de eventos | Contador/identificador sequencial ou relógio lógico, não timestamp de parede ([identificadores ordenáveis por tempo](./13-identificadores-ordenaveis-por-tempo.md)) | Se timestamp for usado, aceitar empates e saltos como possíveis |
 | Teste de lógica envolvendo dia/mês/ano/fuso | Fixar instante e fuso explicitamente e percorrer as datas-limite ([fusos](./02-fusos-horarios-e-horario-de-verao.md), [calendário](./04-aritmetica-de-calendario-e-recorrencia.md)) | — |
 
-> Nota (posição minoritária): a recomendação dominante entre operadores é diluir o segundo intercalar com um esquema comum (24 h, linear), pois evita repetição de segundo e carimbos duplicados. Há uma diretriz de boas práticas de sincronização de tempo que, ao contrário, diz que quem tem requisito legal ou estrito de UTC não deve diluir e que servidores públicos não devem diluir, e que clientes de fontes diluídas não devem aplicar tratamento de segundo intercalar nem misturar fontes. As duas posições convergem em um ponto: **nunca misturar** fontes com e sem diluição.
+> Nota (posição minoritária): enquanto houve segundos intercalares, a recomendação dominante entre operadores foi diluí-los com um esquema comum (24 h, linear), pois evita repetição de segundo e carimbos duplicados. Há uma diretriz de boas práticas de sincronização de tempo que, ao contrário, diz que quem tem requisito legal ou estrito de UTC não deve diluir e que servidores públicos não devem diluir, e que clientes de fontes diluídas não devem aplicar tratamento de segundo intercalar nem misturar fontes. As duas posições convergem em um ponto: **nunca misturar** fontes com e sem diluição.
 
 > Nota (posição minoritária): alguns defendem um único relógio "híbrido" (parede com garantia de não regressão) para tudo. Isso resolve a monotonicidade local, mas esconde a distinção parede/duração, não resolve saltos para frente e não vale como instante absoluto entre processos; manter os dois relógios separados é a prática mais difundida.
 
@@ -79,7 +79,7 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 - [ ] Definir qual é o relógio de autoridade e que o do cliente nunca decide.
 - [ ] Definir o escopo do "agora" único (requisição, comando, transação, lote) e como é propagado.
 - [ ] Definir a folga de tolerância de validade e seu limite máximo.
-- [ ] Definir a política de segundo intercalar e de ajuste do relógio da infraestrutura (e se será igual em todos os nós).
+- [ ] Definir a política de ajuste do relógio da infraestrutura, igual em todos os nós, e conferir que nenhuma fonte de tempo ainda dilui segundo intercalar isoladamente.
 - [ ] Listar datas-limite de domínio (virada de dia/mês/ano, fim de mês, ano bissexto, mudanças de horário de verão) para os testes.
 
 **Ao revisar**
@@ -99,7 +99,7 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 | Sinal observável | Correção |
 |---|---|
 | `fim - inicio` com dois instantes de parede para medir latência | Trocar por leitura monotônica; guardar pontos monotônicos |
-| Métrica de latência com valores negativos ou picos de 1 s na virada de um segundo intercalar | Usar monotônico e descartar amostras negativas |
+| Métrica de latência com valores negativos ou picos de 1 s quando o relógio é ajustado | Usar monotônico e descartar amostras negativas |
 | Média móvel ou peso de balanceamento que fica negativo e causa falha no sorteio | Validar entrada (saturar em zero) antes de alimentar o cálculo |
 | Timers ou laços que disparam em rajada após ajuste do relógio | Agendar por duração monotônica, não por instante de parede |
 | Chamadas à função de hora atual espalhadas pelo domínio | Injetar relógio; ler uma vez e passar |
@@ -109,7 +109,7 @@ relacionados: [tempo-dinheiro-e-identificadores/01-modelo-de-tempo-e-tipos-tempo
 | Expiração calculada com a hora do navegador ou do aplicativo móvel | Usar tempo do servidor; opcionalmente guardar o do cliente como dado informativo |
 | Tokens ou links rejeitados por segundos de diferença entre máquinas | Folga pequena e documentada; sincronizar relógios; monitorar desvio |
 | Folga de validade de dezenas de minutos "para garantir" | Reduzir; folga grande amplia a janela de abuso |
-| Frota com alguns nós diluindo o segundo intercalar e outros fazendo passo | Política única; verificar a configuração antes do evento |
+| Frota com alguns nós configurados para diluir segundo intercalar e outros não | Política única nas fontes de tempo |
 | Última escrita vence com carimbo de parede de máquinas diferentes | Usar ordem lógica/versionamento; não confiar no relógio de parede |
 | Alteração do relógio do sistema operacional para "simular o futuro" em testes de integração | Relógio injetado ou deslocado por configuração, só no processo testado |
 | Tempo de expiração calculado como `emitido_em + ttl_atual_de_config` na verificação | Persistir o instante de expiração na emissão |
@@ -180,7 +180,7 @@ teste "virada de ano em fuso local":
     afirmar dia_civil(r.agora(), fuso = "local") == "2025-01-01"
 ```
 
-Casos de datas-limite que toda suíte de domínio com tempo deveria percorrer: fim de dia (23:59:59.999 e 00:00:00), último e primeiro dia do mês, 28/29 de fevereiro, 31 de dezembro para 1º de janeiro, mudança de horário de verão (hora que não existe e hora repetida, ver [fusos e horário de verão](./02-fusos-horarios-e-horario-de-verao.md)), e o minuto de 61 segundos (se o relógio de teste conseguir representá-lo; senão, testar apenas o retrocesso de 1 s).
+Casos de datas-limite que toda suíte de domínio com tempo deveria percorrer: fim de dia (23:59:59.999 e 00:00:00), último e primeiro dia do mês, 28/29 de fevereiro, 31 de dezembro para 1º de janeiro, mudança de horário de verão (hora que não existe e hora repetida, ver [fusos e horário de verão](./02-fusos-horarios-e-horario-de-verao.md)), retrocesso de 1 s do relógio e, se o sistema lê dados históricos, entrada com segundo `60` (até 2016-12-31).
 
 ## Referências
 
@@ -202,6 +202,8 @@ Casos de datas-limite que toda suíte de domínio com tempo deveria percorrer: f
 
 **Sites/guias de referência**
 
+- BIPM, Resolução 5 da 28ª CGPM (2026) — https://www.bipm.org/en/cgpm-2026/resolution-5 — embasa: UTC contínuo a partir de 20 de maio de 2027, |UT1−UTC| de até 3 600 s, continuidade por vários séculos.
+- IANA, tabela de segundos intercalares da base de fusos — https://data.iana.org/time-zones/data/leapseconds — embasa: 27 segundos intercalares, todos positivos, o último em 31/12/2016; tabela encerrada, sem novos previstos.
 - Google Public NTP, *Leap Smear* — https://developers.google.com/time/smear — embasa: diluição linear de 24 h, desvio máximo de cerca de 0,5 s, não misturar com fontes sem diluição
 - Linux man-pages, `clock_gettime(2)` — https://man7.org/linux/man-pages/man2/clock_gettime.2.html — embasa: relógio de parede sujeito a saltos, monotônico sem saltos mas sujeito a ajuste de taxa, variante que conta suspensão
 - Rust standard library, `std::time::Instant` — https://doc.rust-lang.org/std/time/struct.Instant.html — embasa: monotonicidade "salvo defeitos de plataforma", saturação em zero, suspensão não especificada

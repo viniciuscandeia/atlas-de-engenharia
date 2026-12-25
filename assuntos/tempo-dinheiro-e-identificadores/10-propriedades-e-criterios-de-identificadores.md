@@ -52,8 +52,8 @@ Vazamento é problema quando o volume é dado competitivo (pedidos, clientes), q
 
 ### Geração: quem, onde, quando
 
-- **Pelo banco, na persistência (tarde).** Simples e sequencial por natureza; o objeto não tem ID até ser gravado. Obriga o código de domínio a lidar com "entidade sem identidade" (comparação, coleções, eventos antes do commit) e acopla o ID à ida ao banco.
-- **Pela aplicação, na construção (cedo).** O objeto nasce completo; o construtor recebe o ID. Permite montar vários objetos relacionados, publicar eventos e gravar em lote sem ida ao banco para obter chaves.
+- **Pelo banco, na persistência (tarde).** Simples e sequencial por natureza; o objeto não tem ID até ser gravado. Obriga o código de domínio a lidar com "entidade sem identidade" (comparação, coleções, eventos montados antes de gravar) e acopla o ID à ida ao banco.
+- **Pela aplicação, na construção (cedo).** O objeto nasce completo; o construtor recebe o ID. Permite montar vários objetos relacionados, montar eventos que referenciam o ID e gravar em lote sem ida ao banco para obter chaves. Montar não é publicar: o evento sai por tabela de saída gravada na mesma transação do estado ([escrita dupla e outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)).
 - **Pelo cliente.** Permite criação offline e repetição segura da operação (o mesmo ID reenviado identifica a mesma entidade). Custo: o servidor não pode confiar no valor (formato, colisão, escolha maliciosa), então deve validar e tratar conflito.
 - **Por serviço dedicado de IDs ou outro contexto.** Útil para sequência global em dados particionados (um único ponto emite blocos ou números), com custo de disponibilidade e latência; a maior complexidade dos quatro modos (Vernon).
 - **Fornecido pelo usuário ou por sistema externo.** Aparentemente simples, mas o ID passa a depender de um fato fora do controle do sistema (ver natural × atribuído).
@@ -64,8 +64,8 @@ Identificador natural vem do domínio (documento fiscal, e-mail, código de prod
 
 ### Interno × público, e vários IDs por entidade
 
-- **ID interno:** usado em tabelas, junções, filas e logs; otimizado para armazenamento e índice.
-- **ID público:** aparece em API, URL, tela, e-mail, suporte; otimizado para opacidade, estabilidade de contrato e, quando preciso, legibilidade.
+- **ID interno:** usado em tabelas, junções, filas e logs dentro do sistema dono; otimizado para armazenamento e índice.
+- **ID público:** aparece em API, evento consumido por outros sistemas, URL, tela, e-mail, suporte; otimizado para opacidade, estabilidade de contrato e, quando preciso, legibilidade.
 - **IDs externos:** os que terceiros atribuem à mesma entidade; guardados como atributos mapeados, com o par (sistema de origem, valor) como chave de busca.
 
 Separar custa: coluna e índice extras, um passo de tradução em cada borda, risco de vazar o ID interno por descuido (logs, mensagens de erro, exportações), e dois contratos de unicidade a manter. Compra: liberdade para trocar o ID interno sem quebrar clientes, ocultação de volume e ordem, e formato público próprio (prefixo de tipo, codificação legível). Detalhes de formato público em [14](./14-identificadores-expostos-e-legiveis.md).
@@ -89,10 +89,10 @@ Um identificador pode ser um caminho (`pai/ID-filho`) em vez de um valor solto. 
 7. **DEVE** tornar o formato, o alfabeto e o tamanho máximo do ID documentados no contrato de API. Porque: consumidores dimensionam colunas e validadores a partir disso.
 8. **DEVE** nunca reaproveitar um ID depois da exclusão ou do arquivamento da entidade. Porque: referências antigas passariam a apontar para outra entidade sem erro.
 9. **DEVE** gerar o ID com fonte de entropia criptograficamente segura quando a imprevisibilidade for requisito. Porque: geradores comuns são previsíveis a partir de poucas amostras.
-10. **DEVERIA** gerar o ID na aplicação (ou no cliente) quando a entidade é criada junto de outras, publica eventos antes do commit, é criada offline ou precisa de repetição segura. Porque: elimina ida ao banco para obter a chave e dá identidade desde a construção.
+10. **DEVERIA** gerar o ID na aplicação (ou no cliente) quando a entidade é criada junto de outras, monta eventos que referenciam o ID, é criada offline ou precisa de repetição segura. Porque: elimina ida ao banco para obter a chave e dá identidade desde a construção. A publicação do evento ocorre depois do commit, por tabela de saída ([outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)).
 11. **DEVERIA** separar ID interno de ID público quando o ID for exposto fora do limite de confiança e o ID interno tiver ordem, volume ou instante legíveis. Porque: contém o vazamento e permite trocar o interno sem quebrar clientes.
 12. **DEVERIA** usar tipo de armazenamento binário de tamanho fixo para IDs de 128 bits, e a menor largura suficiente para IDs numéricos. Porque: texto dobra o espaço e piora a comparação em índices e chaves estrangeiras.
-13. **DEVERIA** incluir um marcador de tipo no ID público (prefixo) quando houver vários tipos de recurso. Porque: erros de colagem em suporte e ferramentas internas aparecem de imediato. O prefixo é apresentação; não faz parte da identidade armazenada.
+13. **DEVERIA** incluir um marcador de tipo no ID público (prefixo) quando houver vários tipos de recurso. Porque: erros de colagem em suporte e ferramentas internas aparecem de imediato. Na tabela do sistema dono, guarde o valor binário: a tabela já diz o tipo, e uma função única acrescenta e valida o prefixo na borda. Fora dela, o ID circula inteiro, com prefixo ([14](./14-identificadores-expostos-e-legiveis.md), regra 11).
 14. **DEVERIA** dimensionar o espaço de IDs com margem de várias ordens de grandeza sobre o crescimento previsto, inclusive o gasto por falhas e descartes. Porque: estourar a largura de um ID já em uso é migração forçada.
 15. **DEVERIA** versionar o esquema de ID (um discriminador de formato) quando houver chance real de convivência de dois formatos. Porque: permite migrar sem ambiguidade nem heurística de reconhecimento.
 16. **EVITAR** embutir em IDs fatos mutáveis do mundo real (região, unidade, tipo de cliente, ano fiscal, dono). Porque: o fato muda, o ID não, e o ID passa a mentir; ou a mudança força reidentificação.
@@ -164,7 +164,7 @@ Um identificador pode ser um caminho (`pai/ID-filho`) em vez de um valor solto. 
 | Hash de dado pessoal como ID, descoberto por enumeração | ID atribuído aleatório; dado pessoal como atributo |
 | ID tratado como segredo de convite ou acesso | Token de acesso separado, com expiração e revogação |
 | Dois IDs "para a mesma coisa" sem mapeamento definido; duplicados entre sistemas | Tabela de mapeamento (origem, ID externo) e regra de resolução |
-| ID com prefixo no armazenamento e na lógica de comparação | Prefixo só na apresentação; armazenar valor puro e tipo |
+| Tabela do sistema dono guarda o ID de 128 bits como texto prefixado e compara texto | Guardar o valor binário; formatar e analisar o prefixo em função única na borda ([14](./14-identificadores-expostos-e-legiveis.md), regra 11) |
 | Escolha de ID guiada por moda sem considerar perfil de escrita e tamanho de índice | Medir inserção e tamanho do índice com o volume previsto; escolher por propriedade necessária |
 
 ## Exemplo agnóstico
@@ -174,7 +174,7 @@ Um identificador pode ser um caminho (`pai/ID-filho`) em vez de um valor solto. 
 ```sql
 -- entidade: PEDIDO
 -- id_interno: gerado na aplicação (construção do objeto), 128 bits, binário
--- id_publico: opaco, com prefixo de tipo só na apresentação
+-- id_publico: opaco; prefixo de tipo acrescentado e validado na borda
 -- numero_documento: natural, único quando emitido; NÃO é a identidade
 
 CREATE TABLE pedido (
@@ -201,22 +201,28 @@ função criar_pedido(tenant, itens):
     id_interno = gerar_id_128_bits()          # sem ida ao banco
     id_publico = gerar_aleatorio_seguro(16)
     pedido     = Pedido(id_interno, id_publico, tenant, itens)   # construtor exige o ID
-    publicar_evento(PedidoCriado(pedido.id_interno))             # antes mesmo do commit
-    repositório.gravar(pedido)
+    pedido.registrar_evento(PedidoCriado(pedido.id_publico))     # só monta; nada é publicado aqui
+    repositório.gravar(pedido)    # uma transação: estado do pedido + linha na tabela de saída
+    # um retransmissor publica a linha depois do commit; se gravar falhar, não há evento
 ```
+
+O ID nasce no servidor, então repetir a chamada depois de uma resposta perdida cria outro pedido. Se o chamador repete, use o ID do cliente (abaixo) ou uma [chave de idempotência](../apis-e-contratos/12-idempotency-keys.md).
 
 ### ID recebido do cliente
 
 ```
 função criar_com_id_do_cliente(tenant, id_cliente, dados):
     se não formato_valido(id_cliente):  rejeitar(400)
+    resumo = hash(forma_canonica(dados))
+    # único(tenant, id_cliente): o ID de outro tenant não colide nem revela que existe
+    se inserir_se_ausente(tenant, id_cliente, dados, resumo_criacao = resumo):
+        devolver(201)
     existente = repositório.buscar(tenant, id_cliente)
-    se existente:
-        se existente.dados == dados: devolver(existente)    # repetição segura
-        senão:                       rejeitar(409)          # mesmo ID, conteúdo diferente
-    senão:
-        gravar(tenant, id_cliente, dados)
+    se existente.resumo_criacao == resumo: devolver(existente)    # repetição segura
+    senão:                                 rejeitar(409)          # mesmo ID, conteúdo diferente
 ```
+
+Inserir primeiro e decidir pelo resultado: com buscar antes de gravar, duas repetições simultâneas passam ambas pela busca vazia ([condições de corrida](../concorrencia-e-estado/02-condicoes-de-corrida.md)). O resumo é o da criação: comparar com os dados atuais recusaria a repetição de um registro já editado.
 
 ### Troca de esquema de ID em produção (expandir, migrar, contrair)
 

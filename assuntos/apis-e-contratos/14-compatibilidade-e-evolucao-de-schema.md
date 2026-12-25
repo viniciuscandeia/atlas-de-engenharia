@@ -247,21 +247,26 @@ function classificar(mudanca, papel):        // papel: ENTRADA | SAIDA | AMBOS
       se enum.declarado_aberto:                         retornar COMPATIVEL_COM_CUIDADO
       retornar INCOMPATIVEL
   se mudanca.tipo == REDUZIR_ENUM:
-      se papel == SAIDA:                                retornar COMPATIVEL
-      retornar INCOMPATIVEL
+      se papel inclui ENTRADA:                          retornar INCOMPATIVEL
+      retornar COMPATIVEL
   se mudanca.tipo == TORNAR_OBRIGATORIO:
-      se papel == ENTRADA:                              retornar INCOMPATIVEL
-      retornar COMPATIVEL                               // só saída: tornar opcional é a direção segura
+      se papel inclui ENTRADA:                          retornar INCOMPATIVEL   // vale para AMBOS
+      retornar COMPATIVEL                               // só saída: a resposta passa a garantir mais
   se mudanca.tipo == TORNAR_OPCIONAL:
-      se papel == SAIDA:                                retornar INCOMPATIVEL
+      se papel inclui SAIDA:                            retornar INCOMPATIVEL   // vale para AMBOS
       retornar COMPATIVEL
   retornar REVISAO_HUMANA                               // comportamento, semântica, desempenho
+
+testes com papel AMBOS (schema usado na requisição e na resposta):
+  TORNAR_OBRIGATORIO -> INCOMPATIVEL
+  TORNAR_OPCIONAL    -> INCOMPATIVEL
+  REDUZIR_ENUM       -> INCOMPATIVEL
 ```
 
 **2. Esquema neutro: expandir e contrair para renomear** o campo `valor_total` para `total_liquido`:
 
 ```
-Etapa 1 (expandir)   resposta: { valor_total: 10.00, total_liquido: 10.00 }
+Etapa 1 (expandir)   resposta: { valor_total: "10.00", total_liquido: "10.00" }
                      requisição aceita ambos; se vierem os dois e divergirem, erro
 Etapa 2 (migrar)     medir leitura e escrita de valor_total por consumidor
                      comunicar: valor_total em deprecação, data de remoção
@@ -309,7 +314,7 @@ reservado nomes:   "total"
 **Artigos/papers**
 
 - Ian Robinson, *Consumer-Driven Contracts: A Service Evolution Pattern* — https://martinfowler.com/articles/consumerDrivenContracts.html — embasa: schema compatível para trás e para frente, "must ignore", validação mínima pelo consumidor, contratos dirigidos pelo consumidor como insumo de evolução
-- Apache Avro, *Specification: Schema Resolution* (1.11.1) — https://avro.apache.org/docs/1.11.1/specification/ — embasa: resolução entre schema do escritor e do leitor, promoções de tipo, padrão obrigatório para campo só do leitor, aliases, regras de união e enum
+- Apache Avro, *Specification: Schema Resolution* (1.12.0) — https://avro.apache.org/docs/1.12.0/specification/ — embasa: resolução entre schema do escritor e do leitor, promoções de tipo, padrão obrigatório para campo só do leitor, aliases, regras de união e enum
 
 **Blogs**
 
@@ -324,4 +329,4 @@ reservado nomes:   "total"
 - Google API Improvement Proposals, *AIP-180: Backwards compatibility* — https://google.aip.dev/180 — embasa: três camadas de compatibilidade, lista de mudanças compatíveis e incompatíveis, paginação adicionada a lista existente
 - Zalando, *RESTful API Guidelines*, seção Compatibility (regras 106 a 115) — https://opensource.zalando.com/restful-api-guidelines/ — embasa: extensões compatíveis por papel (entrada, saída), clientes que aceitam extensões, objeto na raiz, enums abertos, rejeição de campo desconhecido na entrada
 - Stripe, *Versioning* — https://docs.stripe.com/api/versioning — embasa: publicação mensal sem quebras e marcos de quebra raros e anunciados; fixar a versão pedida pelo consumidor
-- oasdiff, *Breaking changes* — https://github.com/tufin/oasdiff/blob/v1.10.16/BREAKING-CHANGES.md — embasa: detecção automática de quebra por comparação de especificações, severidades de erro e alerta, nível de estabilidade excluído do bloqueio
+- oasdiff, *Breaking changes* — https://github.com/oasdiff/oasdiff/blob/main/docs/BREAKING-CHANGES.md — embasa: detecção automática de quebra por comparação de especificações, severidades de erro e alerta, nível de estabilidade excluído do bloqueio

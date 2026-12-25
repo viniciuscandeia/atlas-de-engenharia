@@ -174,7 +174,7 @@ build(source):
 
 # 3. Orçamento: falha a integração
 check_budget(chunks):
-  assert compressed_size(critical_path_scripts(chunks)) <= BUDGET_SCRIPT   # ex.: 170 KB a 365 KB conforme alvo
+  assert compressed_size(critical_path_scripts(chunks)) <= BUDGET_SCRIPT   # ex.: ~0,3 MiB (pouco código) a ~0,6 MiB (muito código) para 3 s; ver tópico 17
   assert count(third_party_requests(entry_document)) <= BUDGET_THIRD_PARTY
   assert no_chunk_grew_more_than(10%) or approved_exception
 
@@ -189,10 +189,16 @@ deploy(chunks, entry_document, maps):
 
 # 5. Cliente: recuperação e detecção de versão nova
 async load_chunk(name):
-  try:  return await dynamic_import(name)
-  catch LoadError:
-      if not session.retried_once: session.retried_once = true; reload_page()  # guarda contra laço
-      else: show("Nova versão disponível. Recarregar.")
+  for attempt in 1..2:                      # a segunda cobre falha passageira de rede
+      try:
+          module = await dynamic_import(name, bypass_failed_cache = attempt > 1)
+          session.reloaded_for.remove(name)   # só o próprio pedaço libera a guarda dele
+          return module
+      catch LoadError: wait(short_backoff_with_jitter)
+  if name not in session.reloaded_for and not has_unsaved_state():
+      session.reloaded_for.add(name); reload_page(); return     # uma recarga por pedaço: guarda contra laço
+  show("Não foi possível carregar esta parte.", actions = [retry, reload])   # avisa se há algo não salvo
+  raise ChunkUnavailable                    # a fronteira de erro da região assume
 
 on_interval_or_focus():
   latest = fetch("/version", cache = "no-store")
@@ -235,7 +241,7 @@ Implantação 3 (contração): servidor deixa de escrever campo_antigo.
 
 **Blogs**
 
-- Alex Russell, *The Performance Inequality Gap, 2024* — https://infrequently.org/2024/01/performance-inequality-gap-2024/ — embasa: orçamento de script e total para a primeira carga por alvo de tempo, definição de dispositivo de base (aparelho móvel de entrada, desktop de baixo custo) e rede de percentil alto.
+- Alex Russell, *The Performance Inequality Gap, 2026* — https://infrequently.org/2025/11/performance-inequality-gap-2026/ — embasa: orçamento de script e total para a primeira carga por alvo de tempo, definição de dispositivo de base e rede de percentil alto.
 - LaunchDarkly, *Your Source Maps Should Be Public* — https://launchdarkly.com/docs/tutorials/make-source-maps-public — embasa: posição minoritária favorável à publicação aberta de mapas e seus riscos (facilitam a leitura do código original).
 
 **Sites/guias de referência**

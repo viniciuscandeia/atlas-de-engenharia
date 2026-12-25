@@ -72,7 +72,7 @@ Taxa por sessão e taxa por usuário dão números diferentes para o mesmo event
 14. **DEVE** respeitar restrições do dispositivo: adiar envio em economia de dados ou bateria baixa quando possível, usar fila persistente local com limite de tamanho e de idade, backoff exponencial com jitter, e descartar o mais antigo ao estourar. Porque: telemetria não pode competir com a função do produto nem encher o armazenamento.
 15. **DEVE** aplicar privacidade por padrão: coletar o mínimo, não enviar conteúdo digitado, tokens, documentos pessoais nem corpos de requisição, mascarar campos sensíveis na origem (não no servidor), filtrar URLs e mensagens de erro de dados pessoais, e condicionar a coleta ao consentimento exigido pela jurisdição. Porque: dado pessoal que sai do dispositivo já é incidente potencial. O regime geral está em [segurança por design](../seguranca-por-design/) e [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/).
 16. **DEVE** ter um controle remoto de configuração da telemetria (taxa de amostragem, ligar/desligar tipos de evento) com padrão seguro embutido. Porque: permite cortar custo ou volume e parar uma coleta problemática sem nova versão.
-17. **DEVERIA** amostrar por sessão (decisão tomada uma vez no início e mantida), nunca por evento solto, e amostrar **menos** erros e falhas fatais que métricas de desempenho. Porque: amostragem por evento fragmenta a sessão; falhas são raras e valiosas.
+17. **DEVERIA** amostrar métricas de desempenho por sessão (decisão tomada uma vez no início e mantida), nunca por evento solto, e manter erros e falhas fatais com taxa bem mais alta, perto de 100%. Porque: amostragem por evento fragmenta a sessão; falhas são raras e valiosas, e cada uma descartada pode ser a única ocorrência.
 18. **DEVERIA** registrar a taxa de amostragem em cada evento. Porque: sem ela não se estimam totais reais.
 19. **DEVERIA** coletar atribuição junto das métricas de desempenho (qual elemento, qual recurso, qual interação foi a pior). Porque: o número diz que está ruim; a atribuição diz onde agir.
 20. **DEVERIA** manter trilha de eventos curta (dezenas de entradas) anexada ao relatório de erro, em vez de reprodução de sessão por padrão. Porque: entrega a maior parte do valor diagnóstico com uma fração do custo e do risco.
@@ -165,28 +165,36 @@ trilha = FilaCircular(capacidade = 50)
 fila   = FilaPersistente(maxBytes = 256KB, maxIdade = 24h)
 
 aoExcecaoNaoTratada(e):
-    ev = { tipo: "erro", pilha: normalizar(e.pilha), versaoBuild: sessao.versaoBuild,
+    ev = { id: novoId(), tipo: "erro", pilha: normalizar(e.pilha), versaoBuild: sessao.versaoBuild,
            sessao: sessao.id, trilha: trilha.copia(),
            idRastro: contextoDeRastroAtual(), taxaAmostragem: 1.0 }
     fila.adicionar(redigir(ev))       // redigir remove dados pessoais na origem
-    enviarAgora(fila)                  // falhas fatais: tentar imediatamente
+    enviarLote()                       // falhas fatais: tentar imediatamente
 
 aoAcao(a): trilha.adicionar({ t: agora(), tipo: a.tipo, alvo: rotulo(a) })  // sem conteúdo digitado
 
 aoMedirDesempenho(m):
     se sessao.amostrada e config.habilita(m.nome):
-        fila.adicionar({ tipo: "desempenho", nome: m.nome, valor: m.valor,
+        fila.adicionar({ id: novoId(), tipo: "desempenho", nome: m.nome, valor: m.valor,
                          atribuicao: m.atribuicao, sessao: sessao.id,
                          versaoBuild: sessao.versaoBuild, rede: tipoDeRede(),
                          taxaAmostragem: config.taxaDesempenho })
 
-aoIrParaSegundoPlano():                // transição confiável; não depender de evento de descarga
-    lote = fila.retirarAte(64KB)
-    resultado = envioGarantido(ENDPOINT_MESMA_ORIGEM, lote)
-    se resultado falhou: fila.devolver(lote)
+aoIrParaSegundoPlano(): enviarLote()   // transição confiável; não depender de evento de descarga
+aoIniciar():            enviarLote()   // o que ficou da execução anterior, inclusive após falha fatal
+
+enviarLote():
+    lote = fila.lerAte(64KB)           // ler não remove: o processo pode morrer antes da resposta
+    se lote vazio: retornar
+    r = envioGarantido(ENDPOINT_MESMA_ORIGEM, lote)
+    se r confirmado: fila.remover(ids(lote))
+    // sem confirmação, ou canal que não devolve resultado: os eventos ficam e vão de novo no próximo envio;
+    // o coletor descarta o id repetido, inclusive quando duas abas enviam o mesmo lote
 
 aoRequisitar(req):
-    req.cabecalho["contexto-de-rastro"] = novoContexto(sessao.id, amostrado = sessao.amostrada)
+    se origem(req.url) em ORIGENS_PROPRIAS:        // nunca a terceiros: vaza o identificador e pode falhar na origem cruzada
+        req.cabecalho["contexto-de-rastro"] = novoContexto(idRastro = novoId(), amostrado = sessao.amostrada)
+        // o id da sessão vai nos eventos, não no rastro: cada requisição tem o seu
 
 // Todo o código acima roda dentro de capturaEmSilencio(): a telemetria nunca lança exceção para a aplicação.
 // Reenvio: backoff exponencial com jitter; fila descarta o mais antigo ao estourar.

@@ -38,9 +38,9 @@ relacionados: [arquitetura-de-clientes/02-componentizacao-e-composicao-de-interf
 
 | O servidor decide | O cliente decide |
 |---|---|
-| Quais blocos aparecem, em que ordem, com que texto já formatado e localizado | Como cada componente é desenhado (tema, tipografia, espaçamento do sistema de design) |
+| Quais blocos aparecem, em que ordem, com que texto; valores já formatados quando a requisição traz localidade e fuso | Como cada componente é desenhado (tema, tipografia, espaçamento do sistema de design) |
 | Próximo destino e ações disponíveis | Como a transição acontece (animação, pilha de navegação, gesto) |
-| Regras de negócio e elegibilidade | Informação que só existe no dispositivo: tema claro/escuro, tamanho de janela, idioma do sistema, formatação de moeda, acessibilidade, permissões |
+| Regras de negócio e elegibilidade | Informação que só existe no dispositivo: tema claro/escuro, tamanho de janela, acessibilidade, permissões; localidade e fuso, que ele informa na requisição |
 | Experimentos e personalização | Estado transitório de interação (foco, rolagem, digitação, validação local imediata) |
 | Contratos de dados por tela | Capacidades que ele anuncia e versões que suporta |
 
@@ -57,8 +57,8 @@ Regra de bolso: lógica de *o quê* e *quando mostrar* vai ao servidor; lógica 
 7. **DEVE** negociar capacidades: o cliente envia, na requisição, versão do esquema e conjunto de tipos/ações que suporta (ou versão de app), e o servidor escolhe a descrição compatível. Porque: o servidor é quem pode evitar enviar o que o cliente não entende; a contingência no cliente é a segunda linha.
 8. **DEVE** tornar ações declarativas, tipadas e de lista fechada, com tratamento de ação desconhecida (ignorar com telemetria ou levar a tela de contingência). Porque: ação livre (código arbitrário) abre vetor de segurança e impede revisão de loja ou auditoria.
 9. **DEVE** manter na loja o motor, componentes nativos e ações; o servidor só compõe o que já existe. Porque: baixar código executável novo contorna revisão e é restrito pelas políticas das plataformas (atualização de código pelo ar: ver [distribuição de clientes móveis](./22-distribuicao-de-clientes-moveis.md)).
-10. **DEVE** resolver no dispositivo o que o servidor não pode saber no momento de montar a tela (tema, tamanho de janela, localidade do sistema, formatação de moeda, elegibilidade local). Porque: o servidor produz a descrição antes de conhecer o contexto de exibição.
-11. **DEVE** enviar texto exibível já formatado e localizado pelo servidor quando a regra de formatação for de negócio, com campos anuláveis: campo presente renderiza, ausente não renderiza. Porque: evita duplicar formatação por plataforma e simplifica o cliente. Regras de plural, gênero e direção: ver [internacionalização de texto](./20-internacionalizacao-de-texto.md).
+10. **DEVE** resolver no dispositivo o que o servidor não pode saber no momento de montar a tela (tema, tamanho de janela, elegibilidade local). Porque: o servidor produz a descrição antes de conhecer o contexto de exibição.
+11. **DEVE** definir um único lado que formata número, moeda e data. Se a requisição traz localidade e fuso, o servidor envia o texto pronto; se não traz, envia o dado neutro (quantia mais código da moeda, instante) e o cliente formata. Nunca os dois. Texto exibível é anulável: campo presente renderiza, ausente não renderiza. Porque: formatar dos dois lados mostra o mesmo valor escrito de duas formas, e formatar no servidor sem conhecer a localidade erra separador e data. Regras de plural, gênero e direção: ver [internacionalização de texto](./20-internacionalizacao-de-texto.md).
 12. **DEVE** preservar acessibilidade no catálogo: cada componente nativo expõe rótulos, papéis e ordem de foco a partir de propriedades do esquema (obrigatórias quando semanticamente necessárias). Porque: renderização nativa dá a leitores de tela uma árvore coerente; um esquema sem rótulos produz telas inacessíveis em escala.
 13. **DEVERIA** adotar de modo incremental: começar por uma tela ou componente, ou só por telas novas, mantendo as existentes. Porque: ir 100% dirigido de uma vez é o erro de superengenharia mais citado.
 14. **DEVERIA** manter cache da última descrição válida (memória e disco) e pré-carregar recursos (fontes, imagens) para abrir sem rede após o primeiro sucesso. Porque: a dependência de rede é o custo principal da técnica.
@@ -101,7 +101,7 @@ Regra de bolso: lógica de *o quê* e *quando mostrar* vai ao servidor; lógica 
 - [ ] Política por componente: omitir, usar `fallback`, ou cair para tela local?
 - [ ] Cliente anuncia versão/capacidades; servidor escolhe descrição compatível?
 - [ ] Ações têm lista fechada, tipada e com parâmetros validados?
-- [ ] Definido o que o cliente resolve (tema, janela, localidade, permissões) e o que o servidor resolve?
+- [ ] Definido o que o cliente resolve (tema, janela, permissões), o que o servidor resolve e qual lado formata moeda e data?
 - [ ] Plano de cache, recursos pré-baixados e comportamento sem rede?
 - [ ] Telemetria de exibição, ação, contingência acionada e erro de validação por tipo/versão?
 - [ ] Estratégia de testes definida (ver Exemplo) e ferramenta de inspeção prevista?
@@ -118,7 +118,7 @@ Regra de bolso: lógica de *o quê* e *quando mostrar* vai ao servidor; lógica 
 - [ ] Telas essenciais (pagamento, aviso legal) não são omitidas silenciosamente.
 - [ ] Texto exibível é nulo-seguro: ausência não gera "null" na tela.
 - [ ] Aninhamento e tamanho do payload dentro do limite combinado.
-- [ ] Tema, localidade e janela resolvidos no cliente.
+- [ ] Tema e janela resolvidos no cliente; moeda e data formatadas em um lado só.
 - [ ] Paridade entre plataformas verificada com os mesmos payloads.
 
 ## Antipadrões
@@ -148,15 +148,17 @@ Requisição com capacidades e resposta de tela (pseudo-esquema):
 GET /telas/inicio
 Cabeçalhos:
   esquema-suportado: 3
-  tipos-suportados: [lista:1, lista:2, cartao:1, carrossel:1, botao:1]
+  tipos-suportados: [titulo:1, lista:1, lista:2, cartao:1, carrossel:1, carrossel:2, botao:1]
   acoes-suportadas: [navegar, abrir_link, fechar, telemetria]
+  localidade: pt-BR
+  fuso: America/Sao_Paulo
 
 200:
 {
   "tela": "inicio", "esquema": 3,
   "regioes": {
     "cabecalho": ["c1"],
-    "corpo": ["c2", "c3"],
+    "corpo": ["c2"],
     "rodape_fixo": ["c4"]
   },
   "dados": {
@@ -167,7 +169,8 @@ Cabeçalhos:
       "fallback": { "tipo": "lista", "versao": 1, "itens": ["c5", "c6"] },
       "essencial": false
     },
-    "c3": { "tipo": "mapa_interativo", "versao": 1, "centro": "...", "essencial": false },
+    "c5": { "tipo": "cartao", "versao": 1, "texto": "Plano mensal", "preco": "R$ 1.234,50" },
+    "c6": { "tipo": "cartao", "versao": 1, "texto": "Plano anual",  "preco": "R$ 12.345,00" },
     "c4": {
       "tipo": "botao", "versao": 1, "texto": "Confirmar",
       "acao": { "tipo": "navegar", "destino": "confirmacao", "parametros": {"id": "123"} },
@@ -182,15 +185,18 @@ Cliente (pseudocódigo):
 ```
 função renderizar(resposta):
   se resposta.esquema > ESQUEMA_MAXIMO: devolver telaLocalDeContingencia(resposta.tela)
-  modelo = compilar(resposta)               // estágio 2: valida tipos, ids, referências
-  se modelo.invalido: telemetria("tela_invalida"); devolver telaLocalDeContingencia()
-  para cada nó em modelo.nos:
-     renderizador = catalogo.buscar(nó.tipo, nó.versao)
-     se renderizador existe: usar
-     senão se nó.fallback existe e é compilável: renderizar(nó.fallback)
-     senão se nó.essencial: telemetria("essencial_desconhecido", nó.tipo); devolver telaLocalDeContingencia()
+  modelo = compilar(resposta)               // estágio 2: nada foi desenhado ainda
+  se modelo.invalido: telemetria("tela_invalida", modelo.motivo); devolver telaLocalDeContingencia(resposta.tela)
+  para cada nó em modelo.nos: catalogo.buscar(nó.tipo, nó.versao).desenhar(nó)   // todos conhecidos
+  resolver localmente: tema, janela; preço e data já vieram na localidade da requisição
+
+função compilar(resposta):
+  validar ids e referências; ciclo ou referência sem dado -> invalido
+  para cada nó, a partir das regiões:
+     se catalogo.tem(nó.tipo, nó.versao): manter
+     senão se nó.fallback existe: compilar o fallback no lugar do nó (profundidade máxima 3)
+     senão se nó.essencial: devolver invalido("essencial_desconhecido", nó.tipo)
      senão: telemetria("no_omitido", nó.tipo, nó.versao); omitir
-  resolver localmente: tema, janela, formatação de moeda, idioma do sistema
 
 função executar(acao):
   se acao.tipo não em ACOES_CONHECIDAS: telemetria("acao_desconhecida"); ignorar ou telaDeContingencia
@@ -205,7 +211,9 @@ função montar(tela, capacidades):
   descricao = construirComponentes(tela)
   para cada nó em descricao:
      se nó.tipo:versao não em capacidades.tipos:
-         nó = nó.fallback ou substituirPorEquivalenteAntigo(nó) ou removerSeDecorativo(nó)
+         nó = primeiro suportado entre nó.fallback e equivalenteAntigo(nó)
+         se nenhum: se nó.essencial: devolver telaParaVersaoAntiga(tela)   // só tipos do primeiro catálogo
+                    senão: remover nó
   devolver descricao
 ```
 

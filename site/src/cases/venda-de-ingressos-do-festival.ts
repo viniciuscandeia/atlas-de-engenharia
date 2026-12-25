@@ -232,7 +232,7 @@ export const vendaDeIngressosDoFestival = {
       title: 'O botão "tentar de novo"',
       body: [
         'Dentro, 4.800 pessoas compram ao mesmo tempo. No ano passado, o app repetia na hora, 5 vezes, cada pedido que falhava, e o site repetia de novo cada chamada ao banco: um tropeço de 2 s virava uma tempestade de retentativas.',
-        'Agora só o app tenta de novo, com pausa que cresce e pausa sorteada, e um orçamento de retentativas de 10%. O botão "comprar" trava enquanto espera e manda sempre a mesma chave de idempotência (módulo 7): apertar duas vezes não vira duas compras.',
+        'Agora só o app tenta de novo, com pausa que cresce e pausa sorteada, e um orçamento de retentativas de 10%. O botão "comprar" ignora novos toques enquanto espera e manda sempre a mesma chave de idempotência (módulo 7): apertar duas vezes não vira duas compras.',
       ],
       diff: [
         { op: '~', text: 'Só o app repete: pausa sorteada, teto de 10%' },

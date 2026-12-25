@@ -163,14 +163,17 @@ Cenário: lista de clientes ordenada para o leitor, paginada, com índice no arm
 tabela cliente(
   id            identificador único,
   nome          texto,
-  nome_chave    bytes,        -- chave de ordenação linguística (opcional)
+  nome_chave    bytes,        -- chave de ordenação linguística de UMA localidade (opcional)
   chave_versao  texto,        -- versão das regras + configuração que geraram nome_chave
 )
 índice por (nome_chave, id)       -- ordem humana com desempate
 
+-- Chave gravada fixa uma localidade, e chaves de localidades diferentes não são comparáveis.
+-- Para atender leitores de outros idiomas (regra 3): uma coluna de chave por localidade suportada,
+-- ou ordenação em memória para conjuntos pequenos.
 -- Configuração explícita e única, compartilhada por todos os componentes
 CONFIG_ORDENACAO = {
-  idioma: leitor.localidade,     -- vem do leitor da lista
+  idioma: localidade_da_coluna,  -- fixa: a do tenant ou a raiz; nunca a de quem grava
   força: terciária,
   alternativo: não_ignorar_pontuacao,
   numérico: falso,               -- ligar só em campos de código com números
@@ -180,12 +183,13 @@ CONFIG_ORDENACAO = {
 -- Escrita
 função gravar_cliente(nome):
   nome_norm = normalizar(nome)                  -- forma normalizada de armazenamento
-  chave     = gerar_chave(nome_norm, CONFIG_ORDENACAO)
-  salvar(nome=nome_norm, nome_chave=chave, chave_versao=versão_atual(CONFIG_ORDENACAO))
+  versao    = versão_registrada(cliente.nome_chave)    -- a da coluna em uso, não a mais nova carregada
+  chave     = gerar_chave(nome_norm, CONFIG_ORDENACAO, versao)
+  salvar(nome=nome_norm, nome_chave=chave, chave_versao=versao)
 
 -- Leitura paginada por cursor: ordem total = (nome_chave, id)
 função pagina(cursor, tamanho):
-  se cursor.chave_versao != versão_atual(CONFIG_ORDENACAO):
+  se cursor.chave_versao != versão_registrada(cliente.nome_chave):
      erro "cursor inválido: regras de ordenação mudaram"   -- cursor não atravessa mudança de regra
   SELECT * FROM cliente
    WHERE (nome_chave, id) > (cursor.nome_chave, cursor.id)
@@ -193,18 +197,23 @@ função pagina(cursor, tamanho):
    LIMIT tamanho
 
 -- Ordenar uma lista em memória uma vez (sem chaves)
-comparador = criar_comparador(CONFIG_ORDENACAO)    -- criar UMA vez
+comparador = criar_comparador(CONFIG_ORDENACAO com idioma = leitor.localidade)    -- criar UMA vez
 ordenado   = ordenar_estável(itens, (a,b) => comparador(a.nome, b.nome), desempate: a.id < b.id)
 
 -- Mudança de versão das regras (atualização de dependência ou plataforma)
 no_boot:
-  se versão_atual(CONFIG_ORDENACAO) != versão_registrada():
-     alertar_e_bloquear_deploy_até_reconstruir()
-procedimento_de_atualização:
+  se a versão registrada da coluna em uso não está carregada neste processo:
+     alertar e não ler nem gravar por essa coluna      -- a implantação segue; só esse caminho para
+procedimento_de_atualização (coluna nova; nunca regenerar no lugar, porque o índice misturaria versões):
   1. listar estruturas dependentes (índices por nome_chave, partições, unicidades)
-  2. regenerar nome_chave de todos os registros com a nova versão  (ou reconstruir o índice, se a chave é calculada pelo armazenamento)
-  3. validar com o conjunto-ouro (ver abaixo)
-  4. só então registrar a nova versão
+  2. implantar com as DUAS versões das regras carregadas (dados de regra são artefato versionado)
+  3. criar nome_chave_v2 e seu índice; toda escrita grava as duas chaves
+  4. preencher nome_chave_v2 em lotes repetíveis, atualizando só se o nome ainda é o lido
+  5. validar com o conjunto-ouro (ver abaixo) e conferir que não resta nome_chave_v2 nula
+  6. registrar a versão nova e trocar a leitura; cursores antigos são recusados pela checagem de versão
+  7. depois que nenhuma instância usar a antiga, remover coluna, índice e regras antigas
+  -- se a chave é calculada pelo armazenamento: criar índice novo com a versão nova e trocar, se ele permitir;
+  -- senão, reconstruir antes de voltar a servir. Mecânica: ../banco-de-dados/15-migrations-de-schema.md
 
 -- Conjunto-ouro (teste de regressão executado a cada atualização)
 entradas = ["Zuleica", "Zélia", "zé", "ana", "Ana", "Ánã", "a-10", "a-2", "ä", "z"]
@@ -219,7 +228,7 @@ Ordem técnica (sem leitor humano): usar comparação binária por ponto de cód
 
 **Livros**
 
-- Unicode Consortium, *The Unicode Standard*, capítulo 5 (Implementation Guidelines), seções 5.16 (Sorting and Searching) e 5.17 (Binary Order) — https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-5/ — embasa: por que ordem binária não é linguística, necessidade de comparação em vários níveis, quando a ordem binária é a escolha certa, e a ressalva de que UTF-16 com pares substitutos não preserva ordem de ponto de código.
+- Unicode Consortium, *The Unicode Standard*, capítulo 5 (Implementation Guidelines), seções 5.16 (Sorting and Searching) e 5.17 (Binary Order) — https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-5/ — embasa: por que ordem binária não é linguística, necessidade de comparação em vários níveis, quando a ordem binária é a escolha certa, e a ressalva de que UTF-16 com pares substitutos não preserva ordem de ponto de código.
 
 **Artigos/papers**
 

@@ -65,10 +65,10 @@ relacionados: [testes-e-qualidade/03-estrategia-de-testes-piramide-e-trofeu, tes
 12. **DEVE** comparar a coorte exposta contra uma coorte de controle simultânea, e não contra o período anterior. Porque: variações de tráfego (dia da semana, horário) mascaram ou imitam regressões.
 13. **DEVE** medir indicadores atribuíveis ao comportamento do usuário (taxa de erro, latência, conclusão de transações de negócio) em vez de métricas de recurso de máquina. Porque: recursos de máquina são ruidosos e sofrem influência externa.
 14. **DEVE** isolar dados de teste por tenant, conta ou partição dedicados, com ciclo de vida e limpeza definidos, e com permissões mínimas. Porque: dados de teste misturados a dados reais poluem relatórios e viram risco de privacidade.
-15. **DEVE** impedir que a conta de teste enxergue dados reais de clientes e que dados reais alimentem o teste sem anonimização. Porque: tráfego capturado carrega dados pessoais sujeitos a conformidade.
+15. **DEVE** impedir que a conta de teste enxergue dados reais de clientes. Tráfego real pode alimentar sombra e candidato enquanto ficar dentro da fronteira de produção, com os mesmos controles de acesso; toda captura persistida, registro de divergência ou cópia que saia dessa fronteira é mascarada na captura, continua dado pessoal e segue [dados de produção fora de produção](../ciclo-de-vida-dos-dados/14-dados-de-producao-fora-de-producao.md). Porque: tráfego capturado carrega dados pessoais sujeitos a conformidade.
 16. **DEVE** respeitar conformidade: finalidade de uso dos dados, retenção, mascaramento de dados pessoais e de pagamento em capturas, trilhas de auditoria, e consentimento quando o teste expõe funcionalidade a usuários reais. Porque: o ambiente real não suspende obrigações legais.
 17. **DEVE** restringir o autor dos testes a serviços sob seu controle direto e ativo, e registrar quem iniciou cada teste. Porque: testar sistemas de terceiros em produção transfere o risco a quem não consentiu.
-18. **DEVERIA** executar sondas sintéticas de forma contínua, em intervalo fixo, por jornada crítica de negócio, com alerta ligado a falha sustentada e não a falha isolada. Porque: reduz falso positivo e dá detecção antes que o usuário reclame.
+18. **DEVERIA** executar sondas sintéticas de forma contínua, em intervalo fixo, por jornada crítica de negócio, com alerta ligado a falha sustentada, e não a falha isolada, e também à ausência de resultados. Porque: reduz falso positivo, dá detecção antes que o usuário reclame, e sonda muda parece saudável.
 19. **DEVERIA** executar sondas a partir de mais de uma localização e passando pelo caminho completo do usuário (borda, autenticação, dependências). Porque: falhas de rota, DNS e certificado só aparecem de fora.
 20. **DEVERIA** reaproveitar testes de aceitação e de contrato existentes como sondas, com dados e asserções adequados a produção. Porque: evita manter duas suítes.
 21. **DEVERIA** dar a cada execução de sonda uma conta própria, de identificação reconhecível, ou reiniciar o estado de uma conta compartilhada no início de cada execução. Porque: conta compartilhada impede execuções concorrentes, e conta sem reinício acumula estado e produz falso resultado.
@@ -131,9 +131,10 @@ relacionados: [testes-e-qualidade/03-estrategia-de-testes-piramide-e-trofeu, tes
 - [ ] Nenhuma métrica de negócio, cobrança, comissão, notificação ou relatório inclui dados de teste.
 - [ ] O espelhamento ou a reprodução não alcança escrita real nem efeitos externos, e as respostas da sombra não chegam ao usuário.
 - [ ] O candidato da execução paralela não altera o resultado entregue nem lança erro ao chamador.
-- [ ] Capturas de tráfego estão mascaradas e com retenção definida.
+- [ ] Capturas de tráfego e registros de divergência estão mascarados, com retenção definida, e a sombra que recebe dado real tem os controles de produção.
 - [ ] A coorte exposta é comparada a controle simultâneo, e o objetivo absoluto de nível de serviço também é checado.
 - [ ] Os critérios de interrupção estão automatizados e foram exercitados.
+- [ ] A sonda emite resultado também quando falha ou estoura o prazo, e a falta de resultados alerta.
 - [ ] Alertas da sonda têm limiar sustentado e dono.
 - [ ] Defeitos achados em produção geraram teste de regressão antes da implantação.
 - [ ] Experimento e espelhamento têm data ou condição de remoção.
@@ -151,6 +152,7 @@ relacionados: [testes-e-qualidade/03-estrategia-de-testes-piramide-e-trofeu, tes
 | Uma conta de teste compartilhada com estado acumulado, execuções que se atropelam | Conta por execução com prefixo reconhecível, ou reinício de estado antes de cada execução |
 | Sonda só verifica "responde 200" | Verificar estado final da transação de negócio (registro, mensagem, arquivo) |
 | Sonda alerta a cada falha isolada e é silenciada | Limiar sustentado, estabilizar a sonda, tratar flaky como defeito |
+| Sonda quebra (credencial expirada, borda fora) e o painel continua verde | Emitir o resultado no bloco que sempre executa, com FALHA por padrão, e alertar por ausência de dados |
 | Canário comparado a "ontem" | Comparar com coorte de controle simultânea |
 | Agregado do serviço esconde canário falhando | Quebrar métricas por coorte exposta e controle |
 | Janela de agregação maior que a duração do teste | Janela menor ou igual à duração da exposição |
@@ -175,18 +177,25 @@ probe criar_pedido:
   timeout_total = 20s
 
 procedimento executar(probe):
-  sessao  = autenticar(probe.conta)                           # caminho completo, incluindo borda
-  pedido  = POST /pedidos { item: "item-sintetico", qtd: 1,
-                            pagamento: "meio-de-teste" }      # provedor em modo de teste
-  esperar pedido.status == "CONFIRMADO" dentro de 10s
-  verificar fila "eventos-pedido" contém evento com run_id    # estado final, não só HTTP 200
-  verificar nenhum e-mail/SMS emitido para o tenant "sintetico"
-  finalmente:
-    DELETE /pedidos/{id}                                      # limpeza; também há coletor por TTL
-  emitir metrica(probe, duracao, resultado)                   # rótulo trafego=teste
+  resultado = FALHA; pedido = nulo                            # sucesso só se tudo abaixo passar
+  tentar (até timeout_total):
+    sessao  = autenticar(probe.conta)                         # caminho completo, incluindo borda
+    pedido  = POST /pedidos { item: "item-sintetico", qtd: 1,
+                              pagamento: "meio-de-teste" }    # provedor em modo de teste
+    esperar pedido.status == "CONFIRMADO" dentro de 10s
+    esperar evento com run_id em "eventos-pedido" dentro de 5s   # estado final, não só HTTP 200
+    esperar registro "notificação suprimida" com run_id dentro de 5s
+    verificar nenhum e-mail/SMS emitido com run_id            # só depois do sinal de que o envio foi decidido
+    resultado = SUCESSO
+  finalmente:                                                 # roda com exceção e com prazo estourado
+    emitir metrica(probe, duracao, resultado)                 # rótulo trafego=teste; antes da limpeza
+    se pedido != nulo:
+      tentar DELETE /pedidos/{pedido.id}; se falhar: emitir metrica(probe, "limpeza_falhou")
+    # POST sem resposta pode ter criado o pedido: o coletor por TTL do tenant remove
 
 # Regra de alerta (pertence à observabilidade; aqui, só o contrato)
 alerta se: falhas >= 3 em 4 execuções consecutivas, em >= 2 regiões
+        ou nenhuma execução registrada em 2 intervalos (10 min)     # a própria sonda morreu
 
 # Em todo serviço a jusante:
 se requisicao.cabecalho["x-trafego"] == "teste":

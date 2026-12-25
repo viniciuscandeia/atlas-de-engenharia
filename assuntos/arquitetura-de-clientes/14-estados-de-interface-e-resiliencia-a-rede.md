@@ -66,15 +66,15 @@ A distinção entre **carregando**, **vazio** e **erro** é a mais frequentement
 14. **DEVE** classificar a falha antes de decidir nova tentativa: tentar de novo automaticamente só falhas transitórias (transporte, tempo esgotado, indisponibilidade temporária) em operações idempotentes ou seguras; nunca automaticamente em erro de validação, autorização ou conflito. Porque: repetir erro determinístico só gera carga e demora.
 15. **DEVE** limitar a nova tentativa automática visível ao usuário a poucas tentativas curtas (tipicamente até 2 ou 3, com recuo e variação aleatória) e, esgotadas, passar ao estado de erro com ação manual "tentar de novo". Porque: o usuário não deve olhar um giratório indefinidamente; o recuo em si é tratado em [resiliência e tolerância a falhas](../resiliencia-e-tolerancia-a-falhas/).
 16. **DEVE** oferecer nova tentativa manual com um gesto, preservando o que o usuário digitou e o contexto (filtros, posição). Porque: refazer o trabalho por causa de uma falha de rede é custo que o sistema deve absorver.
-17. **DEVE** exigir chave de idempotência (ou equivalente) em toda escrita que o cliente possa reenviar, e bloquear duplo envio na interface durante a requisição. Porque: nova tentativa sem idempotência duplica efeitos (pagamento, pedido).
+17. **DEVE** exigir chave de idempotência (ou equivalente) em toda escrita que o cliente possa reenviar, e ignorar novos acionamentos por guarda de estado enquanto a requisição está em curso, com o botão ainda focável ([09](./09-formularios-e-entrada-de-dados.md), regra 31). Porque: nova tentativa sem idempotência duplica efeitos (pagamento, pedido).
 18. **DEVE** limitar o tempo de toda requisição disparada pela interface e tratar o estouro como falha, com texto que diga o que aconteceu e o que fazer. Porque: sem limite, a rede intermitente produz espera infinita sem estado de erro.
 19. **DEVE** tratar rede lenta como caso principal de projeto: priorizar exibição de dado local ou anterior, mostrar progresso real e só declarar "sem conexão" por evidência de falha de requisição. Porque: lentidão e perda parcial são mais frequentes que ausência total.
 20. **DEVE** tratar o indicador de conectividade do ambiente como dica: usá-lo no máximo para exibir aviso discreto e antecipar comportamento, nunca para desabilitar funcionalidades ou bloquear requisições. Porque: ele produz falso positivo e falso negativo; a requisição real é a única prova.
 21. **DEVE** reagir ao retorno da conectividade (evento de ambiente, retorno de foco, ou próxima requisição bem-sucedida) revalidando automaticamente o que está desatualizado, sem exigir ação do usuário. Porque: o usuário não sabe quando a rede voltou.
 22. **DEVE** sinalizar quando o conteúdo exibido é cópia local ou desatualizado, com indicação de idade quando relevante ao domínio (preço, saldo, estoque), e desabilitar ou advertir ações que dependem de dado atual. Porque: dado velho apresentado como atual leva a decisão errada.
 23. **DEVE** respeitar a instrução de espera enviada pelo servidor em respostas de limite de requisições (429) e de indisponibilidade (503), usando o cabeçalho padrão de espera quando presente, e exibir o estado correspondente com a previsão de retorno. Porque: ignorar a instrução prolonga a indisponibilidade e agrava o limite.
-24. **DEVE** tratar sessão expirada (401) como estado próprio: preservar o trabalho em andamento (rascunho, formulário), levar o usuário à reautenticação e retomar a ação ao retornar, em vez de descartar dados ou exibir erro genérico. Porque: perder o que foi digitado por expiração é falha grave de experiência; veja [formulários e entrada de dados](./09-formularios-e-entrada-de-dados.md).
-25. **DEVE** garantir que várias requisições simultâneas que recebem sessão expirada disparem uma única renovação ou reautenticação, e que as demais aguardem seu resultado. Porque: tempestade de renovações causa corrida e estados inconsistentes.
+24. **DEVE** tratar sessão expirada (401) como estado próprio: preservar o trabalho em andamento (rascunho, formulário), levar o usuário à reautenticação e retomar a ação ao retornar, em vez de descartar dados ou exibir erro genérico. Revogação e conta desativada são outro caso, sem retomada: a regra 17 de [persistência local](./15-persistencia-local-no-cliente.md) diz o que preservar e o que apagar em cada um. Porque: perder o que foi digitado por expiração é falha grave de experiência; veja [formulários e entrada de dados](./09-formularios-e-entrada-de-dados.md).
+25. **DEVE** garantir que várias requisições simultâneas que recebem sessão expirada disparem uma única renovação ou reautenticação, e que as demais aguardem seu resultado, também entre abas e processos que compartilham a credencial: uma trava entre contextos, com a credencial relida depois de obtê-la. Quando um intermediário no servidor mantém a sessão, é ele quem renova e serializa, e o cliente só trata o 401 final. Ver [renovação e revogação](../identidade-e-acesso/11-renovacao-e-revogacao-de-credenciais.md), regras 19 e 21. Porque: tempestade de renovações causa corrida e estados inconsistentes.
 26. **DEVE** exibir estado de manutenção declarado pelo servidor como tela ou faixa dedicada, com previsão quando conhecida, sem tentativas automáticas agressivas. Porque: o usuário precisa saber que é planejado, e repetir requisições atrapalha a retomada.
 27. **DEVERIA** carregar em camadas: exibir a estrutura e o dado disponível primeiro, completando regiões à medida que chegam, em vez de bloquear a tela até tudo estar pronto. Porque: reduz a espera percebida e limita o impacto da região mais lenta.
 28. **DEVERIA** definir a política de degradação por funcionalidade: o que continua (leitura, rascunho), o que muda (envio fica na fila, ação adiada) e o que fica indisponível, com texto explícito. Porque: degradação sem comunicação parece defeito.
@@ -102,7 +102,7 @@ A distinção entre **carregando**, **vazio** e **erro** é a mais frequentement
 | Falha transitória em leitura | Poucas tentativas automáticas curtas com recuo, depois erro com ação manual | Falha determinística (validação, autorização): sem tentativa automática |
 | Falha em escrita | Reenvio só com chave de idempotência; senão pedir ação do usuário | Sem chave: nunca reenviar sozinho |
 | Servidor responde 429 ou 503 com instrução de espera | Respeitar a espera, exibir estado e previsão | Sem instrução: recuo conservador e estado "tente mais tarde" |
-| Servidor responde 401 | Preservar trabalho, reautenticar, retomar; uma renovação única para requisições concorrentes | Renovação falhou: tela de entrada com mensagem de sessão expirada |
+| Servidor responde 401 | Preservar trabalho, reautenticar, retomar; uma renovação única para requisições e abas concorrentes | Renovação recusada: tela de entrada com mensagem de sessão expirada. Renovação sem resposta: erro com "tentar de novo", sem encerrar a sessão |
 | Há cópia local utilizável e a rede está lenta | Exibir a cópia e revalidar em segundo plano, marcando desatualizado | Sem cópia: esqueleto, depois erro com tentativa manual no limite de tempo |
 | Ambiente reporta "offline" | Mostrar aviso discreto; continuar tentando requisições reais | Nunca bloquear funcionalidade só por esse sinal |
 | Dado sensível a atualidade (preço, saldo) | Mostrar idade e bloquear ou advertir ação sobre dado velho | Dado tolerante a atraso: apenas indicador leve |
@@ -133,8 +133,8 @@ A distinção entre **carregando**, **vazio** e **erro** é a mais frequentement
 - [ ] Atualização com dado existente não apaga o conteúdo.
 - [ ] Esqueleto tem as mesmas dimensões do conteúdo final (sem salto de layout) e não pisca em respostas rápidas.
 - [ ] Não há nova tentativa automática infinita nem sem recuo; o botão manual existe e preserva o contexto.
-- [ ] Reenvio de escrita não duplica efeito; botão de envio é bloqueado durante a requisição.
-- [ ] Sessão expirada preserva o que foi digitado; renovações concorrentes colapsam em uma.
+- [ ] Reenvio de escrita não duplica efeito; acionamentos repetidos durante a requisição são ignorados, com o botão focável.
+- [ ] Sessão expirada preserva o que foi digitado; renovações concorrentes colapsam em uma, inclusive entre abas.
 - [ ] O indicador de conectividade não bloqueia nenhuma funcionalidade.
 - [ ] Erros capturados por fronteiras chegam à observabilidade com região, rota e versão.
 - [ ] Mudanças de estado são anunciadas a tecnologias assistivas e respeitam movimento reduzido.
@@ -151,9 +151,9 @@ A distinção entre **carregando**, **vazio** e **erro** é a mais frequentement
 | Aplicação "rede primeiro" trava em conexão que só finge funcionar | Mostrar dado local e revalidar; limite de tempo curto na rede |
 | Erro de rede apaga a lista já exibida | Manter dado anterior com aviso de falha na atualização |
 | Cliente repete requisição a cada segundo após 503 ou 429 | Respeitar a instrução de espera; recuo com variação aleatória |
-| Cada requisição concorrente tenta renovar a sessão | Renovação única compartilhada; demais aguardam |
+| Cada requisição concorrente tenta renovar a sessão | Renovação única compartilhada entre requisições e abas; demais aguardam |
 | Usuário perde formulário ao reautenticar | Rascunho preservado e ação retomada após o retorno |
-| Botão "Pagar" repetido gera duas cobranças | Idempotência e bloqueio de duplo envio |
+| Botão "Pagar" repetido gera duas cobranças | Mesma chave de idempotência em toda tentativa e guarda de estado contra duplo acionamento |
 | Mensagem "Algo deu errado" sem saída | Mensagem acionável e botão de nova tentativa por região |
 | Esqueleto que só mostra cabeçalho e rodapé | Esqueleto com a estrutura do conteúdo |
 | Indicador pisca em respostas de 200 ms | Atraso de exibição e permanência mínima |
@@ -166,42 +166,64 @@ Estado de dado remoto por região, com política de nova tentativa e fronteira d
 
 ```
 tipo EstadoRegiao<T> = {
-  fase:     "inicial" | "carregando" | "sucesso" | "erro"
+  fase:     "inicial" | "carregando" | "sucesso" | "erro" | "limitado" | "sessao_expirada"
   dado:     T ou nulo          // mantido durante atualização e erro
   obtidoEm: instante ou nulo   // alimenta "atualizado há N min"
   atualizando: booleano        // há dado e busca em curso
-  erro:     { tipo, transitorio, esperarMs? } ou nulo
+  erro:     { tipo, transitorio, liberadoEm? } ou nulo
+  carga:    id ou nulo         // carga vigente; sair da tela ou encerrar a sessão grava nulo
 }
 
 função carregar(regiao, buscar):
+  carga = regiao.carga = novoId()                        // a carga mais nova vence
+  vigente = () => regiao.carga == carga
   se regiao.dado == nulo: regiao.fase = "carregando"   // esqueleto (após atraso de 250 ms)
   senão:                  regiao.atualizando = verdadeiro  // dado permanece visível
+  renovou = falso
 
-  para tentativa em 1..MAX_TENTATIVAS_AUTOMATICAS:      // ex.: 3
+  tentativa = 1
+  repetir:                                              // sai por retornar ou parar
     resultado = buscar(limiteDeTempo = 8s)
+    se não vigente(): retornar                          // resposta atrasada: outra carga cuida da região
     se resultado.ok:
-      regiao = { fase: "sucesso", dado: resultado.dado, obtidoEm: agora(), atualizando: falso }
+      regiao = { fase: "sucesso", dado: resultado.dado, obtidoEm: agora(), atualizando: falso, carga }
       retornar
     classe = classificar(resultado.falha)               // transitório? sessão? limite? permanente?
     se classe == "sessao_expirada":
-      renovarSessaoUmaVez().entao(() => carregar(regiao, buscar)); retornar
-    se classe == "limite" ou classe == "indisponivel":
-      esperar(resultado.instrucaoDeEspera ou recuo(tentativa)); continuar
-    se classe == "transitorio":
-      esperar(recuoComVariacao(tentativa)); continuar
-    senão: parar                                         // permanente: não repetir
+      // com intermediário no servidor não há o que renovar aqui: o 401 já é final
+      r = (renovou ou não CLIENTE_RENOVA) ? "recusada" : renovarSessaoUmaVez(resultado.versaoCredencial)
+      se não vigente(): retornar
+      renovou = verdadeiro
+      se r == "ok": continuar                           // não gasta tentativa; só acontece uma vez
+      se r == "recusada": encerrar(regiao, "sessao_expirada", resultado.falha); retornar   // o que apagar: tópico 15, regra 17
+      parar                                             // renovação sem resposta: erro comum, sessão mantida
+    se classe == "permanente" ou tentativa == MAX_TENTATIVAS_AUTOMATICAS: parar   // ex.: 3
+    espera = resultado.instrucaoDeEspera ou recuoComVariacao(tentativa)
+    se espera > 5s:                                     // longa demais para um giratório
+      encerrar(regiao, "limitado", { ...resultado.falha, liberadoEm: agora() + espera }); retornar
+    esperar(espera); tentativa += 1
+    se não vigente(): retornar
 
-  regiao.fase = "erro"                                   // com dado anterior, se houver
-  regiao.erro = {...}                                    // UI: mensagem + botão "Tentar de novo"
-  relatar(regiao.id, rota, versaoCliente, regiao.erro)
+  encerrar(regiao, "erro", resultado.falha)             // com dado anterior, se houver
+
+função encerrar(regiao, fase, falha):
+  regiao.fase = fase; regiao.erro = falha; regiao.atualizando = falso
+  relatar(regiao.id, rota, versaoCliente, falha)
+
+função renovarSessaoUmaVez(usada):                      // só no cliente que guarda a própria credencial
+  retornar comTravaEntreContextos("renovar", prazo = 10s, () =>   // abas e processos; sem trava: "sem_resposta"
+    credencial.reler().versao != usada ? "ok" : trocarCredencial())   // "ok" | "recusada" | "sem_resposta"
 
 função renderizarRegiao(regiao):
   escolher regiao.fase:
     "inicial", "carregando" sem dado -> Esqueleto(estrutura da região)
     "sucesso" com lista vazia        -> Vazio(motivo: primeiroUso | filtro | semPermissao, acao)
     "sucesso"                        -> Conteudo(dado) + (atualizando ? IndicadorDiscreto : nada)
+                                        + (idade(obtidoEm) > FRESCOR ? Rotulo("atualizado há " + idade) : nada)
     "erro" com dado anterior         -> Conteudo(dado) + Aviso("desatualizado há " + idade, [Tentar de novo])
     "erro" sem dado                  -> ErroDaRegiao(mensagem acionavel, [Tentar de novo])
+    "limitado"                       -> (dado ou estrutura) + Aviso("volta às " + liberadoEm, [Tentar de novo] a partir daí)
+    "sessao_expirada"                -> PedidoDeEntrada(ao voltar com a mesma conta: carregar de novo)
 
 // Cada região fica em sua própria fronteira: falha de renderização cai no substituto local.
 componente FronteiraDeRegiao(filhos, substituto):
@@ -211,12 +233,11 @@ componente FronteiraDeRegiao(filhos, substituto):
     renderizar(substituto com botão "Tentar de novo" que reinicia o estado da fronteira)
 
 // Estratégia de leitura em rede lenta: dado local primeiro, revalida em segundo plano
-função lerComCopiaLocal(chave, buscar):
+função lerComCopiaLocal(regiao, chave, buscar):
   local = armazenamentoLocal.ler(chave)
-  se local: exibir(local, desatualizado = idade(local) > FRESCOR); 
-  novo = buscar(limiteDeTempo = 8s)
-  se novo.ok: armazenamentoLocal.gravar(chave, novo.dado); atualizarSemMoverLeitura(novo.dado)
-  senão se local == nulo: estadoErro()
+  se local: regiao.dado = local.dado; regiao.obtidoEm = local.obtidoEm; regiao.fase = "sucesso"
+  carregar(regiao, buscar)                               // mesma carga, mesmos desfechos; falha mantém a cópia
+  se regiao.fase == "sucesso" e a carga ainda é a vigente: armazenamentoLocal.gravar(chave, regiao.dado)
 ```
 
 ## Referências
@@ -242,3 +263,4 @@ função lerComCopiaLocal(chave, buscar):
 - MDN Web Docs, `Navigator.onLine` — https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine — embasa: indicador de conectividade defasado, falso "online" em rede local, falso "offline" por firewall; usar apenas como dica e tratar a falha real da requisição.
 - MDN Web Docs, cabeçalho `Retry-After` — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After — embasa: instrução de espera em segundos ou data para 503 e 429; suporte inconsistente, portanto recuo conservador na ausência dela.
 - web.dev, *Keeping things fresh with stale-while-revalidate* — https://web.dev/articles/stale-while-revalidate — embasa: servir cópia antiga e atualizar em segundo plano; janela de frescor, janela de tolerância e custo de mostrar dado levemente desatualizado.
+- MDN, *Web Locks API* — https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API — embasa: trava entre abas e trabalhadores da mesma origem.

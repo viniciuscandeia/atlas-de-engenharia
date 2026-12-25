@@ -49,7 +49,7 @@ Um mesmo objeto pode ter mais de uma representação: ID canônico longo para m�
 ### Prefixo de tipo e de ambiente
 
 10. **DEVERIA** prefixar ID exposto com um marcador curto e estável do tipo de objeto, separado do corpo por um separador que não quebre a seleção por duplo clique. Porque: o erro "ID de cliente passado onde se esperava ID de conta" fica visível sem consulta, a busca polimórfica roteia sem parâmetro extra de tipo e suporte identifica o objeto em log.
-11. **DEVE**, quando houver prefixo, armazenar e trafegar o ID completo (prefixo incluso) como uma única string opaca, não em colunas separadas. Porque: o corpo sem prefixo circula e é usado sem o tipo, reintroduzindo a ambiguidade que o prefixo resolvia.
+11. **DEVE**, quando houver prefixo, trafegar e guardar o ID completo (prefixo incluso) como uma única string opaca em tudo que está fora da tabela do sistema dono: API, evento, log, sistema cliente e coluna que referencia vários tipos. Na tabela do sistema dono, um ID de 128 bits fica em binário: a tabela já diz o tipo, e a função única de formatação e análise (regra 59) acrescenta e valida o prefixo na borda. Código curto textual fica na sua forma canônica. Porque: o corpo que circula sem prefixo reintroduz a ambiguidade que o prefixo resolvia, e o texto prefixado como chave dobra o espaço em cada índice ([12](./12-identificadores-aleatorios.md), regra 7).
 12. **DEVE** manter um registro único (guia de estilo interno) de prefixos: único por tipo, imutável após publicação, com tamanho e regra de nomeação consistentes. Porque: prefixos curtos e inconsistentes escolhidos ad hoc viram dívida e não podem ser renomeados.
 13. **DEVE** validar o prefixo no ponto de entrada antes de qualquer consulta e rejeitar ID de tipo errado com erro de validação (não "não encontrado"). Porque: falha rápida com mensagem clara; também evita consultar a tabela errada.
 14. **DEVERIA** usar marcador de **ambiente** (produção × teste) em credenciais e em IDs que não devem cruzar ambientes. Porque: permite bloquear por padrão textual o vazamento de segredo de produção em chat ou repositório e abortar na inicialização quando o ambiente não bate com a credencial.
@@ -61,7 +61,7 @@ Um mesmo objeto pode ter mais de uma representação: ID canônico longo para m�
 17. **DEVE** adicionar dígito verificador a ID que humano digita, dita ou copia à mão e cujo erro tem custo (pagamento, documento fiscal, código de resgate, número de cartão, identificação de paciente). Porque: o erro de digitação mais comum é substituição de um símbolo ou troca de dois adjacentes; o verificador os detecta sem consulta.
 18. **NÃO DEVE** adicionar dígito verificador a ID só de máquina (chave interna, ID aleatório longo) nem a ID que já passa por checksum de transporte. Porque: custo sem benefício; erros de máquina são tratados por integridade de transporte.
 19. **DEVE** escolher o algoritmo pelo erro que importa. Regra de bolso:
-    - Dígito único módulo 10 simples (algoritmo de Luhn): detecta todo erro de um dígito e quase toda troca de adjacentes, mas **não** a troca 09 ↔ 90 e perde a maioria dos erros gêmeos. Aceitável por compatibilidade com padrão existente (cartões).
+    - Dígito único módulo 10 simples (algoritmo de Luhn): detecta todo erro de um dígito e quase toda troca de adjacentes, mas **não** a troca 09 ↔ 90 nem os erros gêmeos 22 ↔ 55, 33 ↔ 66 e 44 ↔ 77. Aceitável por compatibilidade com padrão existente (cartões).
     - Algoritmo baseado em grupo diedral (Verhoeff) e algoritmo de quasigrupo (Damm): detectam todo erro de um dígito e **toda** troca de adjacentes. Preferir em formato novo apenas numérico.
     - Alfabeto alfanumérico: família de caracteres de verificação de padrão internacional (sistemas módulo primo, por exemplo módulo 37 ou 97) ou extensão do módulo N do algoritmo simples. Escolher módulo primo maior que o alfabeto quando o dígito pode ser um símbolo extra.
     Porque: o ganho de cobertura é de graça em formato novo; o custo é uma tabela pequena.
@@ -128,7 +128,7 @@ Um mesmo objeto pode ter mais de uma representação: ID canônico longo para m�
 | O ID só circula entre máquinas (URL, JSON, chave) | Alfabeto grande e seguro para URL, sensível a caixa, sem verificador | Ver linhas seguintes |
 | Humano lê, dita ou digita o ID | Alfabeto de 32 símbolos sem ambíguos e sem vogais, insensível a caixa, agrupado na exibição, com verificador | Alfabeto maior só se ninguém digitar |
 | O erro de digitação tem custo alto | Verificador de grupo diedral ou quasigrupo (numérico) ou de módulo primo (alfanumérico) | Verificador simples só por compatibilidade |
-| O ID identifica tipos diferentes em um mesmo campo, log ou suporte | Prefixo de tipo, separador não quebrável, ID completo como string única | ID sem prefixo é aceitável se o tipo é sempre conhecido pelo contexto |
+| O ID identifica tipos diferentes em um mesmo campo, log ou suporte | Prefixo de tipo, separador não quebrável, ID completo como string única fora da tabela do sistema dono | ID sem prefixo é aceitável se o tipo é sempre conhecido pelo contexto |
 | Credenciais ou IDs cruzam ambientes | Marcador de ambiente no prefixo e validação na inicialização | Ambientes isolados por rede e sem compartilhamento |
 | Código curto serve de referência (sem dar acesso) | Entropia mínima, unicidade por restrição, re-sorteio em colisão | — |
 | Código curto dá acesso a algo | Entropia pelo orçamento de tentativas, limite de taxa, expiração, uso único | Trocar por token longo aleatório |
@@ -140,6 +140,8 @@ Um mesmo objeto pode ter mais de uma representação: ID canônico longo para m�
 | O código será exibido publicamente ou ditado | Alfabeto sem vogais ou lista de bloqueio versionada | — |
 
 > Nota (posição minoritária): parte da prática (bibliotecas de ofuscação de inteiros) recomenda embaralhar o alfabeto como "segredo" e usar a saída como ID público de recurso de usuário. A posição dominante dos autores dessas bibliotecas é que isso é cosmético e não protege dado sensível, e que revela a contagem se o esquema for descoberto. Adote a posição dominante.
+
+> Nota (posição minoritária): há quem use a string com prefixo como a própria chave primária, para que análise direta no banco e exportação já tragam o tipo. O custo é a chave textual repetida em cada índice e chave estrangeira. É aceitável em tabela pequena; em tabela grande, siga a regra 11.
 
 > Nota (posição minoritária): alguns defendem slugs sempre mutáveis para manter a URL "bonita" após renomear. A posição dominante de estabilidade de URL é que o identificador não deve depender do texto; se mudar, redirecione permanentemente.
 
@@ -186,7 +188,7 @@ Um mesmo objeto pode ter mais de uma representação: ID canônico longo para m�
 | ID com `+`, `/` ou `=` em URL ou nome de arquivo | Variante segura de base 64 ou base 32 sem símbolos especiais |
 | Decodificador que ignora caracteres inválidos | Rejeitar; recodificar e comparar |
 | Verificador usado como "assinatura" do ID | Verificador só detecta erro acidental; usar MAC ou autorização |
-| Prefixo em coluna separada do corpo | Armazenar o ID completo como string opaca |
+| Corpo do ID circula sem prefixo, ou prefixo e corpo em colunas separadas num sistema cliente | Guardar e trafegar o ID completo como string opaca; só a tabela do sistema dono guarda o valor binário ([10](./10-propriedades-e-criterios-de-identificadores.md), regra 13) |
 | Prefixos curtos e inconsistentes (`a_`, `bb_`, `txn_` misturados) | Registro de prefixos com regra de nomeação |
 | Slug muda com o título e a URL antiga dá 404 | Congelar ou guardar histórico com redirecionamento permanente |
 | Slug antigo reaproveitado por outro recurso | Nunca reatribuir; reservar o histórico |
@@ -205,6 +207,7 @@ Código de referência para humanos (ditar, copiar, imprimir), com alfabeto sem 
 ALFABETO_CODIGO = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   # 32 símbolos; sem I, L, O, U
 EXTRA_VERIFICADOR = "*~$=U"                              # 5 símbolos só para o verificador
 MODULO = 37                                              # primo > 32
+COMPRIMENTO_CORPO = 8                                    # fixo: zeros à esquerda não mudam o verificador
 
 func normalizar(texto):
     t = maiusculas(remover(texto, ["-", " "]))
@@ -218,9 +221,9 @@ func verificador(corpo):
     para c em corpo: n = (n * 32 + valor(c)) mod MODULO
     return (ALFABETO_CODIGO + EXTRA_VERIFICADOR)[n]
 
-func novo_codigo(prefixo, comprimento_corpo, tentativas_max):
+func novo_codigo(prefixo, tentativas_max):
     repetir ate tentativas_max:
-        corpo = sortear(comprimento_corpo, ALFABETO_CODIGO)   # fonte aleatória criptográfica
+        corpo = sortear(COMPRIMENTO_CORPO, ALFABETO_CODIGO)   # fonte aleatória criptográfica
         id    = prefixo + "_" + corpo + verificador(corpo)
         se inserir_com_unicidade(id): return id
     erro "espaço esgotado ou mal dimensionado"
@@ -234,8 +237,10 @@ func analisar(entrada, prefixos_validos):
     pref, resto = dividir(entrada, "_")
     se pref nao em prefixos_validos: erro "tipo"
     r = normalizar(resto)
-    se existe c em r tal que c nao pertence ao alfabeto completo: erro "alfabeto"
+    se tamanho(r) != COMPRIMENTO_CORPO + 1: erro "tamanho"
     corpo, vf = r[0:-1], r[-1]
+    se existe c em corpo fora de ALFABETO_CODIGO: erro "alfabeto"
+    se vf fora de ALFABETO_CODIGO + EXTRA_VERIFICADOR: erro "alfabeto"
     se verificador(corpo) != vf: erro "digito verificador"
     return {tipo: pref, canonico: pref + "_" + r}
 ```
@@ -245,22 +250,29 @@ Dimensionamento (regra 24): corpo de 8 símbolos de 32 valores = 2^40 ≈ 1,1×1
 Slug estável com histórico:
 
 ```
-tabela recurso(id, slug_atual, ...)
-tabela slug_historico(slug, recurso_id, escopo)   # unique(escopo, slug)
+tabela slug(escopo, slug, recurso_id, atual)     # atual: booleano
+    # unique(escopo, slug): atuais e antigos juntos, então slug antigo nunca é reatribuído
+    # unique(recurso_id) onde atual = verdadeiro
 
 func resolver(escopo, slug):
-    r = buscar_por_slug_atual(escopo, slug)
-    se r: return 200(r)
-    h = buscar(slug_historico, escopo, slug)
-    se h: return redirecionamento_permanente(url(h.recurso.slug_atual))
-    return 404
+    s = buscar(slug, escopo, slug)
+    se nao s: return 404
+    se s.atual: return 200(recurso(s.recurso_id))
+    return redirecionamento_permanente(url(slug_atual_de(s.recurso_id)))
 
-func renomear(recurso, novo_titulo):                # política mutável
-    novo = gerar_slug(novo_titulo, escopo)          # unicidade com sufixo determinístico
-    se novo == recurso.slug_atual: return
-    inserir(slug_historico, recurso.slug_atual, recurso.id)
-    recurso.slug_atual = novo
+func definir_slug(escopo, recurso, titulo, tentativas_max):   # criar e renomear (política mutável)
+    base = gerar_slug(titulo)
+    em uma transação:
+        travar(recurso.id)                       # serializa renomeações do mesmo recurso
+        para candidato em [base, base + "-2", base + "-3", ...] ate tentativas_max:
+            inserir_se_ausente(slug, escopo, candidato, recurso.id, atual = falso)
+            se dono(escopo, candidato) == recurso.id: sair do laço   # recém-inserido ou já dele
+        se nenhum candidato ficou com o recurso: erro "slug indisponível"
+        marcar atual = falso no slug atual do recurso
+        marcar atual = verdadeiro em candidato
 ```
+
+Voltar a um título antigo (A → B → A) reaproveita a linha do próprio recurso, e repetir a chamada não muda nada. Dois recursos que pedem o mesmo slug ao mesmo tempo são decididos pela restrição única: o segundo recebe o sufixo.
 
 ID derivado de nome (rotina idempotente):
 
@@ -286,13 +298,13 @@ func id_derivado(origem, chave_externa):
 
 **Blogs**
 
-- Paul Asjes (Stripe), *Designing APIs for humans: Object IDs*, blog de desenvolvedores — https://dev.to/stripe/designing-apis-for-humans-object-ids-3o5a — embasa: prefixo de tipo, separador de sublinhado e duplo clique, busca polimórfica sem parâmetro de tipo, marcador de ambiente em credenciais, armazenar o ID inteiro, arrependimento com prefixos curtos e inconsistentes, introduzir prefixos só em objetos novos.
+- Paul Asjes (Stripe), *Designing APIs for humans: Object IDs*, blog de desenvolvedores — https://dev.to/stripe/designing-apis-for-humans-object-ids-3o5a — embasa: prefixo de tipo, separador de sublinhado e duplo clique, busca polimórfica sem parâmetro de tipo, marcador de ambiente em credenciais, guardar o ID com prefixo como chave primária (resposta do autor nos comentários; base da nota minoritária), arrependimento com prefixos curtos e inconsistentes, introduzir prefixos só em objetos novos.
 
 **Sites/guias de referência**
 
 - Douglas Crockford, *Base 32 Encoding* — https://www.crockford.com/base32.html — embasa: alfabeto de 32 símbolos sem I, L, O, U; decodificação com mapeamento de ambíguos; saída em maiúsculas; hífens ignorados; símbolo de verificação módulo 37 com cinco símbolos extras.
 - Sqids — https://sqids.org/ e https://sqids.org/faq — embasa: ofuscação reversível não é cifra nem hash, IDs decodificáveis por quem tem o alfabeto, não usar para IDs de usuário, comportamento da lista de bloqueio, recodificar para validar IDs canônicos, mudar alfabeto ou lista de bloqueio quebra consistência.
-- Wikipedia, *Luhn algorithm* — https://en.wikipedia.org/wiki/Luhn_algorithm — embasa: passos do algoritmo, detecta erro de um dígito e quase toda troca adjacente, falha em 09 ↔ 90, extensão módulo N, proteção contra erro acidental e não malicioso.
+- Wikipedia, *Luhn algorithm* — https://en.wikipedia.org/wiki/Luhn_algorithm — embasa: passos do algoritmo, detecta erro de um dígito e quase toda troca adjacente, falha em 09 ↔ 90 e nos gêmeos 22 ↔ 55, 33 ↔ 66 e 44 ↔ 77, extensão módulo N, proteção contra erro acidental e não malicioso.
 - Wikipedia, *Verhoeff algorithm* — https://en.wikipedia.org/wiki/Verhoeff_algorithm — embasa: grupo diedral, todo erro de um dígito e toda troca adjacente, tabelas necessárias.
 - Wikipedia, *Damm algorithm* — https://en.wikipedia.org/wiki/Damm_algorithm — embasa: quasigrupo, mesma cobertura básica que Verhoeff, só dígitos, zeros à esquerda não alteram o verificador.
 - Wikipedia, *ISO/IEC 7064* — https://en.wikipedia.org/wiki/ISO/IEC_7064 — embasa: sistemas de caractere de verificação para strings alfanuméricas e as classes de erro visadas; variantes específicas por conhecimento consolidado, não confirmadas na página.

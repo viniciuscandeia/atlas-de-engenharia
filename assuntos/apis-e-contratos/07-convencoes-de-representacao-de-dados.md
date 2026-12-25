@@ -77,7 +77,7 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 34. **DEVE** representar instantes como string no perfil estrito de timestamp da internet (data e hora com `T` e `Z` maiúsculos, com deslocamento explícito), normalizados para UTC na saída. Porque: texto ordenável, sem ambiguidade de fuso e legível; numéricos de época escondem a unidade.
 35. **DEVE** aceitar na entrada deslocamentos numéricos e normalizar na saída. Porque: o cliente pode ter só o horário local, e o servidor é o ponto de normalização.
 36. **DEVE** usar tipo próprio de data de calendário (apenas data) para dia civil e nunca um instante à meia-noite. Porque: instante à meia-noite muda de dia ao trocar de fuso.
-37. **DEVE** enviar identificador de fuso em campo separado quando o valor for hora local futura (compromisso agendado). Porque: regras de fuso mudam e o instante só é determinável no momento certo. Detalhes em [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
+37. **DEVE** enviar identificador de fuso em campo separado quando o valor for hora local futura (compromisso agendado). Porque: regras de fuso mudam e o instante só é determinável no momento certo. Detalhes em [persistência e transporte de tempo](../tempo-dinheiro-e-identificadores/03-persistencia-e-transporte-de-tempo.md).
 38. **DEVERIA** representar durações em formato textual padronizado com unidade, ou em inteiro com a unidade no nome do campo (`timeout_segundos`). Porque: duração sem unidade é a fonte clássica de bug de fator mil.
 39. **DEVE** representar dinheiro como objeto com `valor` (string decimal ou inteiro na menor unidade) e `moeda` (código padronizado de três letras), nunca como número solto. Porque: valor sem moeda é ambíguo e ponto flutuante perde exatidão. Tratar o objeto como tipo fechado e compor (`preco`, `preco_com_desconto`), não herdar.
 40. **DEVERIA** usar códigos padronizados para país, idioma e moeda em vez de nomes livres. Porque: são estáveis e comparáveis.
@@ -85,7 +85,7 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 ### Identificadores opacos
 
 41. **DEVE** representar todo identificador como string, mesmo que internamente numérico. Porque: trocar o tipo do identificador depois é incompatível; string absorve numérico, composto, UUID ou codificado.
-42. **DEVE** documentar identificadores como opacos: o cliente guarda e devolve, nunca interpreta, ordena, incrementa ou extrai partes. Porque: preserva a liberdade de mudar geração, sharding e formato.
+42. **DEVE** documentar identificadores como opacos: o cliente guarda e devolve o valor inteiro, inclusive o prefixo de tipo (`ped_7Hq3zN`), e nunca interpreta, ordena, incrementa, corta ou extrai partes. Porque: preserva a liberdade de mudar geração, sharding e formato.
 43. **DEVE** garantir que um identificador seja único, estável durante a vida do recurso e nunca reciclado para outro recurso. Porque: reuso faz referências antigas apontarem para o recurso errado.
 44. **DEVERIA** expor o identificador do recurso em um campo de nome único e convencional (`id`) e referências a outros recursos em `<recurso>_id` ou como objeto referência, sempre string. Porque: o cliente constrói referências sem consultar documentação.
 45. **DEVERIA** orientar o cliente a armazenar o identificador, não URLs completas. Porque: identificadores sobrevivem a mudanças de versão e de caminho; URLs não.
@@ -100,7 +100,7 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 51. **DEVERIA** usar envelope em coleções, com chave nomeada para os itens e metadados de página ao lado. Porque: a coleção é onde metadados de corpo (cursor, indicador de próxima página) realmente existem.
 52. **PODE** adotar envelope completo e uniforme quando um padrão de mercado o exigir ou quando clientes não tiverem acesso a cabeçalhos (ambientes restritos, intermediários que descartam cabeçalhos); nesse caso aplicar em todas as respostas e nunca misturar. Porque: consistência supera a escolha.
 53. **DEVE** manter no corpo o que descreve o recurso ou o resultado de negócio e nos cabeçalhos o que descreve o transporte (tipo de conteúdo, cache, taxa, correlação). Porque: mistura cria dois lugares para a mesma informação e divergência entre eles.
-54. **DEVE** manter o formato de erro em estrutura única e separada do formato de sucesso; sucesso e erro nunca coexistem na mesma resposta. Ver [formato de erro](./10-formato-de-erro.md).
+54. **DEVE** manter o formato de erro em estrutura única e separada do formato de sucesso; sucesso e erro nunca coexistem na mesma resposta, salvo resposta de vários resultados declarada no contrato (lote parcial, com resultado por item, e consulta em grafo). Ver [formato de erro](./10-formato-de-erro.md).
 55. **EVITAR** devolver sucesso HTTP com corpo de erro e repetir o código de status no corpo como única fonte. Porque: quebra caches, monitoramento e clientes que decidem pelo status.
 
 ### Polimorfismo e uniões discriminadas
@@ -121,8 +121,8 @@ relacionados: [apis-e-contratos/01-fundamentos-de-design-de-api-e-contrato, apis
 
 ### Tolerância a campos desconhecidos
 
-66. **DEVE** exigir de clientes que ignorem campos desconhecidos em respostas, e do servidor que ignore ou rejeite de forma documentada campos desconhecidos em requisições. Porque: é o que torna a adição de campos compatível. A política do servidor para campos somente de saída enviados na entrada (ignorar sem erro) deve ser a mesma em todo o contrato.
-67. **DEVE** escolher uma política para campo desconhecido em entrada (ignorar ou rejeitar) e aplicá-la a todos os recursos. Porque: rejeitar flagra erro de digitação; ignorar facilita evolução; misturar confunde.
+66. **DEVE** exigir de clientes que ignorem campos desconhecidos em respostas. Porque: é o que torna a adição de campos compatível.
+67. **DEVERIA** rejeitar campo desconhecido em entrada de comando, com erro de validação que aponta o campo, em todos os recursos da API ([rigor e tolerância na entrada](../erros-e-validacao/14-rigor-tolerancia-e-normalizacao-de-entrada.md)). Ignorar é exceção declarada no contrato; é o caso do campo somente de saída que o cliente leu e devolveu, se a API decidir aceitá-lo. Porque: responder sucesso a um campo digitado errado faz o cliente achar que a mudança foi aplicada.
 
 ## Decisões
 
@@ -226,7 +226,7 @@ CONVENÇÕES FIXADAS NO DIA 1
   atualização parcial: ausente = manter ; nulo = limpar (apenas campos anuláveis)
   enumeração:       aberta por padrão ; cadeia MAIÚSCULA_COM_SEPARADOR ; valor zero = NAO_ESPECIFICADO
   coleção:          { "itens": [...], "proxima_pagina": "<opaco>" }
-  erro:             estrutura separada, inclui "id_requisicao"
+  erro:             type, code, status, title, detail, instance (id da requisição)
 ```
 
 Resposta de recurso único (corpo direto):
@@ -295,7 +295,11 @@ Resposta de erro com identificador de requisição:
 ```
 HTTP 503
 Id-Requisicao: r_9d2n4p6t1w
-{ "erro": { "codigo": "INDISPONIVEL", "id_requisicao": "r_9d2n4p6t1w" } }
+Content-Type: application/problem+json
+Retry-After: 5
+{ "type": "https://api.exemplo/erros/indisponivel", "code": "INDISPONIVEL", "status": 503,
+  "title": "Serviço indisponível", "detail": "Tente de novo em instantes.",
+  "instance": "r_9d2n4p6t1w", "retryable": true, "retry_after_seconds": 5 }
 ```
 
 ## Referências
@@ -310,6 +314,7 @@ Id-Requisicao: r_9d2n4p6t1w
 
 - RFC 8259, *The JavaScript Object Notation (JSON) Data Interchange Format* — https://www.rfc-editor.org/rfc/rfc8259 — embasa: faixa e precisão de números (inteiros seguros ±(2^53 − 1)), chaves duplicadas, objeto não ordenado, literal nulo sem semântica.
 - RFC 3339, *Date and Time on the Internet: Timestamps* — https://www.rfc-editor.org/rfc/rfc3339 — embasa: formato de instante, deslocamento explícito, `Z`, ordenação textual, uso de UTC.
+- RFC 9557, *Date and Time on the Internet: Timestamps with Additional Information* — https://www.rfc-editor.org/rfc/rfc9557 — embasa: atualiza a RFC 3339; `Z` significa que o instante em UTC é conhecido e o deslocamento local não; sufixo para a zona.
 - RFC 7396, *JSON Merge Patch* — https://www.rfc-editor.org/rfc/rfc7396 — embasa: nulo significa remoção na fusão, impossibilidade de armazenar nulo como valor, listas substituídas por inteiro.
 - *JSON:API Specification* — https://jsonapi.org/format/ — embasa: objeto de topo obrigatório, `data` e `errors` nunca coexistem, identificadores como strings, regras de nomes de membro, ausência na atualização parcial, tolerância a membros desconhecidos.
 

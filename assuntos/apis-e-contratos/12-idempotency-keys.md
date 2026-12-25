@@ -18,17 +18,23 @@ relacionados: [apis-e-contratos/03-apis-orientadas-a-recursos, apis-e-contratos/
 - **Chave**: valor opaco gerado pelo cliente, um por intenção de operação (não por tentativa). Toda tentativa da mesma intenção reutiliza a mesma chave.
 - **Escopo**: o espaço em que a chave é única. Normalmente (cliente autenticado, operação, chave). Chaves de clientes distintos nunca colidem.
 - **Impressão digital (fingerprint)**: resumo canônico dos parâmetros da requisição original, guardado junto à chave. Detecta reuso da chave com conteúdo diferente (bug do cliente).
-- **Registro da chave**: linha durável com escopo, chave, impressão digital, estado (`em_processamento`, `concluida`), momento do bloqueio, resposta gravada e prazo de expiração.
+- **Registro da chave**: linha durável com escopo, chave, impressão digital, ponto de recuperação (`iniciada`, pontos intermediários, `concluida`), dono e prazo da posse, resposta gravada e prazo de expiração.
 - **Reprodução**: numa repetição de chave já concluída, o servidor devolve a resposta gravada (status e corpo) sem reexecutar o efeito.
 - **Janela de retenção**: por quanto tempo o registro existe. Depois dela, a chave é tratada como nova.
 
 **Ciclo de vida de um registro.**
 
 ```
-(inexistente) --reserva atômica--> em_processamento --efeito + gravação da resposta (atômicos)--> concluida --expiração--> (removida)
-                                         |
-                                         +-- falha antes de qualquer efeito / erro transitório --> liberada (nova tentativa permitida)
+(inexistente) --reserva confirmada--> iniciada --fases condicionais ao dono--> ponto intermediário --última fase + resposta--> concluida --expiração--> (removida)
+                                         |                                          |
+                                         |                                          +-- erro transitório ou queda --> mantém o ponto; retomada com a mesma chave
+                                         +-- erro antes de qualquer efeito --> liberada (registro apagado)
 ```
+
+**Duas variantes de atomicidade.** O contrato visto pelo cliente é o mesmo; o que muda é o que acontece com quem chega no meio.
+
+- *(a) Transação única.* Serve à operação cujos efeitos são todos locais. Reserva, efeito e resposta são confirmados juntos. A requisição concorrente espera na restrição de unicidade e, depois do commit, reproduz a resposta. Não há estado "em andamento" visível nem prazo de posse: a queda desfaz tudo. O pseudocódigo está em [idempotência](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md).
+- *(b) Fases com posse.* Serve à operação que chama terceiros ou não cabe numa transação. A reserva é confirmada à parte, antes de qualquer efeito; por isso a concorrente enxerga "em andamento" e recebe 409. Cada fase confirma os efeitos locais junto com o avanço do ponto de recuperação, e a posse tem dono e prazo (lease).
 
 **Duas escolhas de desenho para a identidade da repetição.**
 
@@ -46,17 +52,17 @@ relacionados: [apis-e-contratos/03-apis-orientadas-a-recursos, apis-e-contratos/
 5. **DEVE** guardar a impressão digital dos parâmetros junto à chave e, se a chave voltar com impressão diferente, **DEVE** rejeitar a requisição com erro de validação (422 é o código recomendado pelo rascunho de padronização; 409 aparece em implementações de mercado) sem reproduzir a resposta original e sem executar nada. Porque: reuso com conteúdo diferente é bug do cliente; reproduzir a resposta antiga esconde que a nova intenção foi ignorada.
 6. **DEVE** definir qual parte da requisição entra na impressão digital (corpo canônico, parâmetros de caminho e consulta relevantes) e documentar. Campos fora dela são ignorados na comparação. Porque: impressão digital parcial não detecta divergência no que ficou de fora.
 7. **DEVE** comparar a impressão digital sobre a forma canônica (ordem de campos, espaços e valores padrão normalizados), não sobre os bytes brutos. Porque: reserialização por SDK ou proxy muda os bytes sem mudar a intenção e geraria falsos conflitos.
-8. **DEVE** reservar a chave de forma atômica antes de qualquer efeito, usando restrição de unicidade no armazenamento durável sobre (escopo, chave). Quem perde a corrida não executa o efeito. Porque: verificar-depois-inserir sem restrição deixa duas requisições concorrentes passarem.
-9. **DEVE** tratar a requisição que chega com a chave ainda em processamento como conflito recuperável: responder 409 (ou equivalente do contrato) sem executar e sem gravar resultado, orientando o cliente a repetir depois. Porque: o servidor ainda não tem resultado a reproduzir, e executar de novo duplicaria o efeito.
-10. **DEVE** atribuir ao bloqueio "em processamento" um prazo de expiração (lease), de modo que o trabalhador que morreu no meio não bloqueie a chave para sempre. Quando o prazo vence, outra tentativa assume. Porque: sem lease, queda do processo vira chave presa.
-11. **DEVE** gravar o registro da chave, o efeito de negócio e a resposta final na mesma transação atômica do armazenamento (tudo ou nada). Porque: chave gravada sem efeito faz o cliente receber sucesso falso (ou erro permanente) para algo que não aconteceu; efeito sem chave permite duplicação na repetição.
-12. **DEVE** gravar e reproduzir apenas resultados determinados após o início da execução do efeito: sucesso e falhas de negócio definitivas (recusa, regra violada). **DEVE** liberar a chave, sem gravar resposta, em falha de validação, conflito de concorrência, limite de taxa ou erro transitório antes de qualquer efeito. Porque: o primeiro grupo é o veredito da intenção; o segundo não decidiu nada e a repetição deve poder ter sucesso.
-13. **DEVE** documentar, no contrato, a tabela de quais códigos de erro são gravados (reproduzidos) e quais liberam nova tentativa, e a ação esperada do cliente em cada um. Porque: sem isso o cliente não distingue "repita a mesma chave" de "corrija e use chave nova".
-14. **DEVE** definir e publicar a janela de retenção e o comportamento após a expiração (chave tratada como nova). A janela deve ser maior que o maior intervalo de retentativa do cliente mais folga operacional. Porque: janela menor que a política de retentativa reabre a duplicação.
+8. **DEVE** reservar a chave por inserção condicional sobre a restrição de unicidade (escopo, chave) no armazenamento durável, antes de qualquer efeito, e tratar a violação de unicidade como caminho normal: ler o registro existente e decidir entre reproduzir, recusar ou assumir. Porque: verificar e depois inserir deixa passar duas primeiras requisições simultâneas, já que não há linha para travar; e a violação não tratada vira erro 500 na corrida.
+9. **DEVE**, na variante (b), tratar a requisição que chega com a chave ainda em processamento como conflito recuperável: responder 409 (ou equivalente do contrato) sem executar e sem gravar resultado, orientando o cliente a repetir depois com a mesma chave. Porque: o servidor ainda não tem resultado a reproduzir, e executar de novo duplicaria o efeito.
+10. **DEVE**, na variante (b), dar à posse um dono (valor único por tentativa) e um prazo (lease) maior que a duração máxima de uma fase, incluído o tempo limite da chamada externa, renovado antes de cada fase. **DEVE** condicionar toda gravação de fase ao dono e ao ponto lido, na mesma transação dos efeitos locais; zero linhas afetadas significa que a posse foi perdida: desfazer e não aplicar nada. Porque: sem prazo, a queda do processo prende a chave; e prazo vencido não prova que o dono morreu, só permite que outro assuma enquanto o primeiro ainda pode acordar e gravar ([leases e tokens de cerca](../concorrencia-e-estado/12-locks-distribuidos-leases-e-fencing-tokens.md)).
+11. **DEVE** confirmar cada efeito local na mesma transação do registro da chave: na variante (a), reserva, efeito e resposta final numa transação só; na (b), os efeitos locais de cada fase com o avanço do ponto de recuperação, e os da última com a resposta final. **NÃO DEVE** fazer chamada externa com a transação aberta, em nenhuma das duas. Porque: registro sem efeito devolve sucesso falso, efeito sem registro permite duplicar; e a chamada externa dentro da transação segura travas pelo tempo do terceiro sem ganhar atomicidade.
+12. **DEVE** gravar e reproduzir apenas resultados definitivos: sucesso e falha de negócio que não muda com a repetição (recusa, regra violada). **DEVE** liberar a chave só enquanto nenhum efeito ocorreu (validação, limite de taxa, conflito ou erro transitório na fase inicial). Depois do primeiro efeito, erro definitivo é gravado como resposta, junto com a compensação das fases anteriores quando couber, e erro transitório mantém o ponto para retomada com a mesma chave. Porque: liberar depois de um efeito parcial deixa esse efeito órfão, e a tentativa seguinte o cria de novo.
+13. **DEVE** documentar, no contrato, a tabela de quais códigos de erro são gravados (reproduzidos) e quais liberam nova tentativa, e a ação esperada do cliente em cada um, com códigos de erro distintos quando o status é o mesmo (`OPERACAO_EM_ANDAMENTO` e `CONFLITO_DE_VERSAO` são ambos 409). Porque: o cliente decide pelo código do corpo ([10](./10-formato-de-erro.md)); pelo status, ele repetiria para sempre um conflito de versão.
+14. **DEVE** definir e publicar a janela de retenção e o comportamento após a expiração (chave tratada como nova). A janela deve ser maior que o prazo total de retentativa do cliente mais folga operacional. **DEVE** expirar só registro concluído ou que parou antes de qualquer efeito; registro em ponto intermediário vai para o completador, qualquer que seja a idade. Porque: janela menor que a política de retentativa reabre a duplicação, e tratar como nova uma chave com efeito parcial repete esse efeito.
 15. **DEVERIA** usar janelas na ordem de horas a dias para operações financeiras e de criação (a literatura cita 24 h como limpeza mínima e 72 h como folga para consertar e repetir após um fim de semana), e janelas curtas (minutos) apenas para operações baratas e de baixo risco. Porque: retenção ilimitada consome armazenamento e aumenta risco de colisão com chaves futuras.
 16. **DEVERIA** devolver, na repetição, a resposta gravada com sinalização de que é reprodução (cabeçalho informativo), mantendo o mesmo status e corpo. Porque: facilita depuração e métricas sem alterar o contrato do corpo.
-17. **DEVE** executar os efeitos externos (chamadas a terceiros, e-mails, publicações) com chave própria derivada da chave local quando o terceiro a suporta, ou registrá-los de forma transacional para execução posterior (saída transacional). Porque: o efeito externo não participa da transação local e uma queda entre ele e o commit o duplicaria na repetição.
-18. **DEVE** decompor operações com vários efeitos externos em fases, cada fase com um ponto de recuperação gravado na mesma transação dos efeitos locais da fase; a repetição retoma do último ponto, não do início. Porque: refazer do início repete efeitos externos já realizados.
+17. **DEVE** executar os efeitos externos (chamadas a terceiros, e-mails, publicações) com chave própria, derivada de um identificador do registro da chave, quando o terceiro a suporta, ou registrá-los de forma transacional para execução posterior (saída transacional). Se o terceiro não aceita chave, **DEVE** consultar o resultado antes de repetir; sem chave nem consulta, a fase não pode ser retomada automaticamente e vai para tratamento manual. Porque: o efeito externo não participa da transação local, e a posse com prazo não impede um trabalhador lento de chamar o terceiro de novo; só a chave externa ou a consulta impede.
+18. **DEVE** decompor operações com efeitos externos em fases, cada fase com um ponto de recuperação gravado na mesma transação dos efeitos locais; a repetição retoma do último ponto, não do início. A intenção de chamar o terceiro **DEVE** estar confirmada como ponto antes da chamada. Porque: refazer do início repete efeitos já realizados; e, se a chamada saísse ainda no ponto inicial, uma queda deixaria o registro com aparência de "sem efeito", e ele seria liberado ou expirado.
 19. **DEVE** exigir a chave nas operações não idempotentes de alto impacto (cobrança, transferência, criação com efeito externo) e **PODE** deixá-la opcional nas demais. Porque: chave opcional em operação crítica deixa o cliente sem proteção por esquecimento.
 20. **EVITAR** chave em operações idempotentes por natureza (leitura, substituição completa, remoção). Porque: não adiciona garantia e acrescenta armazenamento e superfície de erro.
 21. **EVITAR** deduplicar por hash dos parâmetros em vez de chave do cliente. Porque: pedidos idênticos legítimos (duas unidades iguais) seriam fundidos indevidamente.
@@ -73,10 +79,11 @@ relacionados: [apis-e-contratos/03-apis-orientadas-a-recursos, apis-e-contratos/
 | Atualização de recurso existente com risco de sobrescrita concorrente | Requisição condicional com validador de versão ([11](./11-contrato-de-escrita-e-concorrencia.md)) | Chave, se a atualização for um comando incremental (somar saldo) |
 | Substituição completa ou remoção | Sem chave; idempotente pelo método | — |
 | Chave repetida, registro concluído, mesma impressão digital | Reproduzir status e corpo gravados | — |
-| Chave repetida, mesma impressão digital, em processamento | 409 sem executar; cliente repete depois com a mesma chave | Se o lease expirou, assumir e continuar a partir do ponto de recuperação |
+| Todos os efeitos da operação são locais e cabem numa transação | Variante (a): transação única, sem posse com prazo | Variante (b): reserva confirmada à parte, fases, posse com dono e prazo |
+| Chave repetida, mesma impressão digital, em processamento | 409 `OPERACAO_EM_ANDAMENTO` sem executar; cliente repete depois com a mesma chave | Se o prazo da posse venceu, assumir com dono novo e continuar do ponto de recuperação |
 | Chave repetida, impressão digital diferente | 422 sem executar e sem reproduzir | — |
 | Chave ausente em operação que a exige | 400 com link para a documentação | — |
-| Erro de validação, limite de taxa ou conflito de concorrência antes do efeito | Liberar a chave sem gravar resposta; cliente corrige ou repete | — |
+| Erro de validação, limite de taxa ou conflito de concorrência antes do primeiro efeito | Liberar a chave sem gravar resposta; cliente corrige ou repete | Depois do primeiro efeito: definitivo é gravado (com compensação); transitório mantém o ponto e se retoma com a mesma chave |
 | Erro de negócio definitivo (recusa, regra violada) após o início | Gravar e reproduzir | — |
 | Erro inesperado do servidor depois de efeitos parciais | Manter o registro no último ponto de recuperação; um completador retoma; cliente recebe o mesmo estado ao repetir | Se não houver pontos de recuperação, tratar como falha permanente gravada (só se o efeito parcial não puder ser repetido) |
 | Operação demorada que não cabe numa requisição | Combine com operação de longa duração ([13](./13-operacoes-de-longa-duracao.md)): a chave protege a criação da operação | — |
@@ -98,20 +105,22 @@ relacionados: [apis-e-contratos/03-apis-orientadas-a-recursos, apis-e-contratos/
 - [ ] Escolhi o armazenamento durável com restrição de unicidade e transação que envolva o efeito de negócio.
 - [ ] Mapeei cada efeito externo da operação e decidi: chave derivada, saída transacional ou ponto de recuperação.
 - [ ] Defini a tabela de erros: gravados versus liberados, com status e ação do cliente.
-- [ ] Defini lease do bloqueio e o completador de operações abandonadas.
+- [ ] Escolhi a variante (transação única ou fases) e, se fases, defini prazo da posse maior que a fase mais longa e o completador de operações abandonadas.
 - [ ] Decidi o que acontece com a chave quando a operação é cancelada ou o recurso é removido.
 
 **Ao revisar**
 
-- [ ] A reserva da chave é uma operação atômica, não verificar-e-inserir.
-- [ ] Registro da chave, efeito e resposta final estão na mesma transação.
+- [ ] A reserva da chave é inserção condicional, e a violação de unicidade tem tratamento (inclusive entre as duas primeiras requisições).
+- [ ] Cada efeito local é confirmado na mesma transação do registro da chave (transação única) ou do avanço do ponto de recuperação (fases).
+- [ ] Toda gravação de fase é condicional ao dono e ao ponto; zero linhas afetadas aborta sem efeito.
+- [ ] Nenhuma chamada externa acontece com transação aberta.
 - [ ] Segunda requisição concorrente com a mesma chave não executa o efeito.
 - [ ] Mesma chave com corpo diferente gera erro, nunca reprodução.
 - [ ] Erros de validação e conflito não ficam gravados e permitem repetir.
 - [ ] A busca usa (cliente, chave), e não a chave sozinha.
-- [ ] Existe teste que mata o processo entre cada fase e repete a requisição.
+- [ ] Existe teste que mata o processo entre cada fase e repete a requisição, e teste em que o trabalhador pausa além do prazo da posse e volta.
 - [ ] Existe teste de concorrência com N requisições simultâneas e a mesma chave, com um único efeito observável.
-- [ ] A rotina de expiração remove registros sem apagar os recursos criados.
+- [ ] A rotina de expiração não apaga os recursos criados e não toca registros em ponto intermediário.
 - [ ] A documentação do contrato publica formato, retenção, erros e semântica da reprodução.
 
 ## Antipadrões
@@ -124,12 +133,13 @@ relacionados: [apis-e-contratos/03-apis-orientadas-a-recursos, apis-e-contratos/
 | Servidor busca só pela chave, sem o cliente | Chave composta (cliente + chave) |
 | Resposta 200 reproduzida para chave com corpo diferente | Impressão digital e 422 na divergência |
 | Verificação "existe? se não, executa" sem restrição de unicidade | Restrição de unicidade em (escopo, chave) e inserção como reserva |
-| Segunda requisição concorrente espera ou executa em paralelo | 409 imediato; ou espera limitada, nunca execução dupla |
-| Chave presa em "em processamento" após queda do processo | Lease com expiração e retomada |
+| Segunda requisição concorrente executa em paralelo | Transação única: espera na unicidade e reproduz; fases: 409 imediato |
+| Chave presa em "em processamento" após queda do processo | Posse com prazo e retomada do ponto |
+| Dois trabalhadores aplicam a mesma fase depois que o prazo da posse venceu | Gravação condicional ao dono e ao ponto de recuperação |
 | Erro de validação gravado: a repetição corrigida devolve o mesmo erro | Liberar a chave sem gravar |
 | Erro transitório ou 5xx gravado como veredito final | Liberar ou retomar; gravar só resultado determinado |
 | Efeito externo executado antes do commit local sem chave própria | Chave derivada para o terceiro ou saída transacional; pontos de recuperação |
-| Chave registrada, efeito não criado (ou o inverso) | Mesma transação para ambos |
+| Chave concluída, efeito não criado (ou o inverso) | Mesma transação para o efeito local e o registro da chave |
 | Retenção menor que a janela de retentativa do cliente | Alongar a retenção ou encurtar a política de retentativa |
 | Retenção infinita sem expiração | Janela publicada e rotina de expiração |
 | Deduplicação por hash dos parâmetros | Chave do cliente; hash só como impressão digital para detectar divergência |
@@ -147,75 +157,113 @@ CREATE TABLE registro_idempotencia (
   id_cliente         TEXT        NOT NULL,
   chave              TEXT        NOT NULL,
   impressao_digital  TEXT        NOT NULL,   -- hash da forma canônica dos parâmetros
-  ponto_recuperacao  TEXT        NOT NULL,   -- 'iniciada' | 'fase_1' | ... | 'concluida'
-  bloqueado_ate      TIMESTAMP,              -- lease; NULL = livre
+  ponto_recuperacao  TEXT        NOT NULL,   -- 'iniciada' | 'cobranca_pendente' | ... | 'concluida'
+  id_registro        TEXT        NOT NULL,   -- único por registro; base da chave enviada ao terceiro
+  dono               TEXT        NOT NULL,   -- tentativa que detém a posse
+  bloqueado_ate      TIMESTAMP,              -- prazo da posse; NULL = livre
   status_resposta    INTEGER,                -- preenchido só em 'concluida'
   corpo_resposta     TEXT,
   criado_em          TIMESTAMP   NOT NULL,
   expira_em          TIMESTAMP   NOT NULL,
-  PRIMARY KEY (id_cliente, chave)            -- unicidade = reserva atômica
+  PRIMARY KEY (id_cliente, chave)            -- a inserção condicional sobre ela é a reserva
 );
 ```
 
-Pseudocódigo do servidor:
+Pseudocódigo do servidor, variante (b). `erro(...)` monta o corpo do [formato de erro](./10-formato-de-erro.md).
 
 ```
 função tratar(requisição, id_cliente):
     chave = requisição.chave_idempotencia
-    se chave inválida ou ausente (operação exige): retornar erro(400)
-
+    se chave inválida ou ausente (operação exige): retornar erro(400, CHAVE_INVALIDA)
+    validar_forma(requisição.parametros)              // recusa antes de reservar; não consulta estado,
+                                                      // senão uma repetição legítima seria recusada
     impressao = hash(canonicalizar(requisição.parametros))
+    dono = novo_identificador()                       // desta tentativa
 
-    // 1. reserva atômica
+    // 1. reserva, confirmada antes de qualquer efeito
     transação:
-        reg = ler(id_cliente, chave) com trava de linha
-        se reg não existe ou reg.expira_em < agora:
-            inserir(id_cliente, chave, impressao, 'iniciada',
-                    bloqueado_ate = agora + LEASE, expira_em = agora + RETENCAO)
+        novo = registro(id_cliente, chave, impressao, 'iniciada', novo_identificador(), dono,
+                        bloqueado_ate = agora + LEASE, expira_em = agora + RETENCAO)
+        se inserir_se_ausente(novo): reg = novo       // falso se a chave já existe; não lança erro
         senão:
-            se reg.impressao_digital != impressao: retornar erro(422)
-            se reg.ponto_recuperacao == 'concluida':
-                retornar resposta_gravada(reg)            // reprodução
-            se reg.bloqueado_ate > agora: retornar erro(409)  // em processamento
-            atualizar(reg, bloqueado_ate = agora + LEASE)     // lease vencido: assume
+            reg = ler(id_cliente, chave) com trava de linha
+            livre = reg existe e (reg.bloqueado_ate é NULL ou reg.bloqueado_ate <= agora)
+            se reg não existe:                        // removido entre a inserção e a leitura
+                retornar erro(409, OPERACAO_EM_ANDAMENTO)
+            se livre e reg.expira_em <= agora e reg.ponto_recuperacao em {'iniciada', 'concluida'}:
+                sobrescrever(reg, novo); reg = novo   // expirado sem efeito parcial: chave nova
+            senão:
+                se reg.impressao_digital != impressao: retornar erro(422, CHAVE_COM_OUTRO_CONTEUDO)
+                se reg.ponto_recuperacao == 'concluida': retornar resposta_gravada(reg)
+                se não livre: retornar erro(409, OPERACAO_EM_ANDAMENTO)
+                atualizar(reg, dono = dono, bloqueado_ate = agora + LEASE)   // prazo vencido: assume
 
-    // 2. fases; cada fase é uma transação com o próprio ponto de recuperação
+    // 2. fases
     tentar:
         enquanto reg.ponto_recuperacao != 'concluida':
-            resultado = executar_fase(reg)     // retorna Continua | Avanca(ponto) | Resposta(status, corpo)
+            se renovar_posse(reg, dono) afeta 0 linhas: retornar erro(409, OPERACAO_EM_ANDAMENTO)
+            passo = preparar_fase(reg)                // chamada externa só aqui, fora de transação,
+                                                      // com tempo limite menor que LEASE
             transação:
-                aplicar_efeitos_locais(resultado)
-                se resultado é Avanca:   atualizar(reg, ponto_recuperacao = resultado.ponto)
-                se resultado é Resposta: atualizar(reg, 'concluida',
-                                                   status_resposta, corpo_resposta, bloqueado_ate = NULL)
-    exceto ErroDeValidacao, ConflitoDeConcorrencia, LimiteDeTaxa:
-        liberar(reg)               // bloqueado_ate = NULL; se nenhum efeito ocorreu, apagar o registro
-        retornar erro mapeado      // não gravado: o cliente pode repetir
-    exceto ErroInesperado:
-        liberar(reg)               // mantém o último ponto; completador ou nova tentativa retoma
-        retornar erro(500)
-
+                linhas = atualizar registro_idempotencia
+                         com ponto = passo.ponto e, se passo.ponto é 'concluida',
+                             status, corpo, bloqueado_ate = NULL
+                         onde (id_cliente, chave) = (reg.id_cliente, reg.chave)
+                           e dono = dono e ponto_recuperacao = reg.ponto_recuperacao
+                se linhas == 0: desfazer e retornar erro(409, OPERACAO_EM_ANDAMENTO)  // perdeu a posse
+                aplicar(passo.efeitos_locais)
+            reg = reg com os valores gravados
+    exceto Erro e:
+        se reg.ponto_recuperacao == 'iniciada':
+            apagar registro onde dono = dono e ponto_recuperacao = 'iniciada'   // nenhum efeito
+        senão:
+            atualizar bloqueado_ate = NULL onde dono = dono   // mantém o ponto; completador ou
+                                                              // repetição com a mesma chave retoma
+        retornar erro_mapeado(e)                      // não gravado
     retornar resposta_gravada(reg)
 
-função executar_fase(reg) para uma operação com efeito externo:
-    'iniciada'  -> cria localmente o pedido; Avanca('pedido_criado')
-    'pedido_criado' -> chama o terceiro com chave_externa = derivar(reg.chave, 'cobranca');
-                       Avanca('cobranca_feita')
-    'cobranca_feita' -> enfileira e-mail na saída transacional (na mesma transação);
-                        Resposta(201, pedido)
+função preparar_fase(reg):                            // não grava nada; devolve o que gravar
+    'iniciada':
+        // sem chamada externa: este ponto precisa continuar significando "sem efeito"
+        retornar ponto 'cobranca_pendente', efeitos [criar pedido como PENDENTE]
+    'cobranca_pendente':                              // intenção de cobrar já confirmada
+        r = terceiro.cobrar(..., chave = derivar(reg.id_registro, 'cobranca'))
+        se r é recusa definitiva:
+            retornar ponto 'concluida', resposta erro(402, PAGAMENTO_RECUSADO),
+                     efeitos [marcar pedido como RECUSADO]          // compensa a fase anterior
+        retornar ponto 'concluida', resposta (201, pedido),
+                 efeitos [marcar pedido como PAGO, gravar e-mail na saída transacional]
 ```
+
+O que cada falha encontra:
+
+| Situação | Resultado |
+|---|---|
+| Duas primeiras requisições simultâneas | Uma insere; a outra recebe falso, lê o registro e devolve 409 |
+| Queda depois da reserva | O prazo da posse vence; a repetição assume em `iniciada` |
+| Queda depois de cobrar e antes de gravar | O ponto ainda é `cobranca_pendente`; a retomada cobra com a mesma chave externa e recebe o resultado original |
+| Resposta perdida depois de `concluida` | A repetição recebe a resposta gravada |
+| Trabalhador lento volta depois que outro assumiu | A gravação afeta zero linhas e é desfeita; se chamou o terceiro, usou a mesma chave externa |
+| Registro expirado em ponto intermediário | Não é tratado como novo: é retomado |
+
+A chave externa só protege enquanto o terceiro a guarda. O completador precisa terminar dentro da retenção dele; passada ela, consulta o resultado antes de repetir.
 
 Cliente (pseudocódigo):
 
 ```
-chave = gerar_identificador_aleatorio()          // uma vez por intenção
-repetir com espera exponencial e jitter:
-    resposta = enviar(operacao, parametros, chave)
-    se resposta é 409:           continuar            // em processamento, repetir com a mesma chave
-    se resposta é 400 ou 422:    corrigir a requisição; usar chave nova se os parâmetros mudaram
-    se erro de rede ou 5xx:      repetir com a mesma chave
-    senão:                       terminar
+chave = gerar_identificador_aleatorio()               // uma vez por intenção, guardada com ela
+limite = agora + PRAZO_TOTAL                          // menor que a retenção publicada
+repetir:
+    r = enviar(operacao, parametros, chave)
+    repetivel = r é erro de rede ou r.status em {429, 500, 502, 503, 504}
+                ou r.code == OPERACAO_EM_ANDAMENTO
+    se não repetivel: retornar r                      // sucesso, ou erro definitivo pelo código
+    espera = máximo(r.retry_after se houver, espera_exponencial_com_jitter())
+    se agora + espera >= limite: retornar consultar_estado(...)   // não gerar chave nova às cegas
+    dormir(espera)
 ```
+
+O cliente só gera chave nova quando a intenção mudou (por exemplo, corrigiu os parâmetros recusados por validação).
 
 ## Referências
 

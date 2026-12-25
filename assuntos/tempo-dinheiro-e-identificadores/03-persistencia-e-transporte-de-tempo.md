@@ -74,7 +74,7 @@ Este tópico trata de **como gravar e trafegar** o valor, não de como ele é mo
 31. **DEVE** tratar offset e zona divergentes como erro (ou resolver por política explícita, preferindo a hora civil e a zona) quando a marca for crítica. Porque: regras mudam e uma string antes coerente pode tornar-se incoerente.
 32. **DEVE** transportar hora civil futura **sem** offset (`2030-03-10T09:00:00`) acompanhada de campo de zona, ou com o sufixo de zona, e nunca como instante pré-convertido. Porque: converter antes de trafegar fixa a previsão de hoje no meio do caminho.
 33. **EVITAR** formatos regionais, nomes de mês, abreviações de fuso (`CST`, `IST`) e meses antes de dias. Porque: abreviações são ambíguas (a mesma sigla designa fusos distintos) e formatos locais não ordenam nem se interpretam de forma única.
-34. **EVITAR** gerar o segundo `60` de segundo intercalar. Porque: não é previsível com antecedência e a maioria das bibliotecas o rejeita; tratar na entrada como borda.
+34. **EVITAR** gerar o segundo `60` de segundo intercalar; aceitá-lo na entrada só como dado histórico, até 2016-12-31. Porque: a maioria das bibliotecas o rejeita e não há novos previstos (ver [01](./01-modelo-de-tempo-e-tipos-temporais.md)).
 
 ### Conversões implícitas
 
@@ -102,7 +102,7 @@ Este tópico trata de **como gravar e trafegar** o valor, não de como ele é mo
 | Valor zonado trafega entre sistemas | RFC 9557: offset + `[zona]` | Hora civil sem offset + campo de zona |
 | Dado pode ser anterior a 1970 ou posterior a 2038 | Tipo com faixa ampla ou inteiro de 64 bits com sinal | Rejeitar na entrada com erro explícito |
 | Precisa ordenar por texto | UTC, mesma fração, mesma forma, sem pontuação opcional | Ordenar por valor numérico derivado |
-| Origem do instante é um segundo intercalar ou data distante | Tratar na borda: normalizar ou rejeitar | — |
+| Dado histórico com segundo `60`, ou data distante | Tratar na borda: normalizar ou rejeitar | — |
 
 > Nota (posição minoritária): a recomendação dominante, de tratar UTC como padrão quando em dúvida, aparece em guias de padronização; o contraponto de que "gravar só UTC não é bala de prata" vale especificamente para o futuro. Há quem prefira a variante "instante + zona + versão de regras" (mantém o instante já calculado e a versão para recomputar) à variante "hora civil + zona como fonte, instante derivado". A segunda é adotada aqui porque mantém a intenção original e evita precisar de várias versões de tabela de regras.
 
@@ -180,9 +180,14 @@ FUNÇÃO agendar(entrada_local, zona, politica)
   GRAVAR (entrada_local, zona, politica, instante, versao_atual())
 
 FUNÇÃO ao_atualizar_regras()
-  PARA CADA consulta COM inicio_instante >= agora E regras_versao != versao_atual()
-    novo = resolver(inicio_local, zona, politica_ambigua)
-    SE novo != inicio_instante: ATUALIZAR e NOTIFICAR
+  -- margem de 1 dia: a regra nova pode levar ao futuro o que a antiga punha no passado
+  PARA CADA consulta COM regras_versao != versao_atual() E inicio_instante >= agora - 1 dia
+    novo = resolver(inicio_local, zona, politica_ambigua)   -- em erro, marcar para decisão do usuário
+    EM UMA TRANSAÇÃO:
+      ATUALIZAR inicio_instante = novo, regras_versao = versao_atual()     -- versão avança mesmo sem mudar o instante
+        SE inicio_local, zona E regras_versao AINDA SÃO os lidos           -- 0 linhas: foi remarcada, pular
+      SE atualizou E novo != instante lido: GRAVAR aviso na tabela de saída
+  -- percurso completo sob queda e concorrência: tópico 02, rotina de reconciliação
 ```
 
 Transporte entre serviços:
@@ -191,7 +196,7 @@ Transporte entre serviços:
 -- Instante (passado):          "2026-12-02T14:30:05.123456Z"
 -- Compromisso zonado (futuro): "2030-03-10T09:00:00-03:00[região/cidade]"
 -- Civil flutuante (aniversário): "1990-07-21"
--- Época numérica (só se o contrato declarar): { "criado_em_ms": 1764685805123 }
+-- Época numérica (só se o contrato declarar): { "criado_em_ms": 1796221805123 }
 ```
 
 Teste de ida e volta (qualquer camada):

@@ -61,12 +61,12 @@ relacionados: [apis-e-contratos/02-estilos-de-api-e-criterios-de-escolha, apis-e
 
 ### Retomada, entrega e ordem
 
-16. **DEVE** atribuir a cada evento de um canal um identificador monotônico por canal (ou por fluxo ordenado) e permitir que o cliente o apresente na reconexão para receber o que perdeu. Porque: é a única forma de recuperar lacunas sem recarregar o estado inteiro.
+16. **DEVE** atribuir a cada evento durável de um canal um cursor crescente e **contíguo** por canal (sem buracos para nenhum assinante autorizado), permitir que o cliente o apresente na reconexão para receber o que perdeu e documentar que salto de cursor significa lacuna. Evento efêmero não leva cursor; evento que só parte dos assinantes pode ver vai em canal próprio. Porque: é a única forma de recuperar lacunas sem recarregar o estado inteiro; com cursor apenas crescente, o cliente não distingue evento perdido de número que nunca existiu.
 17. **DEVE** declarar a garantia do canal: *no máximo uma vez* (sem retomada), *pelo menos uma vez* (retomada com possível repetição) ou *efeito exatamente uma vez* (pelo menos uma vez com deduplicação pelo identificador no cliente). O padrão recomendado é pelo-menos-uma-vez mais cliente idempotente. Porque: exatamente uma vez no fio não existe; o cliente descarta eventos com cursor menor ou igual ao último aplicado.
 18. **DEVE** manter, no servidor, uma janela de retenção de eventos recentes por canal (por tempo ou contagem) e definir o que acontece quando o cursor do cliente está fora dela: resposta explícita "cursor expirado, recarregue o estado" e o cliente faz a consulta comum e recomeça do cursor atual. Porque: retenção é finita; replay ilimitado vira custo e vetor de abuso.
 19. **DEVE** garantir ordem apenas dentro de um canal (ou chave de ordenação) e documentá-la; entre canais não há ordem. Porque: o transporte só ordena dentro de uma conexão e a distribuição entre instâncias não preserva ordem global.
 20. **DEVE** fazer o servidor numerar eventos *antes* da distribuição (na origem, ou em quem é dono do canal), não em cada instância de borda. Porque: se cada borda numera, os cursores divergem e a retomada em outra instância falha.
-21. **DEVERIA** enviar, após retomada, um marcador de fim de replay e depois o fluxo ao vivo, sem intercalar eventos novos com replay. Porque: o cliente precisa saber quando voltou a ficar atualizado, e a intercalação quebra a ordem.
+21. **DEVE** passar do replay ao vivo sem perda e sem intercalar: registrar o assinante com a entrega ao vivo retida, enviar o replay, enviar o marcador de fim de replay e só então liberar o retido, descartando cursor já enviado. Porque: ler primeiro e registrar depois perde o evento publicado no intervalo; registrar sem reter mistura a ordem; e o cliente precisa saber quando voltou a ficar atualizado.
 22. **DEVERIA** oferecer confirmação de aplicação (ack) só para fluxos em que a perda é inaceitável e o cliente pode responder, e manter o cursor como mecanismo principal. Porque: ack por mensagem custa vazão; cursor cumulativo cobre a maioria dos casos.
 23. **EVITAR** prometer ordem ou entrega global "garantida" no contrato do canal. Porque: queda, particionamento e replay parcial invalidam a promessa.
 
@@ -156,6 +156,7 @@ relacionados: [apis-e-contratos/02-estilos-de-api-e-criterios-de-escolha, apis-e
 **Ao revisar**
 
 - [ ] Cada reconexão tem atraso aleatório; nenhum laço de retry sem backoff.
+- [ ] A passagem do replay ao vivo tem teste com evento publicado durante o replay.
 - [ ] O cliente deduplica por cursor e não assume ordem entre canais.
 - [ ] A fila de saída por conexão é limitada e tem política de overflow; um cliente lento não bloqueia os demais.
 - [ ] Credencial não vai em URL de longa duração; origem validada; assinatura autorizada a cada pedido.
@@ -209,19 +210,27 @@ ao receber OLA(sessao, intervalo_batimento, limites):
     agendar_batimento(intervalo_batimento * aleatorio(0,1))   // jitter no primeiro
     para cada canal assinado:
         enviar(ASSINAR, canal, a_partir_de = cursor[canal])
-    estado = RETOMANDO
-    tentativa = 0
+    estado = RETOMANDO                                // tentativa só zera com a conexão estável
 
 ao receber EVENTO(canal, cursor_evento, tipo, carga):
     se cursor_evento <= cursor[canal]: ignorar          // duplicado
-    senão se cursor_evento != cursor[canal] + 1 e nao_eh_replay:
-        enviar(ASSINAR, canal, a_partir_de = cursor[canal])   // lacuna: pedir de novo
+    senão se cursor_evento > cursor[canal] + 1:         // lacuna: vale no replay e ao vivo
+        se não há reassinatura pendente do canal:       // pendente até FIM_DE_REPLAY ou CURSOR_EXPIRADO
+            enviar(ASSINAR, canal, a_partir_de = cursor[canal])
     senão:
         aplicar(tipo, carga); cursor[canal] = cursor_evento
 
+ao receber ULTIMO_CURSOR(canal, c):    se c > cursor[canal]: reassinar como na lacuna
+ao receber EVENTO sem cursor (efêmero): aplicar(tipo, carga)
 ao receber FIM_DE_REPLAY(canal):       estado = AO_VIVO
-ao receber CURSOR_EXPIRADO(canal):     estado_local = consultar_estado_atual(canal) ; cursor[canal] = estado_local.cursor
-ao receber SAIDA_PLANEJADA(espera_ms): fechar_limpo(); agendar(conectar, espera_ms + aleatorio(0, espera_ms))
+após um intervalo_batimento em AO_VIVO sem queda:  tentativa = 0
+ao receber CURSOR_EXPIRADO(canal):
+    estado_local = consultar_estado_atual(canal)       // estado e cursor lidos juntos
+    cursor[canal] = estado_local.cursor
+    enviar(ASSINAR, canal, a_partir_de = cursor[canal])
+ao receber SAIDA_PLANEJADA(espera_ms):                 // a conexão atual continua entregando
+    após espera_ms: abrir a conexão nova e assinar a partir do cursor
+                    com a nova em AO_VIVO: fechar_limpo(a antiga)   // o cursor descarta repetidos
 ao receber FECHAMENTO(codigo):
     se codigo em {CREDENCIAL_INVALIDA, VERSAO_INCOMPATIVEL}: parar e avisar usuario
     se codigo == CREDENCIAL_EXPIRADA: renovar credencial, conectar()
@@ -233,7 +242,7 @@ função reconectar_com_backoff():
     tentativa += 1
     teto = min(60s, 1s * 2^tentativa)
     espera = aleatorio(0, teto)           // jitter total
-    agendar(conectar, max(espera, dica_do_servidor))
+    agendar(conectar, (dica_do_servidor ou 0) + espera)   // somar mantém o espalhamento
 ```
 
 **Envelope de mensagem (esquema neutro)**
@@ -243,7 +252,7 @@ função reconectar_com_backoff():
   "v": 3,                         // versão do protocolo
   "tipo": "pedido.status_alterado",
   "canal": "pedido/9f2c",
-  "cursor": 18274,                // monotônico por canal; ausente em efêmeros
+  "cursor": 18274,                // contíguo por canal; ausente em efêmeros
   "correlacao": null,             // preenchido em respostas a comandos
   "carga": { "pedido_id": "9f2c", "status": "enviado" }
 }
@@ -254,10 +263,14 @@ função reconectar_com_backoff():
 ```
 na borda, ao ASSINAR(canal, a_partir_de):
     autorizar(usuario, canal) ou fechar(CODIGO_PROIBIDO)
-    se canal não tem assinante local: assinar_no_barramento(canal)
-    eventos = armazenamento.ler(canal, depois_de = a_partir_de)
-    se a_partir_de < armazenamento.menor_cursor_retido(canal): enviar(CURSOR_EXPIRADO)
-    senão: enviar_em_ordem(eventos); enviar(FIM_DE_REPLAY, canal)
+    se canal não tem assinante local: assinar_no_barramento(canal) e aguardar a confirmação
+    assinantes_locais[canal].substituir(conexao, modo = RETIDO)   // recebe, mas guarda em buffer limitado
+    se a_partir_de + 1 < armazenamento.menor_cursor_retido(canal):
+        assinantes_locais[canal].remover(conexao); enviar(CURSOR_EXPIRADO, canal); encerrar
+    ultimo = enviar_em_ordem(armazenamento.ler(canal, depois_de = a_partir_de)) ou a_partir_de
+    enviar(FIM_DE_REPLAY, canal)
+    enviar em ordem os retidos com cursor > ultimo; modo = AO_VIVO     // troca atômica com o buffer
+    // buffer estourou: fechar(CODIGO_CLIENTE_LENTO); o cliente retoma do cursor
 
 ao evento do barramento(canal, evento):
     para cada conexao em assinantes_locais[canal]:
@@ -267,14 +280,16 @@ ao evento do barramento(canal, evento):
         senão: conexao.fila.empilhar(evento)
 
 na origem (dono do canal), ao publicar:
-    evento.cursor = proximo_cursor(canal)
-    armazenamento.anexar(canal, evento)      // durável, janela de retenção
-    barramento.publicar(canal, evento)       // efêmero, pode perder
+    transação: evento.cursor = proximo_cursor(canal)      // contador do canal, travado até o commit:
+               armazenamento.anexar(canal, evento)       // sem buracos e em ordem de commit
+    barramento.publicar(canal, evento)       // efêmero, pode perder: o próximo evento revela a lacuna
+periodicamente: barramento.publicar(canal, ULTIMO_CURSOR)   // revela a perda do último evento;
+                                                            // cliente atrás dele assina de novo
 
 ao implantar (instância saindo):
     retirar do balanceador
     para cada conexao: enviar(SAIDA_PLANEJADA, espera_ms = janela_total * aleatorio(0,1))
-    aguardar até janela_total ou 0 conexões; fechar o resto
+    aguardar até janela_total + folga para a troca, ou 0 conexões; fechar o resto
 ```
 
 ## Referências
@@ -289,7 +304,7 @@ ao implantar (instância saindo):
 - IETF, RFC 6202, *Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP* — https://www.rfc-editor.org/rfc/rfc6202 — embasa: custos e latência do polling longo, streaming e intermediários, limite de conexões, tempo limite de 30 s, cabeçalhos de cache, enquadramento na aplicação.
 - IETF, RFC 6455, *The WebSocket Protocol* — https://www.rfc-editor.org/rfc/rfc6455 — embasa: handshake, frames de controle (ping, pong, close), códigos de fechamento, backoff aleatório após fechamento anormal (7.2.3), verificação de origem, limites de tamanho de mensagem e quadro, TLS.
 - WHATWG, *HTML Living Standard — Server-sent events* — https://html.spec.whatwg.org/multipage/server-sent-events.html — embasa: formato do fluxo de eventos, identificador de evento e cabeçalho de retomada, intervalo de reconexão ditado pelo servidor, comentários como keepalive, parada da reconexão, limite de conexões por origem.
-- AsyncAPI Initiative, *AsyncAPI Specification 3.0.0* — https://www.asyncapi.com/docs/reference/specification/v3.0.0 — embasa: descrição formal de servidores, canais, operações de enviar/receber, mensagens, segurança e bindings por protocolo.
+- AsyncAPI Initiative, *AsyncAPI Specification 3.1.0* — https://www.asyncapi.com/docs/reference/specification/v3.1.0 — embasa: descrição formal de servidores, canais, operações de enviar/receber, mensagens, segurança e bindings por protocolo.
 - AsyncAPI Initiative, *WebSockets Channel Binding* — https://www.asyncapi.com/docs/reference/bindings/websockets — embasa: o canal do binding equivale à conexão e não há canais virtuais; a modelagem de canais lógicos e do ciclo de vida precisa ser documentada à parte.
 
 **Blogs**

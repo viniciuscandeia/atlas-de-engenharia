@@ -16,7 +16,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 - `sujo`: o valor difere do valor inicial.
 - `erro`: mensagem atual do campo, com origem (`cliente` ou `servidor`).
 - `validando`: validação assíncrona em curso (ex.: nome já em uso).
-- Do formulário: `ocioso → editando → enviando → (sucesso | falha)`, mais `tentouEnviar` (já houve uma tentativa de envio) e `erroGeral` (falha que não pertence a campo algum).
+- Do formulário: `ocioso → editando → enviando → (sucesso | falha | pendente)`, em que `pendente` é o envio sem resposta final (pode ter sido gravado), mais `tentouEnviar` (já houve uma tentativa de envio) e `erroGeral` (falha que não pertence a campo algum).
 
 **Validação no cliente é apoio à experiência.** Ela encurta o ciclo de correção. O servidor é a autoridade: toda regra que importa é reaplicada lá, porque o cliente pode ser contornado ou estar desatualizado. As regras em si e a consistência entre as duas camadas pertencem a [erros-e-validacao](../erros-e-validacao/); validação como defesa contra ataque pertence a [seguranca-por-design](../seguranca-por-design/). Aqui o assunto é quando, onde e como o formulário reage.
 
@@ -66,25 +66,25 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 25. **DEVE** converter cada erro do servidor em erro de campo com origem `servidor`, passar pelo mesmo caminho de exibição (campo, resumo, foco) que os erros de cliente e mover o foco para o resumo. Porque: a pessoa não distingue a origem e espera o mesmo tratamento.
 26. **DEVE** limpar o erro de origem `servidor` do campo quando o valor dele mudar, e só reaplicá-lo se o servidor o devolver de novo. Porque: o erro descreve o valor enviado, não o novo valor.
 27. **DEVE** mostrar como erro geral do formulário qualquer erro que não mapeie para um campo conhecido (campo renomeado, regra de negócio, conflito), sem engolir a mensagem. Porque: perder um erro deixa a pessoa num envio que "não faz nada".
-28. **DEVE** tratar conflito de versão, sessão expirada, limite de taxa e indisponibilidade como falhas de envio com ação clara (tentar de novo, reautenticar mantendo o rascunho), e não como erro de campo. Porque: não são corrigíveis editando um campo.
+28. **DEVE** tratar conflito de versão, sessão expirada, limite de taxa e indisponibilidade como falhas de envio com ação clara (tentar de novo, reautenticar mantendo o rascunho), e não como erro de campo. O que fica no dispositivo quando a sessão termina segue a regra 17 de [15-persistencia-local-no-cliente](./15-persistencia-local-no-cliente.md). Porque: não são corrigíveis editando um campo.
 29. **EVITAR** duplicar no cliente regra complexa do servidor só para antecipar erro; preferir erro rápido do servidor mais boa reconciliação, ou gerar as regras de uma definição única. Porque: duas implementações divergem; ver [erros-e-validacao](../erros-e-validacao/).
 
 ### Envio e duplicidade
 
 30. **DEVE** proteger o envio com guarda de estado: se o formulário está em `enviando`, qualquer novo envio é ignorado. Porque: cliques repetidos, Enter repetido e duplo toque são normais em redes lentas.
 31. **DEVE** comunicar o envio em andamento com mensagem em região de status e mudança visual do botão, **mantendo o botão focável e habilitado**. Porque: botão inerte perde o foco, não é anunciado por leitor de tela e não informa o que acontece; o mesmo vale para botão desabilitado por formulário inválido, que esconde a causa. A guarda de estado dá a proteção sem esses custos.
-32. **DEVE** devolver o formulário ao estado editável e limpar a marca de envio ao terminar, inclusive em exceção (bloco de finalização). Porque: um erro não tratado que deixa a guarda ligada trava o formulário para sempre.
+32. **DEVE** limpar a marca de envio ao terminar e devolver o formulário ao estado editável, ou a `pendente` quando não houve resposta, inclusive em exceção (bloco de finalização). Porque: um erro não tratado que deixa a guarda ligada trava o formulário para sempre.
 33. **DEVE** tratar a guarda do cliente como mitigação, e exigir proteção no servidor (chave de idempotência ou desduplicação) para operações que não podem se repetir. Porque: recarregar a página, abrir duas abas e repetir o pedido após timeout contornam qualquer guarda local. Detalhes em [apis-e-contratos](../apis-e-contratos/).
 34. **DEVE**, após sucesso, mudar de tela ou limpar o formulário de modo que recarregar ou voltar não reenvie; em ações únicas (pagamento), o retorno mostra mensagem em vez de repetir a ação. Porque: reenvio por navegação é a segunda fonte de duplicidade.
 35. **DEVERIA** ter um rótulo de botão que descreve a ação ("Pagar", "Criar conta"), não um genérico, e manter o mesmo rótulo durante o envio, com o estado dito em texto. Porque: troca de rótulo é anúncio inconsistente e atrapalha quem usa leitor de tela.
 
 ### Rascunho e perda de dados
 
-36. **DEVE** preservar o que a pessoa digitou em falha de envio (rede, servidor, timeout): o formulário continua preenchido e editável, com opção de tentar de novo. Porque: perder dados digitados por uma falha transitória é a pior experiência de formulário.
+36. **DEVE** preservar o que a pessoa digitou em falha de envio (rede, servidor, timeout): o formulário continua preenchido, com opção de tentar de novo e de voltar a editar; se não houve resposta, a edição avisa antes que o envio pode ter sido registrado (regra 63). Porque: perder dados digitados por uma falha transitória é a pior experiência de formulário.
 37. **DEVERIA** salvar rascunho localmente (com debounce, sem segredos nem dados sensíveis, com chave por usuário e por entidade, com expiração e versão do esquema) em formulários longos ou caros de refazer, e oferecer restaurar ou descartar ao reabrir. Porque: fechamento acidental, queda de bateria e expiração de sessão são comuns. Ver [15-persistencia-local-no-cliente](./15-persistencia-local-no-cliente.md).
 38. **DEVE**, se há alterações não enviadas (`sujo`), avisar antes de sair por navegação interna ou fechamento da aba, e **NÃO DEVE** avisar se o formulário está limpo ou acabou de ser enviado. Porque: aviso em tudo vira ruído e é ignorado. Integração com o roteador em [08-roteamento-e-navegacao-no-cliente](./08-roteamento-e-navegacao-no-cliente.md).
 39. **DEVERIA** enfileirar o envio para reenvio automático quando a operação for idempotente e o produto permitir uso offline, mostrando estado "pendente de sincronização". Porque: converte falha de rede em atraso. Ver [14-estados-de-interface-e-resiliencia-a-rede](./14-estados-de-interface-e-resiliencia-a-rede.md).
-40. **EVITAR** gravar rascunho em armazenamento compartilhado entre usuários do mesmo dispositivo sem chave de identidade e sem limpeza no logout. Porque: vaza dados entre pessoas.
+40. **EVITAR** gravar rascunho em armazenamento compartilhado entre usuários do mesmo dispositivo sem chave de identidade e sem o tratamento de fim de sessão da regra 17 de [15-persistencia-local-no-cliente](./15-persistencia-local-no-cliente.md). Porque: vaza dados entre pessoas.
 
 ### Fluxos em várias etapas
 
@@ -116,6 +116,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 60. **EVITAR** que o teclado virtual cubra o campo ativo e o botão de envio: rolar o campo para visível, manter o rótulo visível e manter ação de envio alcançável. Porque: em telas pequenas o teclado ocupa metade da altura.
 61. **DEVE** usar controles de seleção apropriados ao número de opções (grupo de opções para poucas, lista de seleção para muitas, busca com sugestões para centenas) e agrupar opções relacionadas. Porque: a escolha do controle determina esforço e acessibilidade.
 62. **DEVE** deixar upload de arquivo, quando existir, fora do escopo de validação do formulário comum e tratá-lo como assunto próprio. Ver [componentes-comuns-de-produto](../componentes-comuns-de-produto/) e [seguranca-por-design](../seguranca-por-design/).
+63. **DEVE** criar a chave de idempotência uma vez por envio pretendido, gravá-la com o conteúdo antes da primeira transmissão e repeti-la em toda nova tentativa, também após recarregar. Só troca de chave depois de sucesso, de recusa definitiva ou de a pessoa desistir do envio sem resposta. Porque: sem resposta não significa não gravado, e uma chave nova nesse ponto duplica o efeito. Ver [chaves de idempotência](../apis-e-contratos/12-idempotency-keys.md).
 
 ## Decisões
 
@@ -161,6 +162,7 @@ relacionados: [arquitetura-de-clientes/06-gerencia-de-estado-no-cliente, arquite
 - [ ] O erro some na hora em que o valor fica válido, inclusive em campos interdependentes.
 - [ ] Após envio com erro: resumo no topo com foco, links para os campos, mensagem junto a cada campo, dados preservados.
 - [ ] Erros do servidor passam pelo mesmo caminho dos de cliente e os sem campo aparecem como erro geral.
+- [ ] Toda nova tentativa do mesmo envio usa a mesma chave de idempotência, inclusive após recarregar a página.
 - [ ] Segundo envio durante `enviando` é ignorado; guarda é desligada em qualquer saída (sucesso, falha, exceção).
 - [ ] O botão de envio nunca fica inerte por formulário inválido; o envio em andamento é anunciado em região de status.
 - [ ] Falha de rede não perde o que foi digitado; recarregar e voltar não reenviam.
@@ -202,8 +204,10 @@ Estado e transições (pseudocódigo):
 
 ```
 estadoCampo = { bruto, tocado, sujo, erro: { origem: cliente|servidor, msg } | nenhum, validando }
-estadoForm  = { campos, fase: ocioso|editando|enviando|falha|sucesso,
-                tentouEnviar, erroGeral }
+estadoForm  = { campos, fase: ocioso|editando|enviando|pendente|falha|sucesso,
+                tentouEnviar, erroGeral,
+                intencao: { chave, payload } | nenhuma }   // o que foi enviado e ainda não tem resposta final
+// em enviando e pendente os campos ficam somente leitura
 
 aoAlterar(campo, texto):
     campo.bruto = texto
@@ -216,38 +220,58 @@ aoAlterar(campo, texto):
 
 aoSairDoCampo(campo):
     campo.tocado = verdadeiro
-    campo.erro   = validar(campo)          // só em campo de resposta aberta ou difícil
+    se campo.erro.origem != servidor:      // o erro do servidor só some quando o valor muda
+        campo.erro = validar(campo)        // só em campo de resposta aberta ou difícil
 
 aoEnviar():
-    se form.fase == enviando: retornar     // guarda
+    se form.fase == enviando ou form.fase == pendente: retornar     // guarda
     form.tentouEnviar = verdadeiro
     erros = validarTudo(camposVisiveis)
     se erros não vazio:
         mostrarResumo(erros); focarResumo(); retornar
-    form.fase = enviando
-    anunciarStatus("Enviando…")
+    p = payload(camposVisiveis)
+    // gravada no rascunho antes do envio (segredos só em memória); se outra aba já gravou uma, devolve a dela
+    form.intencao = rascunho.criarOuLerIntencao({ chave: novaChave(), payload: p })
+    se form.intencao.payload != p:
+        ficarPendente("Há um envio anterior sem confirmação."); retornar
+    transmitir()
+
+transmitir():                              // primeiro envio e "Tentar de novo": mesmo payload, mesma chave
+    se form.fase == enviando: retornar
+    form.fase = enviando; anunciarStatus("Enviando…")
     tentar:
-        resposta = enviar(payload(camposVisiveis), chaveIdempotencia)
-        se resposta.errosDeCampo ou resposta.erroGeral:
-            para cada e em resposta.errosDeCampo:
-                campo(e.caminho).erro = { origem: servidor, msg: e.msg }
-            form.erroGeral = resposta.erroGeral
-            form.fase = falha
-            mostrarResumo(todosOsErros); focarResumo()
-        senão:
-            limparRascunho(); form.fase = sucesso; navegarParaConfirmacao()
-    capturar falhaDeRede:
-        form.fase = falha; form.erroGeral = "Não foi possível enviar. Seus dados foram mantidos."
-        anunciarStatus(form.erroGeral)
+        r = enviar(form.intencao.payload, form.intencao.chave, tempoMax = 15s)
+        se r.ok e form.intencao.payload != payload(camposVisiveis):   // era o envio de outra aba
+            descartarIntencao(); form.fase = editando; anunciarStatus("O envio anterior foi registrado. Este ainda não.")
+        senão se r.ok:
+            limparRascunho(); form.intencao = nenhuma      // apaga também a intenção gravada
+            form.fase = sucesso; navegarParaConfirmacao()
+        senão se r.status == 401:
+            ficarPendente("Entre de novo para concluir o envio."); reautenticar(aoVoltar = transmitir)
+        senão se r.status == 429 ou r.status >= 500 ou r.code == "OPERACAO_EM_ANDAMENTO":
+            ficarPendente("Ainda não temos a confirmação do envio.")
+        senão:                                             // recusa definitiva: não gravou
+            descartarIntencao()                            // conteúdo corrigido é outra intenção, chave nova
+            para cada e em r.errors: campo(e.pointer).erro = { origem: servidor, msg: e.detail }
+            form.erroGeral = r.detail se algum erro não mapeou para campo
+            form.fase = falha; mostrarResumo(todosOsErros); focarResumo()
+    capturar falhaDeRede ou tempoEsgotado:
+        ficarPendente("Sem confirmação do envio. Seus dados foram mantidos.")
     finalmente:
-        se form.fase == enviando: form.fase = editando   // nunca deixar a guarda ligada
+        se form.fase == enviando: ficarPendente("Sem confirmação do envio.")   // nunca deixar a guarda ligada
+
+ficarPendente(msg): form.fase = pendente; form.erroGeral = msg; anunciarStatus(msg)
+    // saídas: "Tentar de novo" -> transmitir()
+    //         "Voltar a editar" -> avisa que o envio anterior pode ter sido registrado;
+    //                              descartarIntencao(); form.fase = editando
 ```
 
 Rascunho e saída:
 
 ```
 aoAlterarForm():  agendar(salvarRascunho(chave(usuario, entidade), versaoEsquema, valoresSemSegredos), atraso)
-aoAbrir():        se rascunho válido (mesma versão, não expirado): oferecer "Restaurar" ou "Descartar"
+aoAbrir():        se há intenção gravada: restaurar com ela em pendente (a página fechou durante o envio)
+                  senão se rascunho válido (mesma versão, não expirado): oferecer "Restaurar" ou "Descartar"
 aoSair():         se form.sujo e fase != sucesso: pedir confirmação; senão sair sem aviso
 ```
 

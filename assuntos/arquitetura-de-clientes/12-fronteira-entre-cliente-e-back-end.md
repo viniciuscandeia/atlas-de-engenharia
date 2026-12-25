@@ -11,7 +11,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 
 **Fronteira.** O cliente roda em ambiente controlado por quem o usa: o código pode ser lido, alterado, repetido fora da interface e executado em versões antigas. O servidor roda em ambiente controlado pela organização. Tudo o que cruza essa linha é entrada não confiável em um sentido, e contrato versionado em outro. Duas perguntas organizam o tópico: **onde mora cada lógica** e **como o cliente enxerga o servidor**.
 
-**Back-end para front-end (BFF).** Camada de servidor própria de uma experiência de cliente (por exemplo, a do aplicativo móvel de um sistema, ou a da interface web). Ela fica entre o cliente e os serviços de domínio, atende só às necessidades daquela interface e não é uma API genérica para todos. Substitui o modelo em que um único back-end de uso geral tenta servir clientes com telas, redes e ritmos de entrega diferentes e vira gargalo de negociação entre times.
+**Back-end para front-end (BFF).** Camada de servidor própria de uma experiência de cliente (por exemplo, a do aplicativo móvel de um sistema, ou a da interface web). Ela fica entre o cliente e os serviços de domínio, atende só às necessidades daquela interface e não é uma API genérica para todos. Na web costuma ter um segundo papel, o de intermediário de autenticação: guarda os tokens no servidor e entrega ao navegador só um cookie opaco ([autenticação por tipo de cliente](../identidade-e-acesso/12-autenticacao-por-tipo-de-cliente.md)). Substitui o modelo em que um único back-end de uso geral tenta servir clientes com telas, redes e ritmos de entrega diferentes e vira gargalo de negociação entre times.
 
 **Agregação.** Uma chamada do cliente dispara várias chamadas internas, e a resposta é montada no formato da tela. Reduz idas ao servidor (decisivo em rede móvel) e isola o cliente da divisão interna em serviços. Pode ser feita por uma camada intermediária única e central, por uma camada por experiência (BFF) ou por consulta flexível declarada pelo próprio cliente.
 
@@ -48,7 +48,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 11. **DEVERIA** atribuir cada BFF ao mesmo time que constrói a interface correspondente. Porque: a API do BFF evolui com a tela, sem fila para outro time, e o time decide sozinho se uma funcionalidade vive no servidor ou no cliente.
 12. **DEVERIA** limitar um BFF a uma experiência (um tipo de cliente, ou uma interface compartilhada entre plataformas quando o mesmo time a possui). Porque: BFF que atende muitos clientes recria o back-end genérico e acumula responsabilidades.
 13. **DEVERIA** executar em paralelo as chamadas internas independentes de uma agregação, impor tempo limite por chamada e devolver resposta parcial quando um dado secundário falha. Porque: a latência vira a da chamada mais lenta, e a falha de um indicador não derruba a tela. O cliente precisa renderizar resposta parcial (ver [14-estados-de-interface-e-resiliencia-a-rede](./14-estados-de-interface-e-resiliencia-a-rede.md)).
-14. **DEVERIA** manter preocupações transversais (autenticação do perímetro, limitação de taxa, observabilidade, roteamento) fora do código de adaptação do BFF. Porque: o BFF fica pequeno e substituível. O componente de perímetro é assunto de [infraestrutura-e-runtime](../infraestrutura-e-runtime/).
+14. **DEVERIA** manter preocupações transversais (verificação no perímetro, limitação de taxa, observabilidade, roteamento) fora do código de adaptação do BFF. A sessão do navegador é exceção: quando o BFF é o intermediário de autenticação, ele autentica a requisição e repassa a identidade ao serviço, que decide a autorização. Porque: o BFF fica pequeno e substituível, e um BFF que não identifica o chamador entrega o dado de qualquer um. O componente de perímetro é assunto de [infraestrutura-e-runtime](../infraestrutura-e-runtime/).
 15. **DEVERIA** aceitar duplicação moderada entre BFFs em vez de uma biblioteca compartilhada precoce. Porque: código comum extraído cedo acopla os BFFs e seus times; extrair quando a repetição for real, e preferir módulo de domínio a biblioteca de cliente de serviço.
 16. **EVITAR** BFF quando só existe um cliente, ou quando todos os clientes pedem essencialmente o mesmo. Porque: custa um salto de rede, um serviço a operar e implantar, e não traz ganho de adaptação.
 17. **EVITAR** exigir mudança no serviço de domínio para cada ajuste de tela. Porque: transforma o time de serviços em gargalo; ajuste de formato pertence ao BFF ou à consulta flexível.
@@ -91,7 +91,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 - [ ] Defini a política para campo ausente, campo extra e valor de enumeração desconhecido.
 - [ ] Estimei idas ao servidor por tela e defini quais viram uma agregação.
 - [ ] Defini o tempo limite e a política de resposta parcial para cada chamada agregada.
-- [ ] Separei do BFF as preocupações transversais (perímetro, limite de taxa, observabilidade).
+- [ ] Separei do BFF as preocupações transversais (perímetro, limite de taxa, observabilidade) e defini quem mantém a sessão e como a identidade do chamador chega ao serviço.
 
 **Ao revisar**
 
@@ -133,25 +133,40 @@ Cenário: a tela "detalhe do pedido" existe no aplicativo móvel e na web. O mó
 
 ```text
 // --- Serviço de domínio (única fonte de regra) ---
-POST /pedidos/{id}/cancelar
+GET /pedidos/{id}
   autenticar(chamador)
   pedido = repositorio.obter(id)
-  se pedido.dono != chamador.id          -> 403
-  se !pedido.podeSerCancelado(agora)     -> 409 {codigo: "FORA_DO_PRAZO"}   // regra de domínio
-  pedido.cancelar(); persistir(); 204
+  se !pedido ou pedido.dono != chamador.id -> 404 {code: "PEDIDO_NAO_ENCONTRADO"}
+  retornar pedido
+
+POST /pedidos/{id}/cancelar
+  autenticar(chamador)
+  em transação, com o pedido travado:
+     pedido = repositorio.obter(id)
+     se !pedido ou pedido.dono != chamador.id -> 404 {code: "PEDIDO_NAO_ENCONTRADO"}
+     se pedido.cancelado                      -> 204      // repetição depois de resposta perdida
+     se !pedido.podeSerCancelado(agora)       -> 409 {code: "FORA_DO_PRAZO"}   // regra de domínio
+     pedido.cancelar(); persistir()
+  204
 
 // --- BFF do aplicativo móvel (adaptação, sem regra) ---
 GET /movel/pedido/{id}/tela
-  em paralelo, com tempo limite de 300 ms cada:
-     p  = servicoPedidos.obter(id)
-     e  = servicoEntregas.status(id)        // secundário
-     r  = servicoRecomendacoes.para(id)     // secundário
+  chamador = autenticar(requisicao)         // sem sessão válida: 401
+  em paralelo, com tempo limite por chamada:
+     p  = servicoPedidos.obter(id, em_nome_de = chamador)        // principal
+     e  = servicoEntregas.status(id, em_nome_de = chamador)      // secundário
+     r  = servicoRecomendacoes.para(id, em_nome_de = chamador)   // secundário
+  se p falhou: responder o erro de p (404) ou 503                // sem o principal não há tela
   retornar {
     titulo: p.numero, situacao: p.situacao,
     entrega: e ?? null,                     // ausente = degradação, não erro
     recomendacoes: r ?? [],
     acoes: { podeCancelar: p.cancelavel }   // dica de interface; o servidor revalida
   }
+
+POST /movel/pedido/{id}/cancelar            // mesma origem, com defesa contra requisição forjada na web
+  chamador = autenticar(requisicao)
+  repassar servicoPedidos.cancelar(id, em_nome_de = chamador)    // status e code voltam sem tradução
 
 // --- Cliente: camada de acesso a dados ---
 funcao carregarTelaPedido(id):
@@ -172,12 +187,21 @@ funcao paraModeloDeTela(b):                // leitor tolerante + tradução
 
 // --- Cliente: ação com validação de conveniência ---
 funcao aoCancelar(id):
-  se !modeloAtual.mostrarCancelar: retornar          // economiza ida ao servidor
-  resultado = rede.post("/pedidos/" + id + "/cancelar")
-  se resultado.codigo == 409: mostrar("Fora do prazo")   // servidor decide; cliente exibe
+  se !modeloAtual.mostrarCancelar ou cancelando: retornar        // economiza ida ao servidor
+  cancelando = verdadeiro
+  tentar:
+    r = rede.post("/movel/pedido/" + id + "/cancelar", tempoMax = 8s)
+    se r.ok:                              recarregar(id)
+    senao se r.code == "FORA_DO_PRAZO":   mostrar("Fora do prazo"); recarregar(id)   // servidor decide
+    senao se r.status == 401:             reautenticar(aoVoltar = () => recarregar(id))
+    senao se r.status == 429 ou >= 500:   mostrar("Sem confirmação", acao = tentar de novo)
+    senao:                                mostrar(r.title); recarregar(id)
+  capturar falhaDeRede ou tempoEsgotado:  mostrar("Sem confirmação", acao = tentar de novo)
+  finalmente: cancelando = falso
+  // tentar de novo é seguro: cancelar um pedido já cancelado responde sucesso
 ```
 
-Pontos: o BFF agrega e adapta; a regra de prazo e a de dono estão só no serviço; o cliente trata a dica `podeCancelar` como conveniência e aceita o 409; o valor desconhecido de situação degrada sem quebrar.
+Pontos: o BFF agrega e adapta; a regra de prazo e a de dono estão só no serviço; o cliente trata a dica `podeCancelar` como conveniência e decide pelo `code` da resposta, não pelo status; o valor desconhecido de situação degrada sem quebrar.
 
 ## Referências
 

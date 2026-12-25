@@ -57,12 +57,12 @@ Exemplo da lacuna de linha para condição: a expressão `A ou (B e não C)` est
 4. **DEVE** tratar cobertura como **condição necessária e nunca suficiente**. Porque: suíte que não toca o código não detecta nada, mas suíte que toca pode não verificar nada.
 5. **DEVERIA** medir cobertura a partir de testes pequenos e rápidos (unidade e componente), reportando por camada à parte dos testes amplos. Porque: testes amplos tocam muito código incidentalmente e inflam o número sem verificar cada parte.
 6. **DEVERIA** usar limiar como **piso de alarme** (alerta ou bloqueio no diff, queda brusca do total), nunca como meta a atingir. Porque: o limiar vira teto, e a equipe para quando o número é alcançado.
-7. **DEVERIA** definir limiar por contexto: mais rígido em código crítico (dinheiro, segurança, regras de domínio), frouxo em código gerado, de configuração e de cola. Porque: um número único ignora risco e custo de teste.
+7. **DEVERIA** definir limiar por contexto: mais rígido em código crítico (dinheiro, segurança, regras de domínio), frouxo em código gerado, de configuração e de cola. Piso medido à parte para uma classe de alto risco é legítimo; o caso canônico é todo tratador de erro que protege dados ou recursos exercitado ao menos uma vez com falha injetada (ver [verificação dos caminhos de erro](../erros-e-validacao/22-verificacao-dos-caminhos-de-erro.md)). O que se evita é o número global como meta. Porque: um número único ignora risco e custo de teste, e a média esconde tratadores a 0%.
 8. **DEVERIA** complementar cobertura com mutação nas áreas críticas (ver [16](./16-testes-de-mutacao.md)). Porque: mutação mede se a suíte **reage** a defeitos, que é o que cobertura não mede.
 9. **DEVERIA** acompanhar ao menos duas métricas de resultado (defeitos escapados e taxa de falha de mudança) junto com tempo de feedback e intermitência. Porque: medem se a estratégia funciona, e não só se a suíte tem volume.
 10. **DEVERIA** preferir critério simples (instrução ou ramo) como padrão operacional. Porque: critérios mais fortes custam mais para medir e, em estudo empírico, não acrescentaram informação sobre eficácia; reservar condição modificada/decisão para lógica de decisão crítica ou onde norma exigir.
 11. **EVITAR** usar cobertura para comparar equipes, avaliar pessoas ou compor metas de desempenho. Porque: lei de Goodhart: a métrica vira alvo e deixa de medir (testes triviais, exclusões de arquivos, asserções vazias).
-12. **EVITAR** meta de 100% e meta única global. Porque: perseguir os últimos pontos custa testes de baixo valor (getters, ramos de erro impossíveis) e acoplados à implementação; suspeitar de números próximos a 100%.
+12. **EVITAR** meta de 100% e meta única global. Porque: perseguir os últimos pontos custa testes de baixo valor (getters, ramos comprovadamente inalcançáveis) e acoplados à implementação; suspeitar de números próximos a 100%.
 13. **EVITAR** excluir código do cálculo para "passar" sem registrar o motivo. Porque: exclusão silenciosa esconde exatamente o que a métrica deveria mostrar.
 14. **EVITAR** tratar cobertura baixa como dívida única a pagar em massa. Porque: escrever testes de caracterização só para subir número gera suíte frágil; priorizar por risco e frequência de mudança (ver [12](./12-testes-de-aprovacao-snapshot-e-caracterizacao.md)).
 
@@ -92,7 +92,7 @@ Definições operacionais:
 | Defeitos escapados | Defeitos encontrados após a liberação (produção, cliente) por período ou por mudança, classificados por onde deveriam ter sido pegos | Lacunas reais da estratégia | Depende de registro disciplinado; severidade e origem importam mais que contagem |
 | Taxa de falha de mudança | Fração de liberações que causam degradação ou exigem correção imediata (reversão, correção emergencial) | Se a suíte e o pipeline protegem as liberações | Definição de "falha" precisa ser estável; detalhes do pipeline em [entrega-continua](../entrega-continua/) |
 | Tempo de feedback | Do commit ao resultado dos testes (local e integração contínua), em percentis | Se a suíte é usada de fato; abaixo de poucos minutos locais e cerca de dezenas de minutos na integração, os desenvolvedores esperam | Médias escondem a cauda; medir p50 e p95 |
-| Taxa de intermitência | Testes que passam e falham sem mudança de código, por total de execuções | Confiança no sinal de falha; acima de cerca de 1% a suíte perde valor | Contar reexecuções automáticas como custo, não como solução (ver [19](./19-testes-flaky.md)) |
+| Taxa de intermitência | Execuções de teste que falharam sem defeito ÷ total de execuções de teste; à parte, fração das execuções do estágio vermelhas sem defeito | Confiança no sinal de falha; perto de 1% das execuções de teste a suíte perde valor (a fonte dá o número sem dizer sobre que total; esta é a leitura adotada aqui) | Contar reexecuções automáticas como custo, não como solução (ver [19](./19-testes-flaky.md)) |
 | Escape por camada | Defeitos escapados agrupados por nível de teste que deveria tê-los pego | Onde investir (unidade, integração, contrato) | Exige análise de causa raiz de cada escape |
 | Tempo de correção de teste quebrado | Do vermelho ao verde | Dono e prioridade da suíte | Pode incentivar apagar testes; observar remoções |
 | Falsos alarmes | Falhas que não indicam defeito do produto | Qualidade do oráculo e isolamento | Exige classificação manual inicial |
@@ -109,6 +109,7 @@ Critérios de suficiência (de especialista): a suíte basta quando **defeitos r
 - [ ] Decidir de qual nível de teste a métrica vem (preferir testes pequenos) e como os amplos são reportados.
 - [ ] Definir exclusões explícitas (código gerado, cola) em lista versionada com justificativa.
 - [ ] Definir limiar como piso de alarme no diff e queda máxima do total, não como meta.
+- [ ] Medir à parte a cobertura dos tratadores de erro, com piso próprio.
 - [ ] Escolher métricas de resultado (defeitos escapados, falha de mudança, feedback, intermitência) e quem as coleta.
 - [ ] Definir classificação de defeitos escapados (onde deveria ter sido pego) desde o início.
 - [ ] Planejar mutação nos módulos de maior risco (ver [16](./16-testes-de-mutacao.md)).
@@ -132,6 +133,7 @@ Critérios de suficiência (de especialista): a suíte basta quando **defeitos r
 | Testes sem asserção, ou com asserção trivial (apenas "não lançou exceção") | Exigir asserção sobre resultado, estado ou efeito; usar mutação para auditar |
 | Cobertura sobe e defeitos escapados não caem | Auditar qualidade dos oráculos; medir mutação; revisar projeto de casos |
 | Cobertura próxima de 100% por testes de getters e de código trivial | Remover testes de baixo valor; excluir código sem lógica com justificativa |
+| Cobertura global alta e blocos de tratamento de erro nunca executados | Piso separado para tratadores, exercitados com falha injetada |
 | Painel de cobertura global que ninguém lê | Substituir por cobertura do diff na revisão |
 | Cobertura inflada por testes amplos | Medir só testes pequenos para a métrica principal |
 | Arquivos excluídos do cálculo para atingir o limiar | Lista de exclusão revisada por pares e com justificativa |

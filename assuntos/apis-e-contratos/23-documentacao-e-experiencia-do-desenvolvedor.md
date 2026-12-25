@@ -35,10 +35,10 @@ Nota de aplicação a APIs: além dos quatro, o consumidor precisa de **exemplos
 3. **DEVE** versionar a documentação junto ao contrato e exigir atualização de descrições no mesmo pedido de mudança que altera a API. Porque: documentação em ciclo separado envelhece no primeiro mês.
 4. **DEVE** ter um início rápido que leve de zero a uma chamada bem-sucedida em poucos minutos, com um único caminho, credencial de teste disponível e resposta esperada mostrada. Porque: é o ponto onde mais consumidores desistem.
 5. **DEVE** garantir que todo exemplo de código seja executado automaticamente contra o ambiente de testes em integração contínua. Porque: exemplo quebrado destrói confiança mais que ausência de exemplo.
-6. **DEVE** documentar, na referência de cada operação: descrição, parâmetros (tipo, obrigatoriedade, restrições, padrão), exemplo de requisição, exemplo de resposta de sucesso e de cada erro relevante, permissões exigidas e limites aplicáveis. Porque: são as cinco perguntas que o consumidor faz ao consultar uma operação.
+6. **DEVE** documentar, na referência de cada operação: descrição, parâmetros (tipo, obrigatoriedade, restrições, padrão), exemplo de requisição, exemplo de resposta de sucesso e de cada erro relevante, permissões exigidas e limites aplicáveis. Porque: são as perguntas que o consumidor faz ao consultar uma operação.
 7. **DEVE** documentar autenticação, formato de erro (ver [10](./10-formato-de-erro.md)), paginação, idempotência (ver [12](./12-idempotency-keys.md)), limites (ver [18](./18-contrato-de-rate-limiting-e-quotas.md)) e versionamento (ver [16](./16-versionamento-de-api.md)) em guias conceituais únicos, referenciados pelas operações. Porque: são transversais, e repetir em cada operação gera inconsistência.
 8. **DEVE** oferecer ambiente de testes isolado de produção em dados, credenciais e efeitos externos, com credenciais distinguíveis das de produção (prefixo ou formato diferente) e erro claro ao misturá-las. Porque: evita efeito real acidental e confusão sobre qual ambiente respondeu.
-9. **DEVE** manter o ambiente de testes com o mesmo contrato, mesmos limites de taxa e mesmo formato de erro que produção. Porque: o consumidor valida o tratamento de limites e falhas antes de ir ao ar; ambiente que mente gera surpresa em produção.
+9. **DEVE** manter o ambiente de testes com o mesmo contrato e o mesmo formato de erro que produção, inclusive no limite de taxa: mesmos códigos, cabeçalhos e forma de sinalizar a espera. Os valores do limite podem ser menores, desde que publicados. Porque: o consumidor valida o tratamento de limites e falhas antes de ir ao ar; ambiente que mente gera surpresa em produção, e ambiente dimensionado como produção raramente se justifica.
 10. **DEVE** oferecer no ambiente de testes um conjunto fixo de dados e entradas mágicas que provoquem cada resultado relevante (sucesso, recusa, falha de validação, timeout, evento assíncrono tardio). Porque: o consumidor precisa exercitar caminhos de erro e ele não consegue forçá-los em um sistema real.
 11. **DEVE** publicar changelog datado e ordenado do mais novo para o mais antigo, com tipos de mudança (adicionado, alterado, depreciado, removido, corrigido, segurança), destacando mudanças incompatíveis. Porque: o consumidor decide se e quando agir lendo uma lista, não o histórico de commits.
 12. **DEVE** retornar em toda resposta, inclusive de erro, um identificador de requisição, e mostrá-lo na mensagem de erro e nos registros disponíveis ao consumidor. Porque: é a chave para o suporte localizar a requisição exata sem trocar dados sensíveis.
@@ -83,7 +83,7 @@ Nota de aplicação a APIs: além dos quatro, o consumidor precisa de **exemplos
 - [ ] A referência será gerada do contrato formal; está definido o que fica de fora da geração (conceitos, guias).
 - [ ] A cobrança de descrição e exemplo nos campos do contrato está no fluxo de revisão.
 - [ ] Credencial de teste é autoatendida; o caminho da página inicial à primeira chamada tem número de passos conhecido.
-- [ ] O ambiente de testes tem escopo definido: isolamento, dados fixos, entradas mágicas, simulação de tempo e eventos, limites iguais aos de produção.
+- [ ] O ambiente de testes tem escopo definido: isolamento, dados fixos, entradas mágicas, simulação de tempo e eventos, limites com o mesmo contrato de produção e valores publicados.
 - [ ] Há política de limpeza e de redefinição dos dados de teste e de retenção dos registros.
 - [ ] Canais de comunicação de mudanças e de suporte estão definidos, com dono e tempo de resposta esperado.
 - [ ] As métricas de DX e a cadência de revisão estão escolhidas antes do lançamento.
@@ -157,7 +157,9 @@ ao_liberar(versao):
 4. Resposta esperada:                    # idêntica ao que a chamada retorna
      201 { "id": "ped_teste_123", "estado": "criado" }
 5. Provoque um erro de propósito:        # ensina o formato de erro
-     quantidade: 0 -> 422 { "tipo": "validacao", "id_requisicao": "req_abc" }
+     quantidade: 0 -> 422 { "type": "https://api.exemplo/erros/validacao-falhou", "code": "VALIDACAO_FALHOU",
+                                  "status": 422, "title": "Dados inválidos", "instance": "req_abc",
+                                  "errors": [ { "pointer": "/quantidade", "code": "FORA_DO_INTERVALO" } ] }
 6. Próximos passos: guia de autenticação, guia de paginação, referência
 
 # 4. Entradas mágicas do ambiente de testes (tabela fixa, publicada)
@@ -194,5 +196,6 @@ taxa_de_abandono = credenciais sem nenhuma chamada 2xx / credenciais geradas
 - Diátaxis — https://diataxis.fr/ ; https://diataxis.fr/tutorials-how-to/ ; https://diataxis.fr/reference-explanation/ — embasa: quatro formas de documentação, estado do leitor (estudo × trabalho), regras de cada uma.
 - Keep a Changelog — https://keepachangelog.com/en/1.1.0/ — embasa: princípios e tipos de mudança do changelog, ordem, datas, versões retiradas.
 - Write the Docs, guia — https://www.writethedocs.org/guide/ — embasa: princípios (navegável, exemplar, consistente, atual, descobrível) e documentação como código.
-- Documentação de ambiente de testes de um provedor de pagamentos — https://docs.stripe.com/test-mode — embasa: isolamento por ambiente, dados e cartões de teste, simulação de falhas e do tempo, limites iguais aos de produção, e-mails desligados, limpeza de dados.
+- Documentação de ambiente de testes de um provedor de pagamentos — https://docs.stripe.com/test-mode — embasa: isolamento por ambiente, dados e cartões de teste, simulação de falhas e do tempo, e-mails desligados, limpeza de dados.
+- Limites de taxa do mesmo provedor — https://docs.stripe.com/rate-limits — embasa: valores menores na área de testes (25 requisições por segundo) que em produção (100).
 - Documentação de atualização de versão de um provedor de pagamentos — https://docs.stripe.com/upgrades — embasa: fixar versão no cliente, changelog por versão, migração de destinos de eventos com dois endpoints em paralelo, teste da nova versão no ambiente de testes.

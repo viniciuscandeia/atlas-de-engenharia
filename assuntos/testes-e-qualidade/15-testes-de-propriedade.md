@@ -34,7 +34,7 @@ Seis famílias cobrem a maior parte do código que não é matemático. Para cad
 
 Outras formas úteis: **difícil de achar, fácil de verificar** (verificar que um caminho devolvido liga origem e destino e usa só arestas existentes; concatenar os tokens reproduz o texto original) e **indução estrutural** ("resolver um problema menor primeiro": a propriedade vale para o todo se vale para as partes e para o caso base; boa para estruturas recursivas e pode formar especificação completa).
 
-Efetividade relativa medida em estudo com defeitos injetados numa árvore de busca (valores aproximados, de uma só amostra de código): invariantes de validade sozinhas detectaram cerca de 38% dos defeitos, pós-condições cerca de 79%, propriedades metamórficas cerca de 90% (com muito mais propriedades, 16 contra 5) e propriedades baseadas em modelo 100%. Em todas as medições, cada defeito foi pego por ao menos uma pós-condição, uma propriedade metamórfica e uma baseada em modelo. Leitura prática: validade é necessária mas insuficiente; o modelo é o melhor retorno por propriedade escrita; metamórfica é o recurso quando o modelo é caro ou ficaria parecido demais com a implementação.
+Efetividade medida em um estudo com oito defeitos injetados numa árvore de busca (uma só amostra de código): as propriedades de validade deixaram passar cinco dos oito. Pós-condições, metamórficas e baseadas em modelo, cada família tomada em conjunto, pegaram todos. A diferença entre essas três está em quantas propriedades de cada família acusam um dado defeito e em quantos casos são precisos para a falha aparecer: em média 77 testes por pós-condição, 56 por metamórfica (com variação bem maior) e 5,8 por baseada em modelo. Leitura prática: validade é necessária mas insuficiente; o modelo é o melhor retorno por propriedade escrita; metamórficas isoladas perdem defeitos e funcionam em conjunto, e são o recurso quando o modelo é caro ou ficaria parecido demais com a implementação.
 
 ### Metamorfismo e o problema do oráculo
 
@@ -225,7 +225,7 @@ propriedade armazenamento_segue_modelo(prog em gen_sequencia(comandos, max_passo
 
 - Koen Claessen e John Hughes, *QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs*, ICFP 2000 — https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf — embasa: propriedades, geradores com `frequency`, pré-condições e distribuição enviesada para casos triviais, `classify` e `collect`, substituir pré-condição por gerador.
 - John Hughes, *Experiences with QuickCheck: Testing the Hard Stuff and Staying Sane* — https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quviq-testing.pdf — embasa: teste com estado e modelo, pré-condições, transições e pós-condições, redução de sequências, erros no modelo e não no código, argumento do custo linear, quadrático e cúbico.
-- John Hughes, *How to Specify It! A Guide to Writing Properties of Pure Functions*, TFP 2019 — https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf — embasa: cinco abordagens de propriedades (invariantes, pós-condições, metamórficas, indutivas, baseadas em modelo), armadilha de replicar a implementação, validade de gerador e redutor, observações sobre eficácia.
+- John Hughes, *How to Specify It! A Guide to Writing Properties of Pure Functions*, TFP 2019 — https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf — embasa: cinco abordagens de propriedades (invariantes, pós-condições, metamórficas, indutivas, baseadas em modelo), armadilha de replicar a implementação, validade de gerador e redutor, eficácia por família com oito defeitos injetados (seção 5.1, Fig. 8) e média de testes até a falha (Fig. 9, sem o defeito 2).
 - Sergio Segura, Gordon Fraser, Ana B. Sánchez, Antonio Ruiz-Cortés, *A Survey on Metamorphic Testing*, IEEE TSE 42(9), 2016 — https://eprints.whiterose.ac.uk/110335/1/segura16-tse.pdf — embasa: definição de relação metamórfica, caso-fonte e derivado, diferença para invariante, problema do oráculo.
 
 **Blogs**
@@ -234,7 +234,6 @@ propriedade armazenamento_segue_modelo(prog em gen_sequencia(comandos, max_passo
 - David R. MacIver, *Integrated vs type based shrinking* — https://hypothesis.works/articles/integrated-shrinking/ — embasa: redução integrada ao gerador versus por tipo, preservação de invariantes, risco de reduzir para outro erro.
 - David R. MacIver, *What is Hypothesis?* — https://hypothesis.works/articles/what-is-hypothesis/ — embasa: estratégias compostas, redução, banco de exemplos de falhas e reexecução, reprodutibilidade.
 - David R. MacIver, *Hypothesis and pytest fixtures* — https://hypothesis.works/articles/hypothesis-pytest-fixtures/ — embasa: fixtures de escopo por função rodam uma vez por teste e não por entrada gerada.
-- John Hughes (resumo do InfoQ), *Property-based testing guide* — https://www.infoq.com/news/2020/02/property-based-testing-guide — embasa: percentuais de eficácia por família de propriedade em estudo com defeitos injetados e recomendação de modelo com validade.
 
 **Sites/guias de referência**
 

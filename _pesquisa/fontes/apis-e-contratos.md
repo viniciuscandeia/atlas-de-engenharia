@@ -52,7 +52,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://www.rfc-editor.org/rfc/rfc9110#section-13.1.1 | 11 | Precondições de escrita, comparação forte, condição de inexistência (leitura parcial) |
 | https://martinfowler.com/articles/richardsonMaturityModel.html | 02, 03 | Níveis de maturidade de Richardson e hipermídia |
 | https://relay.dev/graphql/connections.htm | 05, 09 | Conexões, cursor opaco por aresta, informação de página |
-| https://spec.graphql.org/October2021/ | 05 | Tipo não-nulo, erros de requisição e de campo, raízes de operação, introspecção (primeiros 100 mil caracteres) |
+| https://spec.graphql.org/September2026/ | 05 | Edição vigente (lista em https://spec.graphql.org/): tipo não-nulo, erros de requisição e de execução, OneOf, raízes de operação, introspecção (reaberto na revisão da crítica; busca por termo, não leitura integral) |
 | https://ibm.github.io/graphql-specs/cost-spec.html | 05 | Peso, tamanho de lista, custo estático, dinâmico e pós-resposta |
 | https://spec.openapis.org/oas/latest.html | 06 | Estrutura, componentes, $ref, JSON Schema, multi-documento |
 | https://www.asyncapi.com/docs/reference/specification/latest | 06, 15 | Canais, operações send e receive, bindings, traits, descrição formal de APIs assíncronas |
@@ -75,8 +75,8 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/ | 12 | Formato da chave, impressão digital, 400, 409 e 422, expiração (rascunho, versão 09) |
 | https://www.rfc-editor.org/rfc/rfc7240.html | 13 | Prefer: respond-async, wait, Preference-Applied |
 | https://martinfowler.com/articles/consumerDrivenContracts.html | 14 | Schema compatível para trás e para frente, must ignore, contratos dirigidos pelo consumidor |
-| https://avro.apache.org/docs/1.11.1/specification/ | 14 | Resolução entre schema do escritor e do leitor, promoções, padrões, aliases |
-| https://raw.githubusercontent.com/cloudevents/spec/main/cloudevents/spec.md | 15 | Atributos de envelope, unicidade origem e id, referência de schema |
+| https://avro.apache.org/docs/1.12.0/specification/ | 14 | Resolução entre schema do escritor e do leitor, promoções, padrões, aliases |
+| https://github.com/cloudevents/spec/blob/ce@v1.0.2/cloudevents/spec.md | 15 | Versão 1.0.2 (última publicada em https://api.github.com/repos/cloudevents/spec/releases): atributos de envelope, unicidade origem e id, referência de schema |
 | https://www.cidrdb.org/cidr2005/papers/P12.pdf | 15 | Helland: dados de fora imutáveis, schema versionado, não reutilizar ids |
 | https://increment.com/apis/web-api-versioning/ | 16 | Geewax: estratégias perpétua, ágil e semântica e seus custos |
 | https://semver.org/ | 16, 21 | Regras de versionamento semântico |
@@ -92,9 +92,14 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://www.rfc-editor.org/rfc/rfc6202 | 20 | Custos e latência de polling longo e streaming HTTP |
 | https://html.spec.whatwg.org/multipage/server-sent-events.html | 20 | Formato do fluxo de eventos, identificador, retomada, reconexão ditada pelo servidor |
 | https://www.rfc-editor.org/rfc/rfc6455 | 20 | Handshake, ping, pong, close, backoff após fechamento anormal, origem |
-| https://www.asyncapi.com/docs/reference/specification/v3.0.0 | 20 | Servidores, canais, operações, mensagens, bindings (primeiros 100 mil caracteres) |
+| https://www.asyncapi.com/docs/reference/specification/v3.1.0 | 20 | Versão vigente (o endereço latest leva a ela): servidores, canais, operações, mensagens, bindings |
 | https://www.asyncapi.com/docs/reference/bindings/websockets | 20 | Canal do binding equivale à conexão; canais lógicos à parte |
-| https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html | 22 | Sintaxe de utilitários POSIX |
+| https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap12.html | 22 | Sintaxe de utilitários POSIX, edição de 2024 (Issue 8) |
+| https://man7.org/linux/man-pages/man3/sysexits.h.3head.html | 22 | Códigos 64 a 78 e sentido de cada um; 75 é falha temporária |
+| https://www.rfc-editor.org/rfc/rfc10008.html | 03, 08 | Método QUERY (junho de 2026): seguro, idempotente, cacheável, corpo na chave de cache |
+| https://www.rfc-editor.org/rfc/rfc9557 | 07 | Atualiza a RFC 3339: sentido de `Z` e sufixo de zona |
+| https://www.rfc-editor.org/rfc/rfc4918 | 11 | Seção 11.1: 207 para várias operações independentes |
+| https://www.postgresql.org/docs/current/functions-comparisons.html | 09 | Comparação de linhas com um só operador; resultado desconhecido com nulo |
 | https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html | 22 | --help, --version, opções longas |
 | https://tldp.org/LDP/abs/html/exitcodes.html | 22 | Códigos de saída reservados |
 | https://blog.postman.com/the-most-important-api-metric-is-time-to-first-call/ | 23 | Definição e medição de TTFC |
@@ -177,7 +182,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://graphql.org/learn/best-practices/ | 05 | Índice de práticas (versionamento, paginação, cache) |
 | https://graphql.org/learn/schema-design/ | 05 | Evolução sem versões, nulabilidade por padrão |
 | https://graphql.org/learn/naming-design/ | 05 | Convenções de nome, payloads, antipadrões |
-| https://graphql.org/learn/governance-versioning/ | 05 | Mudanças seguras, perigosas e quebras, ciclo de depreciação |
+| https://graphql.org/learn/governance-versioning/ | 05 | Mudanças seguras, perigosas e quebras (inclui não-nulo que vira anulável; o inverso não é classificado), ciclo de depreciação |
 | https://graphql.org/learn/security/ | 05 | Profundidade, complexidade, taxa, documentos confiáveis, introspecção |
 | https://graphql.org/learn/global-object-identification/ | 05 | Interface de objeto identificável, campo de raiz de recarga |
 | https://graphql.org/learn/federation/ | 05 | Sub-schemas, entidades e chaves, composição, roteamento |
@@ -206,7 +211,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://google.aip.dev/134 | 11 | Atualização padrão, máscara, upsert, resposta |
 | https://google.aip.dev/154 | 11 | Validação de frescor por etag |
 | https://google.aip.dev/164 | 11 | Remoção lógica |
-| https://google.aip.dev/233 | 11 | Criação em lote: atômica, sucesso parcial, limites |
+| https://google.aip.dev/233 | 11 | Criação em lote: síncrona sempre atômica, sucesso parcial só na assíncrona, limites |
 | https://google.aip.dev/231 | 11 | Leitura em lote atômica e ordenada |
 | https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests | 11 | Atualização perdida, concorrência otimista, validação forte e fraca |
 | https://docs.stripe.com/api/idempotent_requests | 12 | Limite de 255 caracteres, 24 h de retenção, comparação de parâmetros |
@@ -217,10 +222,10 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 | https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html | 15 | Tipos de compatibilidade e ordem de atualização |
 | https://protobuf.dev/programming-guides/proto3/ | 14 | Atualização de tipo de mensagem, reservados, campos desconhecidos |
 | https://docs.stripe.com/api/versioning | 14 | Publicação mensal sem quebras, fixar versão do consumidor |
-| https://github.com/tufin/oasdiff/blob/v1.10.16/BREAKING-CHANGES.md | 14 | Detecção automática de quebra por comparação de especificações |
+| https://github.com/oasdiff/oasdiff/blob/main/docs/BREAKING-CHANGES.md | 14 | Detecção automática de quebra por comparação de especificações, severidades, nível de estabilidade |
 | https://google.aip.dev/185 | 16, 17, 24 | Maior versão no caminho, canais de estabilidade, marcação deprecated |
 | https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api | 18 | Limites por identidade, custo em pontos, cabeçalhos |
-| https://docs.stripe.com/rate-limits | 18 | Limites por endpoint, concorrência, pedido de aumento |
+| https://docs.stripe.com/rate-limits | 18, 23 | Limites por endpoint, concorrência, pedido de aumento; 100/s em produção e 25/s na área de testes |
 | https://docs.cloud.google.com/architecture/rate-limiting-strategies-techniques | 18 | Motivações e distinção entre quota de recurso e taxa |
 | https://docs.cloud.google.com/docs/quotas/overview | 18 | Quota de alocação versus taxa, pedidos de aumento |
 | https://webhooks.fyi/best-practices/webhook-providers | 19 | Checklist do provedor |
@@ -260,7 +265,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 - 02: nenhum livro com texto aberto; paper de Birrell e Nelson deu 404; Newman citado sem abrir.
 - 03: RFC 9110 lido só em partes; Zalando só nos primeiros 100 mil caracteres; Richardson/Amundsen/Ruby e Allamaraju citados sem abrir; MDN falhou.
 - 04: DDIA via resumo de terceiros; Waldo et al. e Birrell e Nelson inacessíveis; URLs do protobuf deram 404; regra de uma mensagem por método vem de consenso de guias.
-- 05: capítulos de Production Ready GraphQL inacessíveis; especificação lida só em 100 mil de 298 mil caracteres; página de consultas persistidas do graphql.org deu 404.
+- 05: capítulos de Production Ready GraphQL inacessíveis; especificação de setembro de 2026 consultada por seção, não lida inteira; o sentido inverso da mudança de nulabilidade (anulável que vira não-nula) não tem classificação na fonte, é derivação; página de consultas persistidas do graphql.org deu 404.
 - 06: só a prévia do cap. 6 de Lauret; documentação do Spectral indisponível; seção do Schema Object não lida.
 - 07: livros não abertos (Massé, Geewax); Sturgeon só por página oficial e resenha; Zalando lido em parte.
 - 08: nenhum texto de livro aberto; Zalando e OData lidos em parte; regra de profundidade de expansão vem de consenso, não de fonte específica.
@@ -270,7 +275,7 @@ Limites conhecidos da pesquisa: vários livros só tiveram a página da editora 
 - 12: nenhum livro com texto lido; rascunho do IETF ainda não é padrão; links internos não conferidos em disco.
 - 13: Geewax cap. 10 só com introdução; Allamaraju não aberto; Retry-After da RFC 9110 não localizado nos trechos lidos.
 - 14: DDIA cap. 4 com 403, conferido por resumo; página de upgrades da Stripe não trouxe lista de mudanças compatíveis; Helland e Geewax não abertos.
-- 15: Bellemare (O'Reilly) com 403; Greg Young só com índice; página do CloudEvents no github.com deu 503 (lida pela URL raw).
+- 15: Bellemare (O'Reilly) com 403; Greg Young só com índice; texto do CloudEvents 1.0.2 lido pela URL raw da mesma tag.
 - 16: Geewax só via sumário e artigo do autor; Zimmermann via catálogo público; Sturgeon não aberto.
 - 17: Continuous API Management e API Design Patterns não abertos; Microsoft inacessível (503); prazos de 12 e 6 meses são referência prática do redator.
 - 18: Patterns for API Design só pela página do padrão; Zalando só o título da regra 153; rascunhos do IETF ainda não são RFC.

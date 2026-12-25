@@ -69,7 +69,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 10. **DEVE** colocalizar: manter o estado no nível mais baixo que preserva dono único, subindo só quando outro componente precisar. Porque: reduz acoplamento, limita o raio de renderização e facilita remover código.
 11. **DEVE** manter valores de formulário em edição como estado local do formulário e enviar ao armazenamento central só no envio ou em marcos relevantes. Porque: cada tecla no armazenamento global dispara trabalho desnecessário e polui o histórico.
 12. **DEVE** passar a quem consome apenas o estado e as funções de que precisa, não o objeto que guarda o estado (state holder, armazenamento inteiro). Porque: evita múltiplos escritores e dificulta depuração; mantém o componente testável e reutilizável.
-13. **DEVE** modelar toda operação assíncrona com estados explícitos e verificar o estado atual antes de aplicar um resultado (aplicar "sucesso" só se estava "carregando"; descartar respostas de requisições superadas). Porque: respostas fora de ordem e duplicadas são a causa mais comum de estado impossível.
+13. **DEVE** modelar toda operação assíncrona com estados explícitos e verificar o estado atual antes de aplicar um resultado (aplicar "sucesso" só se estava "carregando"; descartar respostas de leituras superadas). Em escrita não há resposta a descartar: a repetição leva a mesma chave de idempotência e aceita a resposta de qualquer tentativa. Porque: respostas fora de ordem e duplicadas são a causa mais comum de estado impossível, e ignorar o resultado de uma escrita não a desfaz no servidor.
 14. **DEVERIA** usar armazenamento central quando houver estado compartilhado entre ramos distantes da árvore, regras de transição não triviais, necessidade de registro de eventos/reprodução ou várias fontes de eventos escrevendo o mesmo estado. Porque: é onde o ganho de rastreabilidade supera a cerimônia.
 15. **DEVERIA** normalizar coleções de entidades referenciadas em mais de um lugar ou atualizadas individualmente. Porque: uma única atualização por fato, busca por id em tempo constante e fim de cópias divergentes.
 16. **DEVERIA** nomear fatias do estado central por tipo de dado ou área funcional (`autenticação`, `pedidos`, `ui`), não por tela ou componente. Porque: telas mudam; o dado permanece.
@@ -129,7 +129,7 @@ relacionados: [arquitetura-de-clientes/01-fundamentos-de-arquitetura-de-clientes
 - [ ] Nenhum conjunto de booleanos com combinações inválidas.
 - [ ] Redutores e funções de descrição puros; nenhum efeito colateral no corpo.
 - [ ] Nenhuma mutação in-place; atualizações geram novos valores.
-- [ ] Respostas assíncronas só aplicadas se o estado atual permite; respostas superadas descartadas.
+- [ ] Respostas assíncronas só aplicadas se o estado atual permite; respostas de leituras superadas descartadas; escrita repetida com a mesma chave.
 - [ ] Seleções guardam id, não cópia do objeto.
 - [ ] Nenhum consumidor recebe o objeto inteiro do armazenamento ou do state holder quando precisa de uma parte.
 - [ ] Atualização de um valor não reexecuta componentes que não o leem (medido, não suposto).
@@ -183,18 +183,21 @@ Tela de lista de pedidos com busca, seleção, envio e modos exclusivos. Pseudoc
 // ---- Estado fechado para a operação assíncrona ----
 tipo EnvioDeComentario =
     | Ocioso
-    | Enviando { idRequisicao }
+    | Enviando    { chave, texto }     // chave de idempotência: criada uma vez por comentário
+    | SemResposta { chave, texto }     // rede ou tempo esgotado: pode ter sido gravado
+    | Recusado    { motivo }           // o servidor respondeu que não gravou
     | Enviado
-    | Falhou { motivo }
 
 // ---- Redutor puro: só transições permitidas ----
 função atualizar(estado: EnvioDeComentario, msg) -> EnvioDeComentario:
     escolha (estado, msg):
-        (Ocioso | Falhou | Enviado, Enviar(id))    -> Enviando { id }
-        (Enviando{id}, Sucesso(idResp)) se id == idResp -> Enviado     // guarda: ignora resposta superada
-        (Enviando{id}, Erro(idResp, m))  se id == idResp -> Falhou { m }
-        (Enviando, Enviar(_))                      -> estado           // duplo clique ignorado
-        (_, _)                                     -> estado           // transição inexistente: nada acontece
+        (Ocioso | Recusado | Enviado, Enviar(chaveNova, texto)) -> Enviando { chaveNova, texto }
+        (SemResposta{chave, texto}, Repetir)                    -> Enviando { chave, texto }   // mesma chave
+        (SemResposta, Desistir)                                 -> Ocioso    // a tela avisa que ele pode aparecer
+        (Enviando{chave} | SemResposta{chave}, Sucesso(c))   se c == chave -> Enviado          // de qualquer tentativa
+        (Enviando{chave} | SemResposta{chave}, Recusa(c, m)) se c == chave -> Recusado { m }
+        (Enviando{chave, texto}, SemRetorno(c))              se c == chave -> SemResposta { chave, texto }
+        (_, _)                                                  -> estado    // duplo clique, resposta de outra chave
 
 // ---- Derivados: calculados na leitura, memoizados por dependências ----
 derivado listaVisivel = idsOrdenados
@@ -203,14 +206,16 @@ derivado listaVisivel = idsOrdenados
 
 derivado total      = listaVisivel.tamanho
 derivado pedidoAtual = idSelecionado == nulo ? nulo : pedidosPorId[idSelecionado]
-derivado podeEnviar = envio é Ocioso ou Falhou  E  rascunhoDoComentario != ""
+derivado podeEnviar  = envio é Ocioso, Recusado ou Enviado  E  rascunhoDoComentario != ""
+derivado podeRepetir = envio é SemResposta
 
 // ---- Fluxo unidirecional ----
 // evento do usuário -> mensagem -> atualizar(estado, msg) -> novo estado -> tela = f(estado)
 // efeitos (rede) disparados por camada própria; resultados retornam como mensagens
+// ao entrar em Enviado, o rascunho é limpo se ainda for igual ao texto enviado
 ```
 
-Pontos: nenhum booleano `enviando`/`erro` separado; nenhuma cópia do pedido selecionado; `total` e `podeEnviar` não são guardados; a resposta atrasada de um envio anterior é descartada pela guarda de identidade; termo e página na URL permitem recarregar e compartilhar.
+Pontos: nenhum booleano `enviando`/`erro` separado; nenhuma cópia do pedido selecionado; `total` e `podeEnviar` não são guardados; a resposta atrasada de uma tentativa com a mesma chave é aceita, e o servidor reconhece a repetição ([chaves de idempotência](../apis-e-contratos/12-idempotency-keys.md)); descartar por identidade vale para leituras; termo e página na URL permitem recarregar e compartilhar.
 
 ## Referências
 

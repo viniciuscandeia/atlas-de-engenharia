@@ -78,7 +78,7 @@ Elas podem coincidir (caso simples) ou ser todas distintas. O erro estrutural ma
 
 ### Agregação e relatórios
 
-21. **DEVE** agregar em duas camadas: somar por moeda original (exato, sem câmbio) e só então converter cada subtotal para a moeda de relatório. Porque: reduz arredondamentos e preserva a visão por moeda.
+21. **DEVE** agregar conforme a base do relatório. "Como ocorreu": somar os valores convertidos já gravados nas transações, na moeda de relatório. Saldo ou reavaliado: somar por moeda original (exato, sem câmbio) e converter cada subtotal com a taxa da política. Fluxo sem convertido gravado: agrupar por (data da taxa, moeda) e converter cada subtotal. Porque: converter o subtotal de um fluxo inteiro com uma taxa só diverge do que já foi cobrado e comunicado.
 22. **DEVE** escolher e documentar a política de taxa de relatório por tipo de métrica: taxa da data da transação (histórica) para fluxos, taxa de fim de período para saldos e posições, taxa média do período apenas para indicadores que a exigem. **DEVE** nunca misturar políticas na mesma métrica. Porque: cada política responde a uma pergunta diferente e mistura gera números irreconciliáveis.
 23. **DEVE** distinguir relatório "como ocorreu" (usa as taxas gravadas nas transações) de relatório "reavaliado" (reconverte tudo com uma taxa única de data X). Ambos são legítimos; rotular qual foi usado. Porque: o mesmo conjunto de dados rende totais diferentes e o consumidor precisa saber a base.
 24. **DEVE** casar a granularidade do dado e a da tabela de taxas (diária com diária, mensal com mensal) e declarar o que acontece em dias sem cotação (fim de semana, feriado, dia sem publicação). Porque: transação sem taxa na data exata é o caso comum, não a exceção.
@@ -109,7 +109,7 @@ Elas podem coincidir (caso simples) ou ser todas distintas. O erro estrutural ma
 | Estorno de transação convertida | Reembolsar na moeda original com o valor original | Reconverter com taxa atual só se contrato ou regulação mandar, registrando as taxas |
 | Relatório de fluxo (receita, despesa) | Taxa da data da transação gravada na transação | Taxa média do período, só se declarada |
 | Relatório de saldo ou posição | Taxa de fim do período de relatório | Taxa da data corrente, rotulada como "reavaliado" |
-| Há muitas transações por dia e moeda | Agregue por (data, moeda) e converta o subtotal com uma taxa | Converta item a item e some (se a política exigir valores por item) |
+| Há muitas transações por dia e moeda, sem convertido gravado | Agregue por (data, moeda) e converta o subtotal com uma taxa | Converta item a item e some (se a política exigir valores por item) |
 | Dia sem cotação | Política explícita: última disponível com limite de idade, ou falha | Nunca zero nem 1 |
 | Moeda foi redenominada | Novo código, vínculo com fator e data; registros antigos preservados | Se o código foi mantido, trate como mudança de escala com vigência |
 | Moeda deixou de existir | Mantenha no catálogo como histórica; bloqueie novas transações | Remover do catálogo nunca |
@@ -145,7 +145,7 @@ Elas podem coincidir (caso simples) ou ser todas distintas. O erro estrutural ma
 - [ ] Não existe soma ou comparação direta entre moedas diferentes; a API recusa.
 - [ ] Taxa ausente falha com erro explícito (sem zero, sem 1, sem omissão silenciosa).
 - [ ] Testes cobrem ida e volta que não fecha, taxa ausente, dia sem cotação, moeda sem decimais e com três decimais.
-- [ ] Relatórios agregam por moeda original antes de converter e declaram a política de taxa.
+- [ ] Relatório "como ocorreu" soma os convertidos gravados; saldo e reavaliado somam por moeda original antes de converter; todos declaram a política de taxa.
 - [ ] Catálogo de moedas tem vigência; registros históricos mantêm o código original.
 - [ ] Códigos de teste e "sem moeda" são rejeitados em produção.
 
@@ -160,7 +160,7 @@ Elas podem coincidir (caso simples) ou ser todas distintas. O erro estrutural ma
 | Taxa inversa calculada (1/taxa), arredondada e gravada | Usar a taxa original e dividir; ou guardar a cotação inversa como dado |
 | Teste "converte A→B→A e compara com o valor inicial" falhando às vezes | Aceitar não reversibilidade; testar contra valores esperados fixos |
 | Estorno reconverte com taxa do dia e cliente recebe valor diferente | Reembolsar o valor original na moeda original (ou política documentada) |
-| `SUM` direto sobre coluna de valores de moedas misturadas | Agregar por moeda e converter subtotais |
+| `SUM` direto sobre coluna de valores de moedas misturadas | Somar os convertidos gravados na moeda do relatório, ou agregar por moeda original e converter subtotais (regra 21) |
 | Taxa ausente vira 0, 1 ou é ignorada na soma | Erro explícito; política de última taxa disponível com limite de idade |
 | Última taxa conhecida usada por meses para moeda sem cotação | Limite de idade; alerta; bloquear conversão |
 | Taxa de referência de banco central usada como preço executável | Separar tipo de taxa; aplicar margem e fonte transacionável |
@@ -236,12 +236,19 @@ difference:   settlement.converted - quote.converted = -0.50 B
 Relatório consolidado:
 
 ```
+-- 1. "como ocorreu": soma o que foi gravado; não chama taxa nenhuma
+as_occurred = SUM(converted_amount) das conversões com converted_code = report_currency e stage = :stage   -- um estágio só
+            + SUM(original_amount)  das transações que já nasceram em report_currency
+
+-- 2. saldo ou reavaliado: uma taxa por moeda (fim de período, ou data X)
 subtotals = SELECT currency, SUM(original_amount) FROM tx GROUP BY currency      -- exato por moeda
-report    = for each (currency, subtotal):
-               rate = rate_for(currency, report_currency, policy_for(metric), as_of)
+-- 3. fluxo sem convertido gravado: uma taxa por data e moeda
+subtotals = SELECT rate_date, currency, SUM(original_amount) FROM tx GROUP BY rate_date, currency
+
+report    = for each subtotal:                                                    -- casos 2 e 3
+               rate = rate_for(currency, report_currency, policy_for(metric), rate_date ou as_of)
                convert(subtotal, report_currency, rate, rounding)
             then sum                                                              -- na moeda de relatório
--- fluxo: agrupar por (data, moeda) e usar a taxa da data; saldo: taxa de fim de período
 -- rotular o relatório com a política usada
 ```
 

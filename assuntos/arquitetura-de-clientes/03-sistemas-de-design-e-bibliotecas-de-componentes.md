@@ -28,7 +28,7 @@ Temas e modos entram trocando o mapeamento da camada semântica (e só ela) para
 
 **Anatomia de um nome de token.** Níveis típicos: espaço de nomes (sistema, tema ou domínio), objeto (componente ou elemento), base (categoria, conceito, propriedade) e modificadores (variante, estado, escala, modo). A ordem exata varia entre sistemas; o que importa é a consistência e um vocabulário controlado, sem homônimos como "tipo" e "texto" usados para coisas diferentes.
 
-**Formato de troca.** Os tokens ficam em arquivos estruturados e independentes de plataforma, com valor, tipo opcional herdável do grupo, descrição, marca de depreciação e referências por alias. Uma etapa de build transforma a fonte única em saídas por plataforma (variáveis de estilo para a web, constantes para clientes móveis, documentação). Um padrão aberto de formato está em rascunho e ainda não é estável: adote-o como direção, não como contrato congelado.
+**Formato de troca.** Os tokens ficam em arquivos estruturados e independentes de plataforma, com valor, tipo opcional herdável do grupo, descrição, marca de depreciação e referências por alias. Uma etapa de build transforma a fonte única em saídas por plataforma (variáveis de estilo para a web, constantes para clientes móveis, documentação). Existe um padrão aberto de formato com versão publicada e declarada estável por um grupo comunitário: adote essa versão, não o rascunho de edição, que continua mudando.
 
 **Componentes sem estilo próprio (headless).** O componente entrega comportamento, estado, foco, teclado e semântica de acessibilidade, sem decisão visual. A camada visual é aplicada por cima (tokens e estilos do sistema, ou do produto). Isso separa duas responsabilidades que mudam em ritmos diferentes: comportamento muda raramente e precisa ser correto; aparência muda com marcas e temas. Um diálogo modal ilustra o que o comportamento carrega: mover o foco para dentro ao abrir, prender o foco, fechar com a tecla de escape, devolver o foco ao elemento de origem, expor papel, modalidade e nome acessível.
 
@@ -36,7 +36,7 @@ Temas e modos entram trocando o mapeamento da camada semântica (e só ela) para
 
 - Convenção de nomes (prefixo por componente): barato, depende de disciplina.
 - Escopo por build (nomes de classe gerados por módulo): elimina colisão de nomes, não resolve ordem nem herança.
-- **Camadas de cascata** nomeadas e ordenadas: a ordem das camadas vence a especificidade, então o sistema declara a ordem (reset, sistema, produto, utilitários) e a precedência deixa de depender de seletores mais específicos. Atenção: estilo fora de qualquer camada vence todo estilo em camada.
+- **Camadas de cascata** nomeadas e ordenadas: a ordem das camadas vence a especificidade, então o sistema declara a ordem (reset, sistema, produto, utilitários) e a precedência deixa de depender de seletores mais específicos. Atenção: estilo normal fora de qualquer camada vence todo estilo normal em camada. Para declarações marcadas como importantes a ordem se inverte: vence a camada declarada primeiro, e importante em camada vence importante fora de camada.
 - **Raiz de sombra** (encapsulamento nativo): CSS da página não entra e CSS interno não sai, mas propriedades herdadas e variáveis de estilo atravessam a fronteira; o que o autor não expõe por variável ou parte nomeada é difícil de sobrescrever. Custa duplicar resets e fontes, e não é fronteira de segurança.
 
 **Organização conceitual de componentes.** O modelo de cinco níveis (átomos, moléculas, organismos, modelos de página, páginas) é um modelo mental, não uma sequência obrigatória nem uma estrutura de pastas. Os nomes podem ser adaptados à organização. Páginas com conteúdo real são o teste do sistema: variações de tamanho de texto e de estado expõem defeitos que voltam para os níveis inferiores.
@@ -88,7 +88,7 @@ Temas e modos entram trocando o mapeamento da camada semântica (e só ela) para
 | Biblioteca atende vários frameworks de interface | Núcleo de comportamento e estilos agnóstico mais adaptadores finos por framework | Componentes nativos do framework único, se só há um |
 | Aparência varia muito entre produtos, comportamento é o mesmo | Componentes headless com camada visual por produto | Componentes estilizados com tokens e pontos de personalização |
 | Componente isolado deve resistir a CSS da página | Raiz de sombra com variáveis de estilo e partes nomeadas expostas | Camadas de cascata e escopo por módulo se os estilos do sistema devem ser herdados |
-| Biblioteca convive com estilos de terceiros ou legados | Camadas de cascata com ordem declarada, estilos de terceiros na camada de menor prioridade | Escopo por módulo e prefixo, se não há suporte a camadas |
+| Biblioteca convive com estilos de terceiros ou legados | Camadas de cascata com ordem declarada, estilos de terceiros na camada de menor prioridade, depois de remover deles as marcas de importância (na camada mais baixa elas venceriam as do sistema) | Escopo por módulo e prefixo, se não há suporte a camadas |
 | Preciso saber se o sistema está sendo usado | Contar uso de componentes e tokens por produto, taxa de desvio (substituir ou contornar o componente), estilos sobrescritos, versões em uso, engajamento com a documentação | Pesquisa periódica com consumidores quando não há telemetria |
 
 > Nota (posição minoritária): versionamento por componente, em pacotes independentes, é defendido por quem prioriza adoção incremental em organizações com dezenas de aplicações; a posição dominante é versionar a biblioteca como um todo, por simplicidade de teste e coerência com a ferramenta de design. Outra minoria usa dois níveis de token mesmo em sistemas grandes, tratando o nível de componente como detalhe de implementação, não como parte da API.
@@ -159,6 +159,9 @@ primitivo.cor.cinza.050     = #F9FAFB
 primitivo.espaco.2          = 8px
 primitivo.espaco.4          = 16px
 
+# camada semântica: o que não depende de tema nem de modo
+semantico.espaco.controle     -> primitivo.espaco.4
+
 # camada semântica: um mapeamento por (tema, modo)
 tema.padrao.modo.claro:
   semantico.cor.fundo.acao       -> primitivo.cor.azul.600
@@ -173,7 +176,7 @@ tema.marcaB.modo.claro:
 
 # camada de componente (só referencia semântico)
 botao.fundo         -> semantico.cor.fundo.acao
-botao.espaco.lateral -> primitivo.espaco.4   # exceção rara; preferir semantico.espaco.controle
+botao.espaco.lateral -> semantico.espaco.controle
 
 # build
 fonte unica de tokens
@@ -203,7 +206,8 @@ Ordem de camadas de cascata (pseudo-declaração):
 ```
 ordem de camadas: reset < terceiros < sistema < produto < utilitarios
 # regra no produto vence regra do sistema, independentemente de especificidade;
-# estilo fora de camada vence todas, então nada fica fora de camada.
+# estilo normal fora de camada vence todas, então nada fica fora de camada;
+# marca de importância inverte a ordem (terceiros venceria sistema): removê-la do CSS de terceiros.
 ```
 
 Ciclo de depreciação:
@@ -225,8 +229,8 @@ versão 4.0: remoção; changelog em "quebras" com instruções; versão 3 manti
 
 **Artigos/papers**
 
-- W3C Design Tokens Community Group, *Design Tokens Format Module* (rascunho de prévia 2025.10) — https://www.designtokens.org/tr/drafts/format/ — embasa: formato de arquivo de tokens, tipo herdável, aliases por referência, marca de depreciação, tipos compostos; o texto avisa que não deve ser implementado como estável.
-- MDN, *@layer* — https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer — embasa: ordem de camadas vence especificidade; estilo fora de camada vence o em camada.
+- W3C Design Tokens Community Group, *Design Tokens Format Module 2025.10* (relatório final do grupo comunitário, 28/10/2025, declarado estável; não é norma do W3C) — https://www.designtokens.org/tr/2025.10/format/ — embasa: formato de arquivo de tokens, tipo herdável, aliases por referência, marca de depreciação, tipos compostos. O rascunho de edição em https://www.designtokens.org/tr/drafts/format/ é trabalho em curso.
+- MDN, *@layer* — https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer — embasa: ordem de camadas vence especificidade; estilo fora de camada vence o em camada; inversão da prioridade para declarações importantes.
 - MDN, *Using shadow DOM* — https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM — embasa: encapsulamento de estilos, custo de duplicar estilos globais, limites do isolamento.
 - MDN, *color-scheme* — https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme — embasa: declaração de esquemas suportados, preferência do sistema, prevenção de flash no carregamento.
 - W3C WAI, *ARIA Authoring Practices Guide: Read Me First* — https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/ — embasa: papel é promessa, teclado obrigatório, teste com tecnologias assistivas.

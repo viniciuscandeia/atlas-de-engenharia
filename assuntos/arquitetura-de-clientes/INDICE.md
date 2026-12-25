@@ -74,7 +74,7 @@ Mais citados entre os tópicos. Lista completa em `_pesquisa/fontes/arquitetura-
 
 - web.dev, Rendering on the Web: https://web.dev/articles/rendering-on-the-web
 - web.dev, Web Vitals: https://web.dev/articles/vitals
-- Gustafson, Resilient Web Design: https://resilientwebdesign.com/
+- Keith, Resilient Web Design: https://resilientwebdesign.com/
 - Grigorik, High Performance Browser Networking: https://hpbn.co/
 - Fowler, Presentation Domain Data Layering: https://martinfowler.com/bliki/PresentationDomainDataLayering.html
 - Fowler, Modularizing React Apps: https://martinfowler.com/articles/modularizing-react-apps.html
@@ -87,7 +87,7 @@ Mais citados entre os tópicos. Lista completa em `_pesquisa/fontes/arquitetura-
 - W3C, ARIA Authoring Practices: https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
 - Dodds, Application State Management: https://kentcdodds.com/blog/application-state-management-with-react
 - Newman, Backends for Frontends: https://samnewman.io/patterns/architectural/bff/
-- Russell, Performance Inequality Gap: https://infrequently.org/2024/01/performance-inequality-gap-2024/
+- Russell, Performance Inequality Gap 2026: https://infrequently.org/2025/11/performance-inequality-gap-2026/
 - Moseley e Marks, Out of the Tar Pit: https://curtclifton.net/papers/MoseleyMarks06a.pdf
 - Documentação de arquitetura Android: https://developer.android.com/topic/architecture
 - RFC 1122, princípio da robustez: https://www.rfc-editor.org/rfc/rfc1122#section-1.2.2

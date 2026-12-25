@@ -5,9 +5,9 @@ tipo: registro bruto de fontes
 
 # Fontes abertas: tempo-dinheiro-e-identificadores
 
-Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só pela página oficial, sumário ou resumo de terceiros, sem leitura de capítulo; ver ressalvas em cada tópico. Quando o tipo divergia entre tópicos, prevaleceu o mais frequente.
+Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (158 URLs), agrupadas por tipo. "Tópicos" lista os números dos tópicos que usaram a fonte. Livros foram em geral abertos só pela página oficial, sumário ou resumo de terceiros, sem leitura de capítulo; ver ressalvas em cada tópico. Quando o tipo divergia entre tópicos, prevaleceu o mais frequente.
 
-## Livros (23)
+## Livros (22)
 
 - https://en.wikipedia.org/wiki/Calendrical_Calculations
   - Tópicos: 01, 04
@@ -63,13 +63,10 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
 - https://unicodebook.readthedocs.io/
   - Tópicos: 15
   - Embasa: Índice dos capítulos
-- https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/
-  - Tópicos: 15
-  - Embasa: UTF-8 bem formado, escalar, substituição por subparte máxima
 - https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-3/
-  - Tópicos: 16
-  - Embasa: Seção 3.13 do The Unicode Standard: toCasefold e casamento sem caixa canônico, de compatibilidade e de identificador (D145 a D147)
-- https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-5/
+  - Tópicos: 15, 16
+  - Embasa: UTF-8 bem formado, escalar, substituição por subparte máxima; seção 3.13 do The Unicode Standard: toCasefold e casamento sem caixa canônico, de compatibilidade e de identificador (D145 a D147)
+- https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-5/
   - Tópicos: 17
   - Embasa: The Unicode Standard cap. 5, seções 5.16 e 5.17: ordem binária não é linguística, comparação em vários níveis, quando usar ordem binária
 - https://books.google.com.br/books?id=wn5sXG8bEAcC&redir_esc=y
@@ -79,8 +76,14 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Tópicos: 19
   - Embasa: Karwin, SQL Antipatterns: sumário oficial (Rounding Errors, ID Required, Pseudokey Neat-Freak, Phantom Files); só a lista de capítulos
 
-## Artigos e normas (34)
+## Artigos e normas (36)
 
+- https://www.bipm.org/en/cgpm-2026/resolution-5
+  - Tópicos: 01, 05
+  - Embasa: UTC contínuo a partir de 20 de maio de 2027, com |UT1−UTC| de até 3 600 s
+- https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm
+  - Tópicos: 04
+  - Embasa: Art. 132 do Código Civil: contagem de prazos, dia de igual número ou imediato, vencimento em feriado
 - https://www.rfc-editor.org/rfc/rfc3339
   - Tópicos: 01, 03
   - Embasa: Deslocamento, segundos intercalares, hora sem deslocamento inaceitável, ordenação de carimbos; Offsets, Z e -00:00, segundo intercalar, ordenação lexicográfica, aviso contra hora local
@@ -89,7 +92,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Embasa: Definição de zona, nomes, abreviações ambíguas, natureza política, recomendação de guardar ID de zona para eventos futuros
 - https://www.rfc-editor.org/rfc/rfc6557.html
   - Tópicos: 02
-  - Embasa: Manutenção e cadência da base de fusos, consenso local, distribuição assinada
+  - Embasa: Manutenção da base de fusos, consenso local, distribuição assinada
 - https://www.rfc-editor.org/rfc/rfc9557.html
   - Tópicos: 02, 03
   - Embasa: Sufixo de zona, consistência offset/zona, limites para horas locais futuras, Z como offset local desconhecido; Sufixo de zona, marca crítica, inconsistência offset e zona
@@ -248,7 +251,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Embasa: Retrocesso de relógio, perda de escrita por timestamp menor, geradores estilo snowflake sem ordem consistente entre nós, monotonicidade por sessão
 - https://dev.to/stripe/designing-apis-for-humans-object-ids-3o5a
   - Tópicos: 14
-  - Embasa: Prefixos de tipo e ambiente, duplo clique, armazenamento
+  - Embasa: Prefixos de tipo e ambiente, duplo clique; ID com prefixo como chave primária (comentário do autor)
 - https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/
   - Tópicos: 15, 19
   - Embasa: Não existe texto simples; Não existe texto simples sem codificação declarada; ponto de código distinto de codificação
@@ -268,8 +271,17 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Tópicos: 18
   - Embasa: Mudança do caractere de espaço do separador de grupo por versão de dados
 
-## Sites e documentação (70)
+## Sites e documentação (73)
 
+- https://data.iana.org/time-zones/data/leapseconds
+  - Tópicos: 01, 05
+  - Embasa: 27 segundos intercalares, todos positivos, o último em 31/12/2016
+- https://data.iana.org/time-zones/data/leap-seconds.list
+  - Tópicos: 01
+  - Embasa: TAI−UTC de 37 s desde 1º/1/2017
+- https://www.unicode.org/Public/emoji/latest/emoji-zwj-sequences.txt
+  - Tópicos: 15
+  - Embasa: Maior sequência de emoji recomendada: 10 pontos de código
 - https://nodatime.org/3.1.x/userguide/concepts
   - Tópicos: 01
   - Embasa: Instante, duração, período, tipos locais, com deslocamento e com zona
@@ -293,7 +305,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Embasa: Base de fusos versionada e atualizável sem trocar a biblioteca
 - https://data.iana.org/time-zones/tzdb/NEWS
   - Tópicos: 02
-  - Embasa: Exemplos reais de mudanças de regra (México 2022, Egito 2023, Groenlândia, Paraguai 2025)
+  - Embasa: Exemplos reais de mudanças de regra (México 2022, Egito 2023, Groenlândia, Paraguai desde outubro de 2024, províncias canadenses e Cuba em 2026) e ritmo de publicação, de duas a sete versões por ano entre 2020 e 2026
 - https://cldr.unicode.org/translation/time-zones-and-city-names
   - Tópicos: 02
   - Embasa: Nomes de exibição (metazonas, cidades de exemplo) separados dos identificadores
@@ -413,7 +425,7 @@ Registro das URLs abertas na pesquisa dos 19 tópicos, sem duplicatas (154 URLs)
   - Embasa: Lista de bloqueio, validação por recodificação
 - https://en.wikipedia.org/wiki/Luhn_algorithm
   - Tópicos: 14
-  - Embasa: Cobertura e limites do Luhn
+  - Embasa: Cobertura e limites do Luhn, com os erros gêmeos que escapam
 - https://en.wikipedia.org/wiki/Verhoeff_algorithm
   - Tópicos: 14
   - Embasa: Cobertura do Verhoeff

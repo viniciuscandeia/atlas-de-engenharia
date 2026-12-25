@@ -1130,7 +1130,7 @@ export const redeRuim = {
           texto: 'Depois das retentativas automáticas de uma leitura, um botão para a pessoa tentar de novo, e a falha que não some da tela: o dado anterior fica, com o aviso. Quando o servidor diz quando voltar, espera-se o que ele disse.',
         },
       ],
-      callout: { tone: 'cuidado', text: 'A compra não entra nessas tentativas cegas. O botão "comprar" trava enquanto espera, e o app só a reenvia sozinho com a mesma chave de idempotência do módulo 7; sem ela, pergunta ao passageiro.' },
+      callout: { tone: 'cuidado', text: 'A compra não entra nessas tentativas cegas. O botão "comprar" ignora novos toques enquanto espera, e o app só a reenvia sozinho com a mesma chave de idempotência do módulo 7; sem ela, pergunta ao passageiro.' },
       diff: [
         { op: '+', text: 'Leitura: 2 ou 3 tentativas, espera crescente e sorteada' },
         { op: '+', text: 'Depois, o botão "Tentar de novo"' },
@@ -1285,8 +1285,8 @@ export const appAntigoEmCampo = {
         },
         {
           id: 'mesma',
-          label: 'Só com a mesma chave de idempotência, e com o botão travado',
-          consequence: 'Isso: se a primeira passou, o servidor devolve a mesma compra; o botão travado impede o segundo toque.',
+          label: 'Só com a mesma chave de idempotência, ignorando novos toques',
+          consequence: 'Isso: se a primeira passou, o servidor devolve a mesma compra; e o botão, que segue ativo mas ignora novos toques, não manda uma segunda.',
           hud: {},
         },
         {

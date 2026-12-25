@@ -170,13 +170,19 @@ funcao escolher_arquitetura_de_rota(perfil):
     se perfil.conteudo_muda_pouco E perfil.urls_conhecidas_no_build:
         retornar { renderizacao: "estatica", interatividade: "ilhas pontuais" }
 
-    # 2. Dados vivos, pouca interação
+    # 2. Uso sem rede: nenhuma opção que dependa do servidor a cada tela serve
+    se perfil.precisa_funcionar_sem_rede:
+        retornar { renderizacao: "casca instalavel no cliente",
+                   dados: "persistencia local + sincronizacao",
+                   conflito: exigir politica definida }
+
+    # 3. Dados vivos, pouca interação
     se perfil.interacao == "baixa" OU perfil.sessao_media_minutos < 10:
         retornar { renderizacao: "servidor por requisicao",
                    interatividade: "melhoria progressiva",
                    trocas_parciais: perfil.precisa_atualizar_fragmentos }
 
-    # 3. Interação contínua sobre os mesmos dados
+    # 4. Interação contínua sobre os mesmos dados
     se perfil.sessao_media_minutos >= 10 E perfil.atualizacoes_mesmos_dados >= 10:
         exigir orcamento_de_desempenho_em_dados_de_campo
         retornar { renderizacao: "servidor na primeira carga + cliente rico",
@@ -186,12 +192,14 @@ funcao escolher_arquitetura_de_rota(perfil):
     retornar { renderizacao: "servidor por requisicao" }  # padrão
 
 funcao classificar(estado):
+    mapa = {}
     para cada item em estado:
         se item.origem == "servidor":        destino = "cache de dados de servidor"
         senao se item.escopo == "um componente": destino = "local"
         senao se item.deve_ser_compartilhavel_por_link: destino = "url/rota"
         senao se item.compartilhado_entre_modulos_independentes: destino = "global"
         senao: destino = "local"
+        mapa[item] = destino
     retornar mapa
 
 funcao revisar_antes_de_producao(proposta):
@@ -217,7 +225,7 @@ politica_de_cliente:
   versao_minima_com_aviso: N-2
   atualizacao_forcada: apenas por falha de seguranca ou contrato incompativel
   contrato:
-    campos_novos: opcionais por no minimo 2 ciclos
+    campos_novos: opcionais enquanto houver versao suportada que nao os envia
     campos_desconhecidos: ignorados pelo cliente
     remocao: somente quando uso da versao antiga < limite acordado
   telemetria: versao, plataforma, rede, locale, tipo de falha

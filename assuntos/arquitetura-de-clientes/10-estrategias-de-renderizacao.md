@@ -19,7 +19,7 @@ Estratégias principais:
 - **Regeneração incremental (ISR).** Páginas estáticas são recriadas depois do build, por tempo (revalidação periódica) ou sob demanda (invalidação por evento). Padrão de servir-velho-enquanto-revalida: a primeira requisição após expirar recebe a cópia antiga e dispara a regeneração em segundo plano; a seguinte recebe a nova. URLs não geradas no build podem ser geradas na primeira visita.
 - **Renderização na borda.** O código de renderização roda em nós geograficamente próximos ao usuário, em ambiente com restrições (tempo, memória, APIs disponíveis). Reduz latência de rede; não reduz a distância até os dados se estes ficarem em uma única região.
 - **Envio progressivo em fluxo (streaming).** O servidor envia o HTML em pedaços: primeiro a estrutura e o que já está pronto, depois trechos que dependiam de dados lentos, que substituem marcadores de espera no navegador. Desacopla o trecho lento do restante da página.
-- **Componentes só de servidor.** Componentes executados exclusivamente no servidor (no build ou na requisição). Seu código e suas dependências não vão ao navegador, não são hidratados e acessam dados diretamente. Só enviam ao cliente o resultado serializado. Não têm estado nem eventos; a interatividade vem de componentes de cliente aninhados.
+- **Componentes só de servidor.** Componentes executados exclusivamente no servidor (no build ou na requisição). Seu código e suas dependências não vão ao navegador, não são hidratados e acessam dados diretamente. Só enviam ao cliente o resultado serializado. Não têm estado nem eventos; a interatividade vem de componentes de cliente aninhados. As funções de servidor que o cliente chama a partir deles não são chamadas internas: cada uma é um endpoint público.
 - **Pré-renderização parcial (casca estática + buracos dinâmicos).** A rota gera no build uma casca estática (estrutura e conteúdo comum) e deixa marcadores onde entra conteúdo por requisição, enviado em fluxo. A casca vem do cache de borda; o trecho personalizado chega depois.
 - **Casca de aplicação (app shell).** Variante de CSR: estrutura mínima de interface é estática e cacheável (inclusive por service worker); o conteúdo é montado no cliente. Bom para repetição de visitas, fraco na primeira.
 - **Renderização trissomórfica / híbrida com service worker.** Servidor em fluxo para a primeira carga; service worker renderiza as navegações seguintes reutilizando o mesmo código de templates e rotas.
@@ -58,6 +58,7 @@ Modelo mental: renderização é **cache de trabalho**. Quanto mais cedo e mais 
 22. **EVITAR** geração estática integral de milhões de URLs no build. Porque: o tempo de build vira gargalo; gere os mais acessados e o restante sob demanda.
 23. **EVITAR** deixar o robô de indexação receber um esqueleto sem metadados essenciais (título, descrição, dados estruturados, canônica). Porque: metadados enviados só por fluxo tardio podem não ser lidos por alguns robôs; renderize-os no primeiro pedaço ou renderize a página completa para esses agentes.
 24. **EVITAR** diferenciar conteúdo entregue a robôs e a pessoas além do necessário (renderização dinâmica por agente de usuário). Porque: é solução de contorno que duplica caminhos e pode divergir; use-a só como transição para arquitetura dependente de cliente.
+25. **DEVE** tratar toda função de servidor invocável pelo cliente como endpoint público: autenticar, autorizar o acesso ao recurso e validar os argumentos dentro da própria função, e manter atualizado o runtime que desserializa essas chamadas. Porque: quem controla o cliente chama a função direto, com qualquer argumento, sem passar pela tela que a esconde; e falha na desserialização já permitiu execução remota de código sem autenticação, inclusive em aplicações que não declaravam nenhuma dessas funções. Ver [fronteira entre cliente e back-end](./12-fronteira-entre-cliente-e-back-end.md) e [validação como defesa](../seguranca-por-design/04-validacao-como-defesa-e-injecao.md).
 
 ## Decisões
 
@@ -147,6 +148,7 @@ Dentro de uma página: partes estáticas na casca; partes compartilhadas com fre
 - [ ] Escolhi a estratégia por rota e justifiquei com os requisitos, não por preferência de ferramenta.
 - [ ] Decidi onde mora o trecho personalizado e como ele não entra em cache compartilhado.
 - [ ] Defini quais componentes são só de servidor e quais precisam de cliente.
+- [ ] Listei as funções de servidor que o cliente invoca, com autenticação, autorização e validação dentro de cada uma.
 - [ ] Defini a localização do código de renderização em relação aos dados (origem ou borda).
 - [ ] Estimei custo de servidor para rotas por requisição (pico, tempo de renderização) e orçamento de TTFB/LCP/INP.
 - [ ] Planejei o mecanismo de invalidação (eventos de escrita → rotas afetadas) e o comportamento em falha de regeneração.
@@ -254,6 +256,7 @@ t3   marcador de Recomendacoes              -> substituído quando o dado lento 
 **Blogs**
 
 - Nenhum blog foi aberto com sucesso (o domínio patterns.dev não resolveu a partir do ambiente de pesquisa). A seção fica vazia em vez de citar fonte não aberta.
+- React, "Critical Security Vulnerability in React Server Components" (03/12/2025) — https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components — embasa: execução remota de código sem autenticação na desserialização das chamadas, inclusive em aplicação sem funções de servidor próprias.
 
 **Sites/guias de referência**
 
@@ -262,3 +265,4 @@ t3   marcador de Recomendacoes              -> substituído quando o dado lento 
 - Documentação de cache e pré-renderização parcial do Next.js — https://nextjs.org/docs/app/getting-started/caching — embasa: casca estática + trechos dinâmicos em fluxo, dado de requisição como marca de dinamismo, leitura de dados fundo na árvore, valores não determinísticos, comportamento para robôs.
 - React, "Server Components" — https://react.dev/reference/rsc/server-components — embasa: componentes executados no build ou na requisição, ausência de hidratação para eles, limitações (sem estado/eventos), composição com componentes de cliente, props serializáveis e promessas, fim de cascatas e de endpoints extras.
 - MDN, "SSR" (glossário) — https://developer.mozilla.org/en-US/docs/Glossary/SSR — embasa: definição de SSR, CSR e SSG, benefícios de acessibilidade, robôs e cascata de requisições, e a observação de que sites estáticos podem ser servidos por CDN.
+- React, "use server" — https://react.dev/reference/rsc/use-server — embasa: funções de servidor são endpoints expostos, com argumentos controlados pelo cliente; validar e autorizar dentro delas.

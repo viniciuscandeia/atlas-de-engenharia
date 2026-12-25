@@ -170,28 +170,41 @@ rotas = [
   rota("*", redirecionar_legado_ou(TelaNaoEncontrado))
 ]
 
-funcao navegar(destino, modo):          // modo: "empilhar" ou "substituir"
-  se nao interno(destino): rejeitar      // sem redirecionamento aberto
-  nav = casar(rotas, destino)
-  // código e dados iniciam juntos, a partir da definição da rota
-  promessas = em_paralelo(
-     nav.cadeia.mapear(r => r.codigo()),                // pais e filhas
-     nav.cadeia.mapear(r => r.dados(contexto(r, destino)))  // independentes
-  )
-  mostrar_pendente()                       // mantém a tela atual visível
-  resultado = aguardar_ou_cancelar(promessas, navegacao_nova_cancela_esta)
-  se resultado.cancelado: retornar
-  salvar_rolagem(historico.entrada_atual)
-  se modo == "empilhar": historico.empilhar(destino)
-  senao: historico.substituir(destino)
-  renderizar(nav.cadeia, resultado)
-  documento.titulo = nav.titulo + " | Aplicação"
-  se nao eh_carga_inicial: mover_foco(titulo_principal)
-  se espera_longa: regiao_viva.anunciar(nav.titulo + " carregada")
-  se origem == "voltar": restaurar_rolagem(historico.entrada_atual) senao rolar_para_topo_ou_ancora(destino)
+entrada_exibida = nulo                   // entrada do histórico cuja tela está visível
 
-ao_voltar_ou_avancar(entrada): navegar(entrada.endereco, modo="substituir sem nova entrada")
-ao_iniciar():                  navegar(endereco_atual, modo="substituir")   // primeira carga
+// modo: "empilhar", "substituir" ou "manter" (voltar e avançar: o navegador já mudou a entrada)
+funcao navegar(destino, modo, entrada_destino = nulo):
+  se nao interno(destino): rejeitar      // sem redirecionamento aberto
+  nav = casar(rotas, destino)            // a rota curinga garante que sempre há resultado
+  desvio = guarda(nav.rota, sessao)      // antes de pedir código e dados
+  se desvio: retornar navegar(desvio, modo == "empilhar" ? "empilhar" : "substituir")
+  se entrada_exibida: salvar_rolagem(entrada_exibida.chave)   // a que sai, não a atual do histórico
+  vez = cancelar_navegacao_pendente_e_abrir_nova()
+  mostrar_pendente()                       // mantém a tela atual visível
+  // código e dados iniciam juntos, a partir da definição da rota
+  resultado = aguardar(em_paralelo(
+     nav.cadeia.mapear(r => r.codigo()),                    // pais e filhas
+     nav.cadeia.mapear(r => r.dados(contexto(r, destino)))  // independentes
+  ), limite = 15s)
+  se vez != navegacao_corrente: retornar   // substituída: a mais nova cuida do indicador e da tela
+  ocultar_pendente()
+
+  se modo == "empilhar":   historico.empilhar(destino)
+  se modo == "substituir": historico.substituir(destino)
+  entrada_exibida = entrada_destino ou historico.entrada_atual
+  // endereço e tela mudam juntos também no erro: recarregar ou "tentar de novo" vale para o destino
+  se resultado.falha == "nao_encontrado": renderizar(nav.rota.nao_encontrado)
+  senao se resultado.falha:               renderizar(nav.rota.erro, tentar_de_novo = () => navegar(destino, "substituir"))
+  senao:                                  renderizar(nav.cadeia, resultado)
+  documento.titulo = titulo_da_tela() + " | Aplicação"
+  se nao eh_carga_inicial: mover_foco(titulo_principal)
+  se espera_longa: regiao_viva.anunciar(titulo_da_tela() + " carregada")
+  se modo == "manter" e rolagem_salva(entrada_exibida.chave): restaurar_rolagem(entrada_exibida.chave)
+  senao: rolar_para_topo_ou_ancora(destino)
+
+// restauração automática de rolagem do navegador desligada; o aviso chega com o endereço já trocado
+ao_voltar_ou_avancar(entrada): navegar(entrada.endereco, "manter", entrada)
+ao_iniciar():                  navegar(endereco_atual, "substituir")   // primeira carga
 
 guarda(rota, sessao):
   se rota.exige_login e nao sessao.autenticada:
@@ -243,3 +256,4 @@ ao_restaurar(estado_salvo): reconstruir_pilha(estado_salvo.pilha); cada tela rec
 - Android Developers, *Create deep links to app content* — https://developer.android.com/training/app-links/deep-linking — embasa: tipos de links profundos, links verificados vs. esquemas personalizados, levar direto ao conteúdo sem telas intermediárias, diálogo de escolha.
 - Android Developers, *Save UI states* — https://developer.android.com/topic/libraries/architecture/saving-states — embasa: encerramento de processo pelo sistema, estado salvo mínimo (identificadores), persistência local para dados complexos, divisão entre memória, estado salvo e armazenamento.
 - Apple Human Interface Guidelines, *Navigation and search* — https://developer.apple.com/design/human-interface-guidelines/navigation-and-search (página aberta, mas o conteúdo retornado foi apenas o título; usada somente como referência de hierarquia, modais e voltar, sem regra dependente dela).
+- MDN, *Window: popstate event* — https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event — embasa: o evento chega com o endereço já trocado; a restauração do estado pelo navegador vem depois dele.
