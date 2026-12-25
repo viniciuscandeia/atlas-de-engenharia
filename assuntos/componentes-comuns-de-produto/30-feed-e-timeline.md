@@ -40,7 +40,7 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 
 **Paginação por cursor.** O feed muda enquanto o leitor rola. Página por número ou deslocamento repete ou pula itens quando entram itens novos no topo, e custa mais a cada página. O cursor aponta *onde continuar*: a chave de ordem do último item entregue (instante mais identificador de desempate), de modo que o próximo bloco é "tudo estritamente anterior a este ponto". Regras gerais de cursor em [apis-e-contratos/09](../apis-e-contratos/09-paginacao.md). No feed híbrido o cursor precisa lembrar a posição em cada fonte, a lista materializada e cada produtor em pull, e por isso é um valor opaco composto, que o servidor monta e interpreta.
 
-**Cronológico versus ranqueado.** O feed cronológico é determinístico, fácil de explicar e de paginar. O ranqueado seleciona candidatos (dos seguidos e, às vezes, de fora do grafo), pontua com sinais do leitor, aplica filtros (visibilidade, duplicatas, diversidade de autor) e mistura outros conteúdos (anúncios, sugestões de quem seguir). Isso muda a arquitetura em três pontos: a ordem não é mais o tempo, então o cursor não pode ser "anterior a um instante"; a pontuação depende do momento da leitura, o que favorece pull ou re-ordenação na leitura sobre candidatos pré-selecionados; e é preciso um caminho cronológico de contingência quando o ranqueador falha. Experimentos controlados com um grupo mantido em ordem cronológica servem como linha de base para medir o efeito real do ranqueamento, inclusive efeitos de amplificação indesejados (ver [07](./07-relevancia-e-avaliacao-de-busca.md) para avaliação de relevância).
+**Cronológico versus ranqueado.** O feed cronológico é determinístico, fácil de explicar e de paginar. O ranqueado seleciona candidatos (dos seguidos e, às vezes, de fora do grafo), filtra o que é barato filtrar, pontua com sinais do leitor, confere os filtros finais (visibilidade, duplicatas, diversidade de autor) e mistura outros conteúdos (anúncios, sugestões de quem seguir). Isso muda a arquitetura em três pontos: a ordem não é mais o tempo, então o cursor não pode ser "anterior a um instante"; a pontuação depende do momento da leitura, o que favorece pull ou re-ordenação na leitura sobre candidatos pré-selecionados; e é preciso um caminho cronológico de contingência quando o ranqueador falha. Experimentos controlados com um grupo mantido em ordem cronológica servem como linha de base para medir o efeito real do ranqueamento, inclusive efeitos de amplificação indesejados (ver [07](./07-relevancia-e-avaliacao-de-busca.md) para avaliação de relevância).
 
 **Invalidação.** O feed materializado é uma cópia de referências; o que o leitor pode ver é decidido por quem o item é, por quem o leitor é e pelo estado atual da relação. Eventos que invalidam entradas: exclusão do item, conta suspensa, bloqueio ou silenciamento, deixar de seguir, mudança de privacidade do produtor. Como a entrada só referencia o item, edição de conteúdo não exige tocar a lista: a hidratação já traz a versão corrente.
 
@@ -86,7 +86,7 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 ### Ranqueamento
 
 24. **DEVE** manter um caminho cronológico funcional, como contingência e como linha de base de medição. Porque: o ranqueador é uma dependência extra que falha, e sem baseline não se sabe se o ranqueamento ajuda.
-25. **DEVE** separar as etapas candidatos, pontuação, filtros e mistura, e aplicar filtros de visibilidade e bloqueio depois da pontuação, sobre a lista final. Porque: pontuação cara não deve ser gasta em item que será removido, e nenhum item bloqueado pode escapar por ter pontuação alta.
+25. **DEVE** separar as etapas candidatos, filtros, pontuação e mistura: filtros baratos de visibilidade e bloqueio **antes** da pontuação, e conferência final de visibilidade sobre a lista pontuada, na hidratação. Porque: pontuação cara não deve ser gasta em item que será removido, e nenhum item bloqueado pode escapar por ter pontuação alta ou por ter mudado no intervalo.
 26. **DEVE** ancorar a paginação de feed ranqueado em lista congelada (identificadores já ordenados, com validade curta) ou em cursor que carregue a pontuação e o desempate, e não em "anterior a um instante". Porque: a pontuação muda entre requisições; sem ancoragem, a rolagem repete ou perde itens.
 27. **DEVERIA** manter um grupo de controle em ordem cronológica ao introduzir ou alterar o ranqueamento e comparar o alcance de conteúdo e de grupos de produtores nos dois braços. Porque: o ranqueamento pode amplificar ou suprimir categorias de conteúdo sem que ninguém tenha decidido isso.
 28. **DEVERIA** declarar na interface quando o feed é ranqueado e oferecer a opção cronológica quando o produto prometer uma ordem. Porque: o leitor que espera ordem de tempo interpreta ranqueamento como item perdido.
@@ -181,8 +181,9 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 ```
 # Publicar: item guardado uma vez; fan-out assíncrono
 publicar(produtor, conteudo):
-    item = armazenar_item(produtor, conteudo, criado_em=agora(), id=novo_id())
-    emitir_evento("item.criado", item.id, produtor)          # durável; a resposta já pode voltar
+    em transação:                                            # item e evento juntos: caixa de saída
+        item = armazenar_item(produtor, conteudo, criado_em=agora(), id=novo_id())
+        gravar_evento_saida("item.criado", item.id, produtor)
     return item.id
 
 # Trabalhador de fan-out (filas separadas por classe do produtor)
@@ -193,26 +194,30 @@ ao_receber("item.criado", id, produtor):
         para cada leitor em bloco:
             inserir_se_ausente(feed[leitor], entrada(id, chave=(criado_em, id)))   # idempotente
             aparar(feed[leitor], teto=800)                   # janela limitada
-    # leitores inativos: não recebem; montam no retorno
+    # leitores inativos: não recebem; ao passar a inativo, o leitor é marcado com feed_vencido
 
 # Ler: une lista materializada e fontes pull, com cursor composto
 ler_feed(leitor, cursor_opaco, tamanho):
     c = decodificar(cursor_opaco) ?? cursor_inicial()        # posição por fonte
-    se feed_ausente(leitor):
-        reconstruir_por_pull(leitor, limite=teto)            # coalesce por leitor
-    fontes = [lista_materializada(leitor)] + fontes_pull(leitor, limite_fontes=50)
-    candidatas = mesclar_por_chave(fontes, apos=c, parar_em=tamanho + 1)
-    candidatas = deduplicar(candidatas)
-    objetos = hidratar_em_lote(candidatas)                   # item, autor, mídia
-    visiveis = [o para o em objetos se visivel(leitor, o)]   # exclusão, bloqueio, privacidade
-    pagina = primeiros(visiveis, tamanho)
-    prox = codificar(posicao_por_fonte(pagina)) se houver_mais(candidatas, tamanho) senão ""
-    return pagina, prox
+    se feed_ausente(leitor) ou feed_vencido(leitor):         # vencido = velho, não vazio
+        marcar_ativo(leitor)                                 # antes: volta a receber o fan-out
+        reconstruir_por_pull(leitor, limite=teto)            # todos os produtores seguidos; coalesce por leitor
+        limpar feed_vencido(leitor)
+    fontes = [lista_materializada(leitor)] + fontes_pull(leitor, limite_fontes=50)   # classes PULL e TRANSICAO
+    pagina = []
+    repetir até TETO_VOLTAS:
+        candidatas = deduplicar(mesclar_por_chave(fontes, apos=c, parar_em=tamanho + 1))
+        para cada o em hidratar_em_lote(candidatas), em ordem, enquanto len(pagina) < tamanho:
+            c = avancar(c, o)                                # última EXAMINADA, visível ou não
+            se visivel(leitor, o): pagina.add(o)             # exclusão, bloqueio, privacidade
+        mais = existe_candidata(fontes, apos=c)
+        se pagina nao vazia ou nao mais: parar
+    return pagina, (codificar(c) se mais senão "")           # página vazia com cursor: o cliente continua
 
 # Seguir e deixar de seguir
 seguir(leitor, produtor):
     gravar_relacao(leitor, produtor)
-    se classe(produtor) == PUSH:
+    se classe(produtor) em {PUSH, TRANSICAO}:
         copiar_recentes(produtor -> feed[leitor], n=20)      # backfill limitado
     # produtor PULL: a leitura já o cobre
 
@@ -223,7 +228,9 @@ deixar_de_seguir(leitor, produtor):
 # Reclassificar produtor (histerese: sobe acima de A, desce abaixo de B, B < A)
 reavaliar(produtor):
     se classe=PUSH e seguidores > A: classe = PULL           # entradas antigas valem; fusão deduplica
-    se classe=PULL e seguidores < B: classe = PUSH; enfileirar_backfill(produtor, recentes=n)
+    se classe=PULL e seguidores < B:
+        classe = TRANSICAO                                   # empurra os novos e a leitura ainda puxa
+        enfileirar_backfill(produtor, recentes=n, ao_concluir = (se classe=TRANSICAO: classe = PUSH))
 ```
 
 ## Referências

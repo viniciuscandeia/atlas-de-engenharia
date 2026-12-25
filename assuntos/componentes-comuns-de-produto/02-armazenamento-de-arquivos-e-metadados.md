@@ -153,7 +153,7 @@ CREATE TABLE arquivo_versao (
   tipo_declarado   TEXT,
   checksum_algo    TEXT,
   checksum_valor   TEXT,
-  estado           TEXT NOT NULL,        -- pendente | disponivel | falhou | excluido
+  estado           TEXT NOT NULL,        -- pendente | disponivel | falhou | excluido | corrompido
   expira_pendente  TIMESTAMP,            -- só para estado 'pendente'
   criado_em        TIMESTAMP NOT NULL
 );
@@ -175,7 +175,8 @@ Fluxo de gravação (pseudocódigo):
 funcao iniciar_envio(usuario, nome, tamanho):
     chave = "i/" + usuario.inquilino + "/" + curto(aleatorio()) + "/" + uuid()
     transacao:
-        v = inserir arquivo_versao(chave, estado='pendente',
+        a = inserir arquivo(...) ou, em nova versão, o arquivo existente
+        v = inserir arquivo_versao(a.id, chave, estado='pendente',
                                    expira_pendente = agora + 24h)
     devolver credencial_de_envio_para(chave), v.id      # ver 03-upload
 
@@ -185,8 +186,10 @@ funcao concluir_envio(versao_id):
     se meta nao existe ou meta.checksum != esperado:
         devolver erro_retentavel
     transacao:
-        atualizar v: estado='disponivel', tamanho, checksum
-        atualizar arquivo.versao_corrente = v.id
+        travar arquivo(v.arquivo_id)
+        atualizar v: estado='disponivel', tamanho, checksum, onde estado='pendente'
+        se afetou 0 linhas: devolver o estado atual     # repetição, falhou ou excluido: não promove
+        se v é mais nova que a versao_corrente: atualizar arquivo.versao_corrente = v.id
 ```
 
 Exclusão (sem transação comum):
@@ -207,12 +210,13 @@ Reconciliação (mark and sweep, periódica):
 funcao reconciliar(idade_minima, dry_run):
     # 1. pendentes vencidos
     para v em versoes onde estado='pendente' e expira_pendente < agora:
-        se objeto existe e checksum confere: promover
-        senao: estado='falhou'                          # objeto, se houver, vira órfão
+        se objeto existe e checksum confere: concluir_envio(v.id)
+        senao: estado='falhou' onde estado='pendente'   # objeto, se houver ou se chegar depois, vira órfão
     # 2. órfãos: objeto sem registro
     para cada pagina de listar_objetos(prefixo):
         candidatos = [o para o em pagina se agora - o.modificado_em > idade_minima]
-        referenciadas = chaves_existentes_no_banco(candidatos)   # lote
+        referenciadas = chaves no banco em estado pendente, disponivel ou corrompido,
+                        ou na fila_remocao               # 'falhou' não protege o objeto
         para o em candidatos se o.chave nao em referenciadas:
             registrar(o); se nao dry_run: apagar_objeto(o.chave)
     # 3. referências pendentes: registro disponível sem objeto
@@ -226,9 +230,11 @@ Endereçamento por conteúdo (variante com dedup):
 
 ```
 chave = "c/" + sha256(conteudo)          # imutável
-inserir_se_ausente(blob_indice(hash, local, tamanho, refs=0))
-refs += 1 por registro de versão que usa o hash
-apagar blob só quando refs = 0 e depois de idade mínima
+ao usar: em transação, com trava da linha do blob: inserir se ausente; refs += 1
+         se marcado para remoção: desmarcar. Se 'removendo' ou ausente: enviar o conteúdo de novo, após a remoção
+ao soltar: em transação, com a mesma trava: refs -= 1; se refs = 0: marcar para remoção em agora + idade mínima
+worker: em transação, com a mesma trava: se marcado, vencido e refs = 0: estado = 'removendo'
+        apagar o objeto; só então apagar a linha
 ```
 
 ## Referências

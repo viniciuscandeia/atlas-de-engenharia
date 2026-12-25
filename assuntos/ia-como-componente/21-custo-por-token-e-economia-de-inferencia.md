@@ -26,7 +26,7 @@ Três fatos estruturam toda a economia:
 2. **Entrada é cobrada a cada chamada.** O modelo não tem memória entre chamadas: a conversa inteira, as instruções, as definições de ferramentas e os documentos recuperados são reenviados e recobrados a cada turno.
 3. **Preços variam em ordens de grandeza entre modelos.** A diferença entre o modelo maior e o menor de uma mesma família, ou entre fornecedores, chega a 10x–100x. Escolher o modelo certo por tarefa é a alavanca de maior retorno.
 
-**Efeito do número de passos.** Um agente repete a chamada a cada passo e cada passo reenvia o histórico acumulado. Com contexto inicial C e crescimento médio g por passo, os tokens de entrada somados em N passos valem aproximadamente `N*C + g*N*(N-1)/2`: crescimento **quadrático** em N. Dobrar o limite de passos mais que dobra o custo. O prefixo estável reaproveitado em cache atenua o termo `N*C`, não o crescimento do histórico.
+**Efeito do número de passos.** Um agente repete a chamada a cada passo e cada passo reenvia o histórico acumulado. Com contexto inicial C e crescimento médio g por passo, os tokens de entrada somados em N passos valem aproximadamente `N*C + g*N*(N-1)/2`: crescimento **quadrático** em N. Dobrar o limite de passos mais que dobra os tokens. Quando o histórico só cresce por acréscimo, o prefixo em cache cobre também o histórico já enviado: cada passo custa cerca de (histórico × preço de leitura) + (acréscimo × preço de escrita). O termo quadrático continua, a uma fração do preço. Reescrever o meio do histórico perde esse desconto dali em diante.
 
 **Unidades de custo.** Custo por token é insumo. As métricas de decisão são:
 
@@ -51,9 +51,9 @@ Três fatos estruturam toda a economia:
 
 **Lote não interativo.** Trabalho sem urgência (avaliações, enriquecimento, classificação em massa, resumos pré-computados) vai por interface assíncrona com janela de conclusão de horas, em troca de desconto relevante (da ordem de metade do preço). Pré-computar offline também troca latência de segundos por consulta de milissegundos.
 
-**Redução de contexto.** Menos tokens de entrada: recuperar menos e melhores trechos, resumir histórico antigo, remover resultados de ferramentas já usados, podar instruções redundantes. Contexto longo também degrada qualidade, então reduzir costuma ajudar nos dois eixos. Ver [05-engenharia-de-prompts-e-de-contexto](./05-engenharia-de-prompts-e-de-contexto.md) e [12-geracao-aumentada-por-recuperacao](./12-geracao-aumentada-por-recuperacao.md).
+**Redução de contexto.** Menos tokens de entrada: recuperar menos e melhores trechos, compactar histórico antigo, remover resultados de ferramentas já usados, podar instruções redundantes. As duas ações sobre o histórico invalidam o prefixo a partir do ponto alterado: faça em degraus raros (regra 21). Contexto longo também degrada qualidade, então reduzir costuma ajudar nos dois eixos. Ver [05-engenharia-de-prompts-e-de-contexto](./05-engenharia-de-prompts-e-de-contexto.md) e [12-geracao-aumentada-por-recuperacao](./12-geracao-aumentada-por-recuperacao.md).
 
-**Limitação de saída.** Teto de tokens de saída por chamada, formato conciso exigido no prompt, saída estruturada em vez de prosa. Um teto baixo demais trunca a resposta: tratar truncamento como falha detectável, não como resposta válida.
+**Limitação de saída.** Teto de tokens de saída por chamada (que inclui o raciocínio interno, quando houver), formato conciso exigido no prompt, saída estruturada em vez de prosa. Um teto baixo demais trunca a resposta: tratar truncamento como falha detectável, não como resposta válida.
 
 **Destilação.** Um modelo menor (aluno) é treinado para imitar as saídas, ou as distribuições de probabilidade, de um modelo maior (professor); no uso corrente com modelos de linguagem, o professor gera rótulos ou respostas sobre uma amostra do tráfego real e o aluno é ajustado nelas. Retorno: custo e latência por chamada muito menores numa tarefa estreita. Preço: custo de geração, curadoria e avaliação do conjunto, manutenção do aluno quando o professor ou a tarefa mudam, perda em casos raros fora da distribuição. Ver [06-escolha-e-adaptacao-de-modelos](./06-escolha-e-adaptacao-de-modelos.md).
 
@@ -63,9 +63,9 @@ Três fatos estruturam toda a economia:
 
 1. **DEVE** medir tokens de entrada, de entrada em cache, de saída e custo por chamada, com tags de usuário, tenant, funcionalidade, versão de prompt e modelo. Porque: sem atribuição não há orçamento, cota nem decisão de otimização; use os números de uso devolvidos pelo provedor, não estimativas locais, e reconcilie com a fatura.
 2. **DEVE** definir métrica de custo por resultado útil, não só por requisição. Porque: modelo barato com taxa de falha alta e repetição custa mais por tarefa concluída.
-3. **DEVE** impor teto duro no laço de agente: máximo de passos, máximo de tokens acumulados e máximo de gasto por tarefa, com parada limpa e erro explícito ao estourar. Porque: o custo cresce de forma quadrática com os passos e um laço sem teto consome o orçamento inteiro.
+3. **DEVE** impor teto duro no laço de agente: máximo de passos, máximo de tokens acumulados e máximo de gasto por tarefa, conferidos **antes** de cada chamada com o pior caso dela, com parada limpa e erro explícito ao estourar. Porque: os tokens crescem de forma quadrática com os passos, e conferir só depois deixa a última chamada passar do teto.
 4. **DEVE** impor limite de saída (tokens) em toda chamada e tratar truncamento como falha. Porque: saída é o token mais caro e a geração sem limite é o vetor típico de gasto inesperado.
-5. **DEVE** aplicar cota por usuário e por tenant (tokens ou custo por janela) na borda, antes da chamada ao modelo, com resposta definida ao exceder (recusar, degradar para modelo menor, enfileirar). Porque: um único usuário abusivo ou um erro de cliente em repetição pode esgotar o orçamento de todos. Mecanismo de cota em [multi-tenancy](../multi-tenancy/).
+5. **DEVE** aplicar cota por usuário e por tenant (tokens ou custo por janela) na borda, antes da chamada ao modelo: reservar o máximo estimado em operação atômica e liquidar pelo gasto real em todos os retornos, inclusive falha. Definir a resposta ao exceder (recusar, degradar para modelo menor, enfileirar). Porque: ler o gasto e somar depois deixa pedidos simultâneos passarem juntos, e falha não cobrada torna a repetição grátis. Mecanismo de cota em [multi-tenancy](../multi-tenancy/).
 6. **DEVE** ter orçamento global com alerta em limiares (por exemplo 50%, 80%) e corte automático ou degradação no teto, e chave de emergência (kill switch) por funcionalidade. Porque: alerta sozinho chega tarde; a detecção por fatura mensal é falha de controle.
 7. **DEVE** ordenar o prompt com conteúdo estável no início e variável no fim, e manter o prefixo estável byte a byte (sem data, identificador nem ordem instável de ferramentas no prefixo). Porque: qualquer mudança no prefixo invalida o reaproveitamento e o custo volta ao preço cheio.
 8. **DEVE** medir a taxa de acerto do reaproveitamento de prefixo (tokens lidos de cache sobre tokens totais de entrada) e alertar quando cair. Porque: uma alteração inocente do prompt pode zerar o benefício sem erro visível.
@@ -75,12 +75,14 @@ Três fatos estruturam toda a economia:
 12. **DEVERIA** rotear por tarefa: tarefas simples (classificação, extração, reescrita curta) para modelo pequeno, tarefas de raciocínio longo para o maior, com avaliação offline por classe de tarefa. Porque: a diferença de preço entre modelos é a maior alavanca e a qualidade necessária varia por tarefa.
 13. **DEVERIA** usar cascata só com avaliador de confiança validado em conjunto rotulado, registrar taxa de escalada e custo médio por resultado. Porque: avaliador ruim aceita respostas erradas baratas ou escala tudo e soma o custo dos dois modelos.
 14. **DEVERIA** mandar para processamento em lote todo trabalho sem usuário esperando (avaliações, enriquecimento, indexação, relatórios). Porque: desconto grande e sem pressão de limite de taxa interativo.
-15. **DEVERIA** reduzir contexto antes de trocar de modelo: menos trechos recuperados, histórico resumido, resultados de ferramentas descartados após o uso. Porque: corta custo, latência e ruído sem mexer no modelo.
+15. **DEVERIA** reduzir contexto antes de trocar de modelo: menos trechos recuperados, resultados de ferramentas já enxutos ao entrar no histórico, compactação conforme a regra 21. Porque: corta custo, latência e ruído sem mexer no modelo.
 16. **DEVERIA** considerar destilação ou ajuste de modelo pequeno quando uma tarefa estreita tem volume alto e estável, conjunto de avaliação pronto e modelo grande comprovadamente acima do necessário. Porque: o custo por chamada cai ordens de grandeza e a latência melhora.
 17. **DEVERIA** propagar identificador de atribuição (usuário, tenant, funcionalidade, tarefa) por todas as chamadas de um agente ou fluxo, inclusive subagentes. Porque: custo de subchamadas sem etiqueta aparece como "outros" e não pode ser cortado.
 18. **EVITAR** otimizar custo sem avaliação de qualidade do mesmo conjunto antes e depois. Porque: toda alavanca (modelo menor, contexto menor, cache) degrada alguma coisa; sem medida a regressão é descoberta pelo usuário. Ver [08-avaliacao-de-sistemas-de-ia](./08-avaliacao-de-sistemas-de-ia.md).
 19. **EVITAR** repetir automaticamente chamadas falhas sem teto e sem espaçamento. Porque: repetição cega multiplica o custo exatamente quando o sistema está degradado; ver [20-fallback-roteamento-e-confiabilidade-de-inferencia](./20-fallback-roteamento-e-confiabilidade-de-inferencia.md).
 20. **EVITAR** decidir pelo preço de tabela por token isolado. Porque: o custo real inclui tokens de raciocínio interno cobrados como saída, tokens de ferramentas, repetições por falha e a fração acertada do cache.
+21. **DEVERIA** compactar o histórico em degraus raros, ao cruzar um limiar da janela, e não a cada passo. Porque: cada compactação relê a preço cheio o que vem depois do ponto alterado; só compensa se ainda houver muitos passos pela frente.
+22. **DEVERIA** ajustar o esforço de raciocínio por classe de tarefa, com avaliação, e estimar custo com os tokens de raciocínio medidos. Porque: eles são cobrados como saída e podem superar várias vezes a resposta visível.
 
 ## Decisões
 
@@ -93,7 +95,7 @@ Três fatos estruturam toda a economia:
 | Tráfego misto, com grande fração de tarefas fáceis | Roteador por classe de tarefa ou cascata com avaliador validado | Modelo único; reavaliar quando o tráfego mudar |
 | Nenhum humano esperando a resposta | Lote assíncrono | Interativo; reduzir contexto e saída |
 | Tarefa estreita, volume alto e estável, conjunto de avaliação pronto | Destilar ou ajustar modelo pequeno | Modelo grande com prompt melhor |
-| Custo domina por contexto longo | Reduzir contexto, resumir histórico, recuperar menos | Considerar modelo com preço de entrada menor |
+| Custo domina por contexto longo | Recuperar menos; compactar histórico em degraus raros | Considerar modelo com preço de entrada menor |
 | Agente com custo imprevisível | Teto de passos, de tokens e de gasto por tarefa; modelo menor nos passos de rotina | Fluxo fixo (sem laço) quando os passos são conhecidos |
 | Volume alto, estável, previsível e modelo aberto basta | Avaliar operar o próprio modelo (custo total incluindo operação e ociosidade) | Pagar por token |
 | Usuário ou tenant excede a cota | Recusar com mensagem clara, ou degradar para modelo menor, ou enfileirar para lote | Se for cliente pagante, alertar o responsável da conta antes de cortar |
@@ -109,7 +111,7 @@ Três fatos estruturam toda a economia:
 
 - [ ] Estimar tokens de entrada e saída por requisição típica, p95 e pior caso, para cada funcionalidade.
 - [ ] Calcular custo por requisição, por usuário ativo por mês e por resultado útil; comparar com a receita ou o valor da funcionalidade.
-- [ ] Para agentes, modelar custo em função do número de passos (crescimento quadrático) e fixar o teto de passos e de gasto.
+- [ ] Para agentes, modelar custo em função do número de passos (tokens crescem de forma quadrática; separe leitura de cache, escrita e entrada nova) e fixar o teto de passos e de gasto.
 - [ ] Escolher o modelo por classe de tarefa com avaliação, não por preferência.
 - [ ] Definir ordem do prompt com prefixo estável e identificar o que fica no final.
 - [ ] Definir limites de saída por chamada e comportamento no truncamento.
@@ -126,7 +128,7 @@ Três fatos estruturam toda a economia:
 - [ ] Cache de resposta: chave inclui versão de prompt, modelo, parâmetros e escopo de tenant; só guarda respostas validadas.
 - [ ] Cache semântico: limiar calibrado com pares reais, taxa de falso acerto medida, domínio de baixo risco.
 - [ ] Cascata ou roteador: avaliador validado, taxa de escalada e custo por resultado registrados.
-- [ ] Cota por usuário e tenant aplicada antes da chamada; comportamento ao exceder definido e testado.
+- [ ] Cota por usuário e tenant reservada antes da chamada e liquidada em todo retorno, inclusive erro; testada com pedidos simultâneos e com falha repetida.
 - [ ] Alerta de orçamento e kill switch existem e foram exercitados.
 - [ ] Custo atribuído por usuário, tenant, funcionalidade e versão; reconciliado com a fatura do provedor.
 - [ ] Repetição de chamadas falhas tem teto e espaçamento.
@@ -159,48 +161,51 @@ Pipeline de chamada com atribuição, cota, cache, roteamento, teto e registro d
 
 ```
 função responder(req):                       # req: usuário, tenant, funcionalidade, entrada
-  ctx = {usuario, tenant, funcionalidade, tarefa_id = novo_id(), versão_prompt}
+  ctx = {usuario, tenant, funcionalidade, tarefa_id = novo_id(), versão_prompt, gasto = 0}
+  se kill_switch(funcionalidade): devolver erro(INDISPONÍVEL_TEMPORARIAMENTE)
 
-  # 1. cota e orçamento antes de qualquer custo
-  se gasto_janela(tenant) + estimativa_máxima(req) > cota(tenant):
-      devolver erro(COTA_EXCEDIDA) ou degradar(modelo_pequeno) ou enfileirar_lote(req)
-  se kill_switch(funcionalidade) ou gasto_global_hoje() >= orçamento_dia:
-      devolver erro(INDISPONÍVEL_TEMPORARIAMENTE)
+  # 1. cache exato; cacheável = resposta sem dado do usuário nem contexto filtrado pela permissão dele
+  # (se depender do usuário, inclua o id dele na chave); a chave usa a política de roteamento, não o modelo sorteado
+  chave = hash(normalizar(req.entrada), versão_prompt, versão_roteamento, parâmetros, tenant)
+  se cacheável(funcionalidade) e (r = cache.ler(chave)):
+      registrar(ctx, custo=0, origem="cache"); devolver r
 
-  # 2. cache exato (só para classes cacheáveis)
-  se cacheável(funcionalidade):
-      chave = hash(normalizar(req.entrada), versão_prompt, modelo, parâmetros, tenant)
-      se r = cache.ler(chave): registrar(ctx, custo=0, origem="cache"); devolver r
+  # 2. reserva atômica nas cotas do usuário, do tenant e do dia; todas ou nenhuma
+  reserva = reservar([usuario, tenant, global_do_dia], MAX_GASTO_TAREFA, id = ctx.tarefa_id)
+  se reserva == nulo:
+      devolver erro(COTA_EXCEDIDA) ou enfileirar_lote(req)     # modelo menor só com reserva menor própria
+  útil = falso
+  tente:
+      resp = executar_tarefa(req, ctx)
+      se resp.ok e cacheável(funcionalidade): cache.gravar(chave, resp, ttl)
+      útil = resp.ok; devolver resp
+  finalmente:                                 # sucesso, erro ou limite: tudo é cobrado
+      liquidar(reserva, ctx.gasto)            # idempotente; processo morto é liquidado pelo uso registrado
+      registrar_resultado(ctx, útil, ctx.gasto)
 
-  # 3. montagem com prefixo estável
-  prompt = [ instruções_fixas, definições_ferramentas_ordenadas, exemplos_fixos ]   # prefixo
-         + [ contexto_recuperado_reduzido(req), histórico_resumido(req) ]
-         + [ req.entrada ]                                                         # variável
-
-  # 4. roteamento por classe de tarefa
+função executar_tarefa(req, ctx):
   modelo = roteador.escolher(classificar(req))          # pequeno por padrão
+  prompt = [ instruções_fixas, definições_ferramentas_ordenadas, exemplos_fixos ]   # prefixo estável
+         + histórico(req)                                # só por acréscimo; compactado ao cruzar o limiar
+         + [ contexto_recuperado(req), req.entrada ]     # novo neste turno, no fim
 
-  # 5. laço com tetos duros
-  gasto = 0; passos = 0
-  enquanto verdadeiro:
-      se passos >= MAX_PASSOS ou gasto >= MAX_GASTO_TAREFA:
-          devolver erro(LIMITE_DE_TAREFA)
-      resp = chamar(modelo, prompt, max_saída=LIMITE_SAÍDA)
-      gasto += custo(resp.uso)                          # uso devolvido pelo provedor
-      registrar_uso(ctx, passos, modelo, resp.uso)      # entrada, entrada_em_cache, saída
-      passos += 1
+  para passo em 1..MAX_PASSOS:
+      saldo = MAX_GASTO_TAREFA - ctx.gasto - custo_entrada(modelo, prompt)    # a preço cheio: pior caso
+      max_saída = min(LIMITE_SAÍDA, saldo / preço_saída(modelo))              # inclui raciocínio
+      se max_saída < SAÍDA_MÍNIMA: devolver erro(LIMITE_DE_TAREFA)
+      resp = chamar(modelo, prompt, max_saída)
+      ctx.gasto += custo(resp.uso) se resp.uso existe senão pior_caso(modelo, prompt, max_saída)
+      registrar_uso(ctx, passo, modelo, resp.uso)       # entrada, cache lido e escrito, raciocínio, saída
+      se resp.falhou:   devolver erro(resp.classe)      # retentativa e troca de provedor no tópico 20
       se resp.truncada: devolver erro(SAÍDA_TRUNCADA)
       se resp.pede_ferramenta:
-          prompt += resultado_ferramenta_resumido(executar(resp))
+          prompt += resp.blocos + resultado_enxuto(executar(resp))           # acréscimo, sem reescrever
           continuar
-      # 6. cascata opcional
+      # cascata opcional: a próxima volta confere de novo o teto, com o preço do modelo maior
       se modelo != modelo_grande e confiança(resp) < LIMIAR:
           modelo = próximo_modelo(modelo); continuar
-      parar
-
-  se validar(resp) e cacheável(funcionalidade): cache.gravar(chave, resp, ttl)
-  somar_gasto(tenant, gasto); registrar_resultado(ctx, útil=validar(resp), gasto)
-  devolver resp
+      devolver ok(resp) se validar(resp) senão erro(SAÍDA_INVÁLIDA)
+  devolver erro(LIMITE_DE_TAREFA)
 ```
 
 Métricas derivadas a publicar: custo por requisição (p50, p95), por usuário e tenant por período, por funcionalidade, por resultado útil; taxa de acerto de prefixo e de cache; taxa de escalada da cascata; taxa de truncamento; gasto contra orçamento. Ver [23-observabilidade-de-aplicacoes-de-ia](./23-observabilidade-de-aplicacoes-de-ia.md).

@@ -61,13 +61,13 @@ O que este tópico não cobre: operação e dimensionamento do broker ou das fil
 
 ### Reprocessamento e mudança de lógica
 
-17. **DEVE** reprocessar o histórico por **implantação lado a lado**: iniciar uma segunda instância do job com a lógica nova, lendo o log desde o ponto desejado, escrevendo em destino separado; trocar o consumo quando ela alcançar o fim; descartar a instância e o destino antigos. Porque: a instância antiga continua servindo sem interrupção e a troca é reversível.
+17. **DEVE** reprocessar o histórico por **implantação lado a lado**: iniciar uma segunda instância do job com a lógica nova, lendo o log desde o ponto desejado, escrevendo em destino separado, com grupo de consumo, identificadores de transação e armazenamento de checkpoint próprios; trocar o consumo quando ela alcançar o fim; descartar a instância e o destino antigos. Porque: a instância antiga continua servindo sem interrupção e a troca é reversível; com identidade compartilhada, as duas dividem partições ou derrubam as transações uma da outra.
 18. **DEVE** isolar o destino do reprocessamento (tabela, partição ou versão da saída próprios) e trocar por **troca atômica** de ponteiro, não por sobrescrita incremental. Porque: leitores veem ou a versão antiga completa ou a nova completa, nunca uma mistura.
 19. **DEVE** limitar a taxa de leitura e de escrita do reprocessamento (ou dar a ele cota própria) quando compartilha broker, banco ou sistema servidor com a produção. Porque: a repetição lê o log à velocidade máxima e pode saturar o transporte e o destino, degradando quem está online.
 20. **DEVERIA** dar à instância de reprocessamento paralelismo maior que o da operação normal. Porque: o reprocessamento é limitado por vazão, e a instância é descartável.
 21. **DEVE** planejar capacidade para o período de sobreposição: o dobro de armazenamento de saída e de leitura do log durante a repetição. Porque: as duas versões coexistem até a troca.
 22. **DEVERIA** usar o mesmo código para o fluxo contínuo e para a repetição, mudando só a origem e a taxa de leitura. Porque: manter dois códigos (lote e fluxo) para o mesmo cálculo é a fonte clássica de divergência; ver [14](./14-unificacao-de-lote-e-stream.md) e [07](./07-backfill-e-reprocessamento.md).
-23. **DEVE** tratar reprocessamento de poucas horas (bug recente) como **rebobinar a posição de leitura** com a lógica corrigida, e só com saída idempotente. Porque: sem idempotência, o rebobinar duplica o que foi corretamente entregue.
+23. **DEVE** tratar reprocessamento de poucas horas (bug recente) como **restaurar estado e posição juntos**, do mesmo checkpoint ou ponto de salvamento anterior ao bug, com a lógica corrigida, estado compatível e saída idempotente. Voltar só a posição de leitura serve apenas a job sem estado. Sem ponto anterior ao bug, implantar lado a lado (regra 17). Porque: posição antiga com estado atual soma os mesmos eventos de novo e mantém o erro já acumulado; sem idempotência, a repetição duplica o que foi corretamente entregue.
 
 ### Sinais de que o job não acompanha
 
@@ -88,7 +88,7 @@ O que este tópico não cobre: operação e dimensionamento do broker ou das fil
 
 29. **DEVE** dimensionar pela taxa de pico sustentada, com folga para recuperar atraso acumulado (a taxa de processamento precisa exceder a de entrada para o atraso diminuir). Porque: um job exatamente na capacidade nunca recupera o atraso após uma parada.
 30. **DEVE** escalar com troca de paralelismo por ponto de salvamento (ou por reinício automático a partir do último checkpoint, quando a plataforma suporta), sempre dentro do teto do paralelismo máximo. Porque: o estado é redistribuído pelos grupos de chaves; passar do teto exige reconstrução.
-31. **DEVE** respeitar o paralelismo da entrada: instâncias além do número de partições de leitura ficam ociosas. Porque: o paralelismo útil da fonte é limitado pelo particionamento do log.
+31. **DEVE** limitar o paralelismo dos operadores **de leitura** ao número de partições da entrada; instâncias de leitura além dele ficam ociosas. Operadores depois de uma redistribuição por chave podem ter paralelismo maior. Porque: o particionamento do log limita só a leitura, não o processamento seguinte.
 32. **DEVERIA** automatizar o escalonamento apenas com histerese (janela de estabilização e intervalo mínimo entre mudanças) e com limites mínimo e máximo. Porque: cada mudança reinicia o job e reprocessa desde o último checkpoint; oscilar custa mais que o atraso evitado.
 33. **DEVERIA** escolher o armazenamento de estado pelo tamanho e pelo padrão de acesso: estado que cabe em memória favorece latência; estado maior que a memória exige armazenamento local em disco com checkpoints incrementais. Porque: estado grande em memória causa pausas e perda de instância por falta de memória.
 34. **DEVE** tratar o intervalo de checkpoint como objetivo de recuperação: é o máximo de dado reprocessado após falha e, em saídas transacionais, o atraso até o resultado ficar visível. Porque: intervalo curto aumenta custo, longo aumenta perda de tempo na recuperação e latência de visibilidade.
@@ -101,7 +101,7 @@ O que este tópico não cobre: operação e dimensionamento do broker ou das fil
 38. **DEVE** tratar falha **transitória** (dependência externa indisponível) por reexecução limitada com recuo progressivo, e só depois por quarentena. **EVITAR** descartar por falha transitória. Porque: perde dado válido por um problema temporário.
 39. **DEVE** parar o job (falha visível) quando a taxa de registros inválidos passa de um limiar. Porque: taxa alta indica mudança de contrato do produtor ou defeito do job, não ruído; seguir adiante despeja o fluxo inteiro na quarentena (ver [19](./19-contratos-de-dados.md)).
 40. **DEVE** medir e alertar o volume e a idade da quarentena. Porque: quarentena sem dono vira descarte permanente disfarçado.
-41. **DEVERIA** prever o caminho de **reinjeção**: após corrigir a causa, reprocessar os registros da quarentena por um job ou etapa dedicada, com a mesma lógica, para a mesma saída, sem duplicar. A política geral de qualidade está em [16](./16-qualidade-de-dados.md).
+41. **DEVERIA** prever o caminho de **reinjeção**: após corrigir a causa, reprocessar os registros da quarentena por um job ou etapa dedicada, com a mesma lógica, para a mesma saída, sem duplicar: a mesma deduplicação e a mesma guarda de versão do fluxo principal valem, para que o registro antigo não sobrescreva um mais novo. A política geral de qualidade está em [16](./16-qualidade-de-dados.md).
 42. **EVITAR** desviar para quarentena dentro de operador com estado de modo que o estado já tenha sido alterado parcialmente. Porque: o registro rejeitado deixa efeito colateral no estado; validar na entrada do job, antes de qualquer operador com estado.
 
 ### Recuperação após perda de estado
@@ -121,7 +121,7 @@ O que este tópico não cobre: operação e dimensionamento do broker ou das fil
 | Tipo de valor alterado sem regra de resolução | Programa offline que reescreve o estado | Reconstruir do log |
 | Chave do estado ou semântica da agregação mudou | Reprocessar lado a lado desde o log | Semear estado de armazenamento de lote se o log expirou |
 | Log cobre o intervalo a recalcular | Instância lado a lado lendo o log, destino novo, troca atômica | Carga em lote do histórico + log para o recente (ver [07](./07-backfill-e-reprocessamento.md)) |
-| Bug recente, saída idempotente | Rebobinar leitura com lógica corrigida, na mesma instância | Lado a lado com destino novo |
+| Bug recente, saída idempotente, e há checkpoint ou ponto de salvamento anterior a ele | Restaurar estado e posição desse ponto com a lógica corrigida | Lado a lado com destino novo |
 | Reprocessamento disputa recurso com produção | Limitar taxa e dar cota própria | Janela de baixa carga |
 | Atraso cresce, operador ocupado | Aumentar paralelismo (dentro do teto) ou tratar chave quente | Seguir a contrapressão até o destino |
 | Contrapressão nasce no destino | Escalar ou otimizar o destino, agrupar escritas | Escalar o job apenas se o gargalo for o operador |
@@ -175,7 +175,7 @@ O que este tópico não cobre: operação e dimensionamento do broker ou das fil
 | Job reinicia em laço sempre no mesmo ponto | Registro venenoso sem política de falha; quarentena por conteúdo e limiar de parada |
 | Quarentena cresce sem ninguém olhar | Dono, alerta de volume e idade, rotina de reinjeção |
 | Atraso crescendo e a resposta é "dobrar paralelismo" sem efeito | Seguir a contrapressão até o primeiro operador ocupado; pode ser o destino ou uma chave quente |
-| Instâncias ociosas após escalar | Paralelismo acima do número de partições da entrada |
+| Instâncias ociosas após escalar | Paralelismo da leitura acima do número de partições da entrada; aumentar só o dos operadores após a redistribuição |
 | Escala oscilando, job reiniciando várias vezes por hora | Janela de estabilização, intervalo mínimo e limites no escalonador |
 | Impossível escalar além de certo ponto | Paralelismo máximo baixo fixado no início; reconstruir o estado com teto maior |
 | Reprocessamento derruba banco ou broker de produção | Limitar taxa, cota própria, destino isolado |
@@ -211,7 +211,9 @@ job_v2.iniciar(a_partir_de=ponto)
 manter(ponto) ate job_v2 estavel por 24h
 
 # Mudanca 2: semantica mudou -> reprocessar lado a lado
-job_v3 = job(logica="valido_v2", saida="pedidos_hora@v3", paralelismo=4 * normal)
+job_v3 = job(logica="valido_v2", saida="pedidos_hora@v3",
+             grupo_consumo="pedidos_hora_v3", prefixo_transacao="v3", checkpoints="ckpt/v3",
+             paralelismo_leitura=n_particoes(log), paralelismo_calculo=4 * normal)
 job_v3.ler(log, desde=inicio_do_periodo, taxa_maxima=cota_reprocessamento)
 esperar ate job_v3.atraso_em_tempo < 1 minuto
 consumidores.trocar_ponteiro("pedidos_hora", de="@v2", para="@v3")   # atomico
@@ -242,6 +244,7 @@ se checkpoint.alinhamento.longo:                       tratar_contrapressao
 
 **Sites/guias de referência**
 
+- Apache Flink, *Apache Kafka Connector* — https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/ — embasa: prefixo de transação único por aplicação, para que jobs paralelos não interfiram nas transações um do outro.
 - Apache Flink, *Savepoints* — https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/savepoints/ — embasa: identidade de operador, parada com ponto de salvamento, formatos canônico e nativo, descarte de estado não restaurado, mudança de paralelismo, modos de reivindicação, caveat de pontos intermediários.
 - Apache Flink, *Upgrading Applications and Flink Versions* — https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/ — embasa: procedimento de atualização, compatibilidade de mudanças de operador, plano compilado em SQL, matriz de compatibilidade entre versões, efeitos colaterais externos e posição inicial de leitura.
 - Apache Flink, *State Schema Evolution* — https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/serialization/schema_evolution/ — embasa: tipos com suporte a evolução, regras de campo acrescentado e removido, proibição de evoluir chave, serialização genérica que não evolui, migração por restauração.

@@ -38,13 +38,13 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 ## Regras
 
 1. **DEVE** tratar todo conjunto de dados consumido por outro time como produto com contrato. Porque: dependência não declarada vira quebra silenciosa.
-2. **DEVE** declarar dono (time, não pessoa) e canal de suporte em cada contrato. Porque: sem dono, ninguém responde pela quebra nem aprova a mudança.
+2. **DEVE** declarar dono e canal de suporte em cada contrato. O dono é uma unidade (time) com papel resolvível para uma pessoa no diretório; nunca só uma pessoa, nunca só um nome de equipe ([21](./21-catalogo-metadados-e-propriedade-de-dados.md)). Porque: sem dono, ninguém responde pela quebra nem aprova a mudança.
 3. **DEVE** incluir no contrato schema, semântica, chaves, granularidade, qualidade, atualidade, classificação e política de mudança. Porque: schema isolado não protege contra mudança de significado.
 4. **DEVE** guardar o contrato em arquivo versionado no repositório do produtor, revisado por pull request. Porque: o contrato muda junto com o código que o cumpre e precisa de histórico e revisão.
 5. **DEVE** definir granularidade explicitamente ("uma linha por pedido por versão") e a chave que a identifica. Porque: granularidade ambígua causa junções que duplicam linhas.
 6. **DEVE** impor o contrato no produtor, na esteira de mudança, antes da implantação: o build falha se a mudança for incompatível com a versão vigente. Porque: detectar no consumidor é detectar tarde, depois do dano.
 7. **DEVE** validar em tempo de execução, na publicação, que os dados efetivos cumprem o contrato (tipos, obrigatórios, regras de qualidade). Porque: verificação estática do schema não pega dado inválido nem atraso.
-8. **DEVE** classificar como incompatível: remover campo, renomear campo, mudar tipo, tornar opcional em obrigatório, estreitar domínio de valores, mudar significado, unidade, granularidade ou chave. Porque: todas quebram quem lê, mesmo sem mudar a forma.
+8. **DEVE** classificar como incompatível: remover campo, renomear campo, mudar tipo, tornar opcional um campo sempre preenchido, ampliar o domínio de valores (salvo enumeração declarada aberta) ou estreitá-lo, afrouxar ou remover regra de qualidade ou nível de serviço, mudar significado, unidade, granularidade ou chave. Tornar obrigatório um opcional só é incompatível se o histórico já publicado tem linhas sem o valor. Porque: conjunto de dados é **saída**, e quem lê depende do que era garantido: valor novo cai fora da ramificação dele, e filtro por valor retirado passa a devolver zero linhas ([compatibilidade de contratos](../apis-e-contratos/14-compatibilidade-e-evolucao-de-schema.md)).
 9. **DEVE** tratar mudança de semântica como incompatível mesmo quando o schema não muda, e exigir nova versão major. Porque: a ferramenta não detecta, então o processo de revisão deve.
 10. **DEVE** versionar com versão major para mudança incompatível; mudança compatível (campo opcional novo) mantém a major. Porque: o número informa o risco ao consumidor.
 11. **DEVE** manter a versão anterior publicada em paralelo durante a janela de migração, com data de fim de suporte declarada. Porque: consumidores desconhecidos precisam de tempo e de aviso.
@@ -72,7 +72,7 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 | Produtor é um sistema operacional com modelo interno instável | Exponha interface publicada (saída dedicada ou evento de domínio) coberta por contrato | Se só há extração direta de tabelas, contrato cobre a camada bruta e o time analítico absorve a mudança em camada tratada |
 | Poucos consumidores conhecidos e o produtor os alcança | Contrato dirigido pelo produtor, validado com consumidores | Muitos ou anônimos: contrato do produtor com política de versão e leitor tolerante |
 | Consumidores com necessidades distintas e identificáveis | Contratos dirigidos pelo consumidor, reexecutados na esteira do produtor | Contrato único do produtor |
-| Mudança é aditiva (campo opcional novo, regra mais frouxa) | Publique como minor/patch, aviso informativo | Se remove, renomeia, muda tipo, significado, unidade ou granularidade: nova major |
+| Mudança é aditiva (campo opcional novo) ou aperta garantia que os dados já cumprem | Publique como minor/patch, aviso informativo | Se remove, renomeia, muda tipo, significado, unidade ou granularidade, muda o domínio de valores ou afrouxa garantia: nova major |
 | Nova major é necessária | Publique em paralelo, anuncie prazo, migre consumidores, depreque a antiga | Se impossível manter duas versões, negocie janela de corte com todos os consumidores listados |
 | Dado violou regra de qualidade grave | Bloqueie publicação e quarente o lote | Regra leve: publique com alerta e registre |
 | Consumidor não lê o campo que o produtor quer mudar | Mude com aviso curto, confirmando por medição de uso | Se o uso é desconhecido, trate como se fosse usado |
@@ -100,7 +100,7 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 
 **Ao revisar**
 
-- [ ] A mudança proposta altera tipo, nome, obrigatoriedade, domínio, unidade, significado, granularidade ou chave? Se sim, é major.
+- [ ] A mudança proposta altera tipo, nome, unidade, significado, granularidade ou chave, deixa opcional o que era sempre preenchido, muda o domínio de valores ou afrouxa regra ou nível de serviço? Se sim, é major.
 - [ ] A mudança de semântica foi comunicada mesmo sem mudar o schema?
 - [ ] A verificação automática de compatibilidade falha em mudança incompatível?
 - [ ] A versão antiga continua disponível até o fim de suporte declarado?
@@ -122,7 +122,7 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 | Versão antiga desligada sem saber quem usa | Medir uso, listar consumidores, prazo e aviso antes do corte |
 | Contratos de consumidores mortos bloqueiam releases | Expiração e revisão periódica dos contratos |
 | Contrato dirigido pelo consumidor com campos que ele nunca lê | Restringir expectativas ao subconjunto realmente usado |
-| Dono é uma pessoa que saiu da empresa | Dono é um time; revisar propriedade a cada reorganização |
+| Dono é uma pessoa que saiu da empresa | Dono é um time com papel resolvível para uma pessoa; revisar propriedade a cada reorganização |
 | Dados "ouro" certificados centralmente como única garantia | Contrato por produto, de responsabilidade do domínio produtor |
 | Verificação só no consumidor | Mover a verificação para o produtor e manter a do consumidor como segunda barreira |
 | Registro de schemas verde, mas dados errados | Complementar com regras de qualidade e semântica no contrato |
@@ -159,17 +159,19 @@ contrato:
       tipo: instante_utc
       obrigatorio: true
   qualidade:
-    - regra: unicidade(id_pedido)           severidade: bloqueia
-    - regra: valor_total >= 0               severidade: bloqueia
-    - regra: nulos(id_cliente) == 0         severidade: alerta
+    - regra: unicidade(id_pedido)           severidade: bloqueante
+    - regra: valor_total >= 0               severidade: bloqueante
+    - regra: nulos(id_cliente) == 0         severidade: bloqueante   # o campo é obrigatório
     - regra: volume_diario entre 50% e 200% da média de 28 dias   severidade: alerta
   niveis_de_servico:
     atualidade_maxima: 2h
     disponivel_ate: "06:00 UTC"
     retencao: 5 anos
   mudanca:
-    compativel: [campo_opcional_novo, regra_mais_frouxa]
-    incompativel: [remover, renomear, mudar_tipo, mudar_unidade, estreitar_dominio, mudar_granularidade, mudar_chave]
+    compativel: [campo_opcional_novo, regra_mais_estrita_que_o_historico_ja_cumpre]
+    incompativel: [remover, renomear, mudar_tipo, mudar_unidade, mudar_significado,
+                   mudar_granularidade, mudar_chave, obrigatorio_para_opcional, ampliar_dominio, estreitar_dominio,
+                   afrouxar_regra, afrouxar_nivel_de_servico, regra_mais_estrita_que_o_historico_viola]
     aviso_minimo_para_depreciar: 90 dias
 ```
 

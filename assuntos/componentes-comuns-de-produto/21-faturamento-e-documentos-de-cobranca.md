@@ -46,7 +46,7 @@ Fora do escopo, com ponteiros: arredondamento e distribuição de centavos e ide
 9. **DEVE** copiar para a fatura, na finalização, todos os dados de parte e de contexto fiscal: dados do emissor, dados legais do cliente, identificadores fiscais, endereço de cobrança e de prestação, condição de isenção, moeda, taxas de câmbio usadas, regras de imposto aplicadas e rótulos/descrições das linhas. Porque: o cadastro muda; a fatura não pode mudar.
 10. **DEVE** gravar em cada linha o preço unitário, a quantidade, o período coberto, a origem (assinatura, uso, ajuste manual) e o identificador da regra de preço aplicada, mas **não** depender de lookup no catálogo para reconstruí-la. Porque: preços do catálogo mudam e auditoria precisa explicar o valor sem reexecutar o motor.
 11. **DEVE** tornar o ciclo de faturamento idempotente: cada (assinatura ou conta, período faturado, tipo de linha) só pode gerar linha em no máximo uma fatura não anulada, garantido por chave natural única no banco, e não por "verificar antes de inserir". Porque: reexecução após falha parcial não pode cobrar em dobro.
-12. **DEVE** particionar o ciclo em unidades independentes (uma fatura por conta e período, uma transação por unidade), com estado de execução persistido (pendente, processada, falha) e reexecução que só toca as pendentes e as falhas. Porque: uma conta com dado ruim não pode bloquear nem desfazer as demais.
+12. **DEVE** particionar o ciclo em unidades independentes (uma fatura por conta e período, uma transação por unidade), com estado de execução persistido (pendente, rascunho criado, falha, concluída), e marcar a unidade como concluída **somente depois** da finalização confirmada. A reexecução pega tudo o que não está concluído e retoma o rascunho existente pela chave do ciclo, sem recalcular. Porque: uma conta com dado ruim não pode bloquear nem desfazer as demais, e unidade concluída antes da emissão deixa rascunho que ninguém emite nem cobra.
 13. **DEVE** separar "gerar fatura" de "cobrar": a coleta é disparada por evento de fatura emitida e tem sua própria chave de idempotência ([22](./22-coleta-de-pagamentos-e-inadimplencia.md)). Porque: falha de cobrança não deve exigir regerar fatura e regerar fatura não deve recobrar.
 14. **DEVE** calcular impostos **na finalização** (ou imediatamente antes) com a data de fato gerador, e gravar por linha: base, alíquota, valor, jurisdição, tipo de imposto, regra aplicada e motivo de isenção ou reversão do encargo. Porque: uma tabela de alíquotas atualizada depois não pode alterar documentos antigos.
 15. **DEVE** isolar o cálculo de impostos atrás de uma interface própria (entrada: partes, local de prestação, produto/categoria fiscal, data, valor; saída: linhas de imposto), com implementação substituível por tabela interna ou serviço externo. Porque: regras mudam por jurisdição e por data; o motor de faturamento não deve conhecê-las.
@@ -77,12 +77,12 @@ Fora do escopo, com ponteiros: arredondamento e distribuição de centavos e ide
 | Cliente tem saldo credor | Aplicar na próxima fatura antes da coleta, registrando o consumo do saldo como linha ou como parte do cálculo do valor devido | Se o saldo for em outra moeda, converter só mediante regra explícita e documentada |
 | Plano de preço fixo recorrente | Faturamento antecipado: cobrar o período que começa | Se o contrato é por consumo, postecipado |
 | Plano híbrido (fixo + uso) | Uma fatura com linhas antecipadas (período seguinte) e postecipadas (período encerrado) | Faturas separadas só se o cliente exigir ou se as datas de vencimento diferirem |
-| Mudança de plano no meio do período | Linha negativa (proporcional não usado) e linha positiva (novo plano) na próxima fatura, ou nota de crédito se a fatura do período já foi emitida | Sem proporcionalidade se o contrato diz "vale a partir do próximo ciclo" ([20](./20-ciclo-de-vida-de-assinaturas.md)) |
+| Mudança de plano no meio do período | Linha negativa (proporcional não usado) e linha positiva (novo plano) em fatura nova, imediata ou a próxima; a fatura já emitida não muda. Nota de crédito só se o regime fiscal exigir ajuste ligado à fatura original ou se o crédito for reembolsado | Sem proporcionalidade se o contrato diz "vale a partir do próximo ciclo" ([20](./20-ciclo-de-vida-de-assinaturas.md)) |
 | Ciclo de faturamento falhou no meio | Reexecutar o mesmo ciclo (mesma chave de execução): o que já foi gerado é pulado, o resto é processado | Nunca criar "ciclo novo" para a mesma janela sem chave única que impeça duplicidade |
-| Falha em uma conta durante o ciclo | Marcar a unidade como falha, seguir com as demais, alertar | Interromper o ciclo inteiro só se o erro for sistêmico (ex.: tabela de impostos indisponível) |
+| Falha em uma conta durante o ciclo | Marcar a unidade como falha sem perder o vínculo com o rascunho já criado, seguir com as demais, alertar | Interromper o ciclo inteiro só se o erro for sistêmico (ex.: tabela de impostos indisponível) |
 | Dados de uso do período ainda não consolidados | Manter fatura em rascunho até o fechamento e finalizar depois | Finalizar com uso estimado e corrigir por nota/ajuste somente se o contrato previr |
 | Cliente em várias jurisdições | Interface de cálculo de imposto por linha, com local de prestação, status do cliente (empresa ou consumidor) e categoria fiscal | Se só uma jurisdição, tabela simples, mas mantenha a interface |
-| Imposto vindo de serviço externo | Chamar na finalização, gravar a resposta inteira (alíquotas e identificador da transação) na fatura, tratar indisponibilidade como falha da unidade | Fallback para tabela local apenas com decisão de negócio explícita |
+| Imposto vindo de serviço externo | Chamar na finalização, gravar a resposta inteira (alíquotas e identificador da transação) na fatura, tratar indisponibilidade como falha da unidade: o rascunho continua e a reexecução só o finaliza | Fallback para tabela local apenas com decisão de negócio explícita |
 | Moeda da fatura difere da moeda contábil | Gravar taxa, fonte e data; lançar razão em ambas | Moeda única do sistema se o negócio é mono-moeda |
 | Obrigação de emitir documento fiscal oficial | Integração assíncrona pós-finalização com estado próprio | Se o regime aceita a fatura do sistema como documento oficial, a emissão é a própria finalização |
 
@@ -99,7 +99,7 @@ Fora do escopo, com ponteiros: arredondamento e distribuição de centavos e ide
 - [ ] A numeração é um contador por escopo, atribuído só na finalização, com restrição de unicidade.
 - [ ] Está definida a lista exata de dados copiados para a fatura (emissor, cliente, IDs fiscais, endereços, moeda, câmbio, regras de imposto, descrições).
 - [ ] A chave natural de idempotência do ciclo está definida (conta/assinatura + período + tipo) e é imposta por restrição no banco.
-- [ ] O ciclo é particionado em unidades com estado persistido e reexecutável.
+- [ ] O ciclo é particionado em unidades com estado persistido e reexecutável; a unidade só conclui depois da fatura emitida.
 - [ ] Está decidido o que acontece com saldo credor, notas de crédito (destinos possíveis) e fatura negativa.
 - [ ] A interface de cálculo de imposto está definida e isolada, com entradas e saídas gravadas.
 - [ ] Faturamento antecipado/postecipado definido por tipo de linha; regras de proporcionalidade documentadas.
@@ -110,7 +110,8 @@ Fora do escopo, com ponteiros: arredondamento e distribuição de centavos e ide
 
 - [ ] Nenhum caminho de código atualiza valor, linha, parte, imposto ou data de fatura emitida (verificar também scripts administrativos e ferramentas de suporte; correção manual em [27](./27-correcao-manual-de-dados.md)).
 - [ ] O número é alocado dentro da transação da finalização e há teste de concorrência com falha simulada no meio.
-- [ ] Reexecutar o ciclo duas vezes na mesma janela não gera linha nem fatura duplicada; teste com falha injetada após N faturas.
+- [ ] Reexecutar o ciclo duas vezes na mesma janela não gera linha nem fatura duplicada; teste com falha injetada entre cada par de passos, inclusive entre criar o rascunho e finalizar.
+- [ ] Nenhuma unidade concluída aponta para fatura em rascunho, e nenhum rascunho passou do prazo (consulta de verificação ao fim do ciclo).
 - [ ] Nota de crédito exige fatura original, trava contra excesso de crédito e grava imposto por linha.
 - [ ] Faturas antigas permanecem iguais após mudança de cadastro, de preço e de tabela de impostos (teste de regressão por snapshot).
 - [ ] Fatura com total negativo vira saldo credor.
@@ -131,6 +132,7 @@ Fora do escopo, com ponteiros: arredondamento e distribuição de centavos e ide
 | Número atribuído na criação do rascunho | Atribuir só ao finalizar; usar identificador interno no rascunho |
 | Ciclo que primeiro consulta "já existe fatura?" e depois insere | Restrição única na chave natural; inserção que ignora conflito e conta como "já feito" |
 | Ciclo em uma única transação gigante | Uma transação por unidade (fatura), com estado de execução persistido |
+| Ciclo termina sem erro e restam faturas em rascunho | Concluir a unidade só após a finalização; a reexecução finaliza o rascunho existente |
 | Reexecução do ciclo gera nova execução "do zero" | Chave de execução estável e reaproveitamento das unidades concluídas |
 | Cobrança disparada dentro da geração da fatura | Evento de fatura emitida dispara a coleta, com idempotência própria |
 | Fatura com valor negativo | Saldo credor aplicado nas faturas seguintes |
@@ -173,7 +175,8 @@ CREATE TABLE fatura (
   -- snapshot das partes (copiado, nao referenciado)
   emissor_snapshot JSON,
   cliente_snapshot JSON,                    -- nome legal, enderecos, IDs fiscais, isencao
-  chave_ciclo      VARCHAR(80),             -- ver ciclo abaixo
+  versao           INT NOT NULL DEFAULT 0,  -- sobe a cada edição do rascunho
+  chave_ciclo      VARCHAR(80) UNIQUE,      -- execução|conta; nulo em fatura avulsa ou reemitida
   UNIQUE (escopo_numero, numero)
 );
 
@@ -196,6 +199,12 @@ CREATE TABLE fatura_linha (
 CREATE TABLE periodo_faturado (
   chave_natural VARCHAR(120) PRIMARY KEY,   -- conta|origem|tipo|periodo
   fatura_id     UUID NOT NULL
+);
+
+CREATE TABLE unidade_ciclo (
+  chave_ciclo VARCHAR(80) PRIMARY KEY,      -- execução|conta
+  estado      VARCHAR(20) NOT NULL,         -- pendente, rascunho_criado, falha, concluida
+  erro        VARCHAR(300)
 );
 
 CREATE TABLE fatura_imposto (
@@ -225,7 +234,7 @@ CREATE TABLE nota_credito (
 ```text
 função finalizar(fatura_id):
   # 1) fora da transação curta: tudo que pode ser caro ou falhar
-  rascunho   = ler(fatura_id)                     # estado = rascunho
+  rascunho   = ler(fatura_id)                     # se já emitida: retornar; guarda rascunho.versao
   linhas_imp = calcular_impostos(rascunho)        # interface isolada; grava regra e alíquota
   snapshot   = montar_snapshot(emissor, cliente)  # cópia, não referência
   câmbio     = obter_câmbio_se_necessário(rascunho)
@@ -234,11 +243,14 @@ função finalizar(fatura_id):
   transação:
     f = ler_com_trava(fatura_id)
     se f.estado != 'rascunho': retornar f         # idempotente
-    escopo = escopo_de_numeração(f.emissor, f.série, f.data)
+    se f.versao != rascunho.versao: desfazer e voltar ao passo 1   # editado durante o cálculo
+    instante = agora()
+    escopo = escopo_de_numeração(f.emissor, f.série, instante no fuso fiscal do emissor)
+    INSERT INTO contador_numeracao (escopo, ultimo_numero) VALUES (:escopo, 0), ignorando conflito
     UPDATE contador_numeracao SET ultimo_numero = ultimo_numero + 1
            WHERE escopo = :escopo                  # trava a linha até o commit
     n = SELECT ultimo_numero FROM contador_numeracao WHERE escopo = :escopo
-    gravar(f, estado='emitida', numero=n, emitida_em=agora(), snapshot, impostos, câmbio)
+    gravar(f, estado='emitida', numero=n, emitida_em=instante, snapshot, impostos, câmbio)
     gravar_lançamentos_razão(f)                    # débito a receber; crédito receita e imposto
     gravar_evento_saída('fatura_emitida', f.id)    # coleta, e-mail, documento fiscal
   # falha em qualquer ponto desfaz inclusive o incremento: sem lacuna
@@ -265,21 +277,27 @@ função executar_ciclo(chave_execução, janela):     # ex.: 'faturamento|2026-
   unidades = selecionar_contas_elegíveis(janela)
   registrar_unidades_pendentes(chave_execução, unidades)   # idempotente: ON CONFLICT DO NOTHING
 
-  para cada unidade em unidades_com_estado(chave_execução, in ('pendente','falha')):
+  para cada unidade em unidades_da_execução(chave_execução) com estado != 'concluida':
     tentar:
-      transação:                                    # uma por conta
-        linhas = calcular_linhas(unidade, janela)   # antecipadas + postecipadas
-        linhas = remover_já_faturadas(linhas)       # consulta a periodo_faturado
-        se vazio: marcar(unidade, 'concluída'); continuar
-        f = criar_rascunho(unidade, linhas)
-        # INSERT em periodo_faturado: violação de unicidade = outro executor
-        # já faturou; aborta só esta unidade e marca 'concluída'
-        marcar(unidade, 'concluída')
-      finalizar(f.id)                               # numeração e imposto, ver acima
+      transação:                                    # A) uma por conta; trava a linha da unidade
+        f = fatura com chave_ciclo = unidade.chave_ciclo
+        se f não existe:
+          linhas = calcular_linhas(unidade, janela)   # antecipadas + postecipadas
+          linhas = remover_já_faturadas(linhas)       # consulta a periodo_faturado
+          se vazio: marcar(unidade, 'concluida'); continuar    # nada a faturar
+          f = criar_rascunho(unidade, linhas)
+          # INSERT em periodo_faturado: violação de unicidade = outra fatura levou a linha;
+          # desfaz a transação e marca 'falha': a reexecução recalcula sem ela
+          marcar(unidade, 'rascunho_criado')
+      finalizar(f.id)                               # B) idempotente: já emitida, só retorna
+      marcar(unidade, 'concluida')                  # C) só depois de B confirmar
     capturar erro:
-      marcar(unidade, 'falha', erro); alertar
-  # reexecutar executar_ciclo com a mesma chave só reprocessa pendentes e falhas
+      marcar(unidade, 'falha', erro); alertar       # o rascunho, se existe, continua ligado à unidade
+  # queda ou erro antes de A: nada gravado; entre A e B: a reexecução acha o rascunho e o finaliza;
+  # entre B e C: acha a fatura emitida e só conclui
 ```
+
+A cobrança não aparece no ciclo: nasce do evento gravado na transação que emite a fatura. Como o evento pode ser entregue mais de uma vez, a coleta cria uma única obrigação por fatura (unicidade em `fatura_id`), e a repetição encontra a existente ([22](./22-coleta-de-pagamentos-e-inadimplencia.md)).
 
 Anulação de fatura (correção de dado cadastral): permitida só se `estado = emitida` e sem pagamento; marca `anulada`, libera as linhas em `periodo_faturado`, cria nota de anulação ou mantém o número registrado como anulado (nunca apagado), duplica para novo rascunho com os dados corrigidos e finaliza com novo número.
 

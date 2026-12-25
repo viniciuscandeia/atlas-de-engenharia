@@ -26,7 +26,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 | Camuflagem com k-anonimato de localização | Região mínima que contém ao menos k usuários naquele intervalo | Reidentificação por localização ≈ 1/k, sem outras informações | Requer intermediário confiável; pedidos sobrepostos e ligáveis quebram a garantia |
 | Perturbação com ruído (indistinguibilidade geográfica) | Reportar ponto aleatório em torno do real, com densidade decrescente na distância | Probabilidade de saída varia no máximo por e^(ε·d) entre posições a distância d | Orçamento de privacidade soma a cada liberação sobre o mesmo ponto |
 | Ocultação de áreas sensíveis e de início e fim | Suprimir trechos dentro de raio de locais sensíveis | Nenhuma formal | Borda do raio revela o centro; direção e malha viária permitem extrapolar |
-| Agregação com limiar | Publicar contagens por célula e intervalo, suprimindo abaixo de n | Nenhuma formal sem ruído adicional | Ataque de diferença entre consultas sobrepostas, células complementares |
+| Agregação com limiar | Publicar contagens por célula e intervalo, suprimindo abaixo de k **titulares distintos**, com teto de contribuição por titular | Nenhuma formal sem ruído adicional | Ataque de diferença entre consultas sobrepostas, células complementares |
 
 **Indistinguibilidade geográfica.** Mecanismo K satisfaz ε-indistinguibilidade geográfica se, para quaisquer posições x e x', a razão entre as probabilidades de uma saída qualquer é no máximo e^(ε·d(x,x')), com d a distância euclidiana. O nível de proteção dentro de raio r é ℓ = ε·r; o usuário especifica (ℓ, r) e obtém ε = ℓ/r. ε depende da unidade (por metro ou por quilômetro). O mecanismo clássico é o Laplace planar: densidade proporcional a e^(−ε·d) em torno do ponto real; ângulo uniforme e raio com distribuição Gama de forma 2 e escala 1/ε, logo ruído médio de 2/ε. Exemplo: ℓ = ln 4 dentro de r = 200 m dá ε ≈ 0,0069 por metro e ruído médio ≈ 290 m. A noção é uma generalização de privacidade diferencial para localização; o ruído protege a posição individual, ao contrário da privacidade diferencial clássica, que protege a presença de um registro num conjunto de dados.
 
@@ -40,7 +40,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 
 1. **DEVE** definir, por funcionalidade, a precisão mínima que atende ao propósito (bairro, cidade, célula de 1 km, ponto exato) e degradar a posição no dispositivo antes do envio quando for possível. Porque: o dado que nunca saiu do cliente não vaza e não precisa de retenção.
 2. **DEVE** tratar uma trajetória, mesmo sem identificador direto, como dado pessoal identificável. Porque: poucos pontos a isolam e dados externos fecham a ligação ao nome.
-3. **DEVE** tratar o par casa-trabalho, pontos noturnos frequentes e início e fim de percurso como dados sensíveis, com a mesma proteção de endereço. Porque: são os quase-identificadores mais fortes.
+3. **DEVE** tratar o par casa-trabalho, pontos noturnos frequentes e início e fim de percurso como dado pessoal de alto risco, com a mesma proteção de endereço. Porque: são os quase-identificadores mais fortes.
 4. **DEVE** funcionar de forma útil com permissão aproximada e pedir precisão só no momento e na funcionalidade que a exigem, com justificativa clara. Porque: o usuário pode negar ou reduzir, e o pedido contextual preserva a confiança.
 5. **DEVE** associar a coleta a propósito declarado, descartar a posição quando o propósito termina e permitir ao usuário atualizar e apagar o que for retido. Porque: retenção ilimitada converte consulta pontual em histórico de vida (para direitos do titular e retenção em geral, ver [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/INDICE.md)).
 6. **DEVE** exigir permissão explícita antes de compartilhar posição com terceiros ou entre usuários, e dar controle de revogação visível. Porque: reencaminhamento sem consentimento é o vazamento mais comum.
@@ -50,8 +50,8 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 10. **DEVE** tornar a resposta de proximidade determinística por par (consultante, alvo, célula) ou limitar a cadência de consultas, em vez de adicionar ruído novo a cada requisição. Porque: ruído renovado é eliminado por média de consultas repetidas.
 11. **DEVE** impor um piso de precisão de ordenação: usuários dentro de uma distância mínima são indistinguíveis na ordem e na distância exibida. Porque: abaixo do piso a busca binária não ganha resolução.
 12. **DEVE** limitar a taxa de consultas de proximidade por conta e por dispositivo, e detectar contas-sonda (muitas contas novas com posições simuladas e saltos). Porque: a trilateração com sondas exige muitas consultas e controle de posições.
-13. **DEVE** publicar agregados de mobilidade só depois de agregar, com tamanho mínimo de célula, limiar mínimo de contagem e supressão de células pequenas, e testar o resultado contra o ataque de diferença. Porque: contagens pequenas expõem indivíduos e consultas sobrepostas isolam um deles.
-14. **DEVE** registrar o orçamento de privacidade consumido quando usar ruído calibrado: por usuário, por janela de tempo, somando liberações do mesmo ponto ou de pontos correlacionados. Porque: os ε somam e a proteção nominal de uma liberação não vale depois de muitas.
+13. **DEVE** publicar agregados de mobilidade só depois de agregar, com tamanho mínimo de célula, limiar mínimo de **titulares distintos** por célula e janela (nunca de eventos ou leituras), teto de contribuição por titular aplicado antes de contar, supressão de células abaixo do limiar, e testar o resultado contra o ataque de diferença ([anonimização](../ciclo-de-vida-dos-dados/12-anonimizacao.md), regras 4 e 11). Porque: vinte leituras noturnas de uma pessoa passam em limiar de eventos e publicam a casa dela; consultas sobrepostas isolam indivíduos.
+14. **DEVE** registrar o orçamento de privacidade consumido quando usar ruído calibrado: por usuário (com o teto de contribuição que fixa a sensibilidade), por janela de tempo, somando liberações do mesmo ponto ou de pontos correlacionados. Porque: os ε somam e a proteção nominal de uma liberação não vale depois de muitas.
 15. **DEVERIA** aplicar ruído de indistinguibilidade geográfica no dispositivo quando o servidor não for confiável, escolhendo ℓ e r por funcionalidade e documentando o nível. Porque: o usuário não depende do servidor e a garantia é formal.
 16. **DEVERIA** aplicar camuflagem com k-anonimato de localização só quando houver intermediário confiável e densidade suficiente, e com piso de área mínima. Porque: em baixa densidade a região cresce até perder utilidade e a garantia depende da confiança no intermediário.
 17. **DEVERIA** ocultar início e fim de percurso por zona de privacidade com centro deslocado aleatoriamente ou ancorado numa célula, em vez de círculo centrado no endereço real. Porque: pontos cortados na borda de um círculo exato revelam o centro (a casa).
@@ -61,6 +61,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 21. **EVITAR** esconder só o número da distância na interface enquanto a ordenação permanece exata. Porque: a ordem vaza a mesma informação.
 22. **EVITAR** enviar coordenadas precisas ao servidor "por via das dúvidas" e arredondar só na exibição. Porque: o dado exato armazenado vaza por invasão, intimação e uso secundário.
 23. **EVITAR** compartilhar posição exata em segundo plano como padrão. Porque: o padrão define o comportamento da maioria dos usuários.
+24. **DEVE** tratar fornecedor de geocodificação, rota, matriz e mapa como destinatário de posição de pessoa: enviar a menor precisão que a função aceita, sem identificador estável de usuário, por intermédio do servidor quando possível; definir o papel do fornecedor (operador ou controlador), com contrato e registro, e incluir o fluxo na avaliação de impacto exigida para localização contínua ([privacidade por design](../seguranca-por-design/19-privacidade-por-design.md), regras 4, 24, 48 e 49). Porque: a origem da rota é a casa, e o endereço do bloco de mapa em zoom alto diz onde a pessoa está olhando.
 
 ## Decisões
 
@@ -70,7 +71,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 | Precisa de ponto exato por tempo definido (navegação, entrega em curso) | Permissão em primeiro plano, retenção mínima, encerrar coleta ao fim da tarefa | Se for sessão contínua, justificar segundo plano e indicar uso ativo |
 | Precisa de proximidade entre usuários (ver quem está por perto) | Quantizar posição em célula no servidor, calcular a partir do centro, piso de ordenação, limite de taxa, resposta determinística | Se for só filtro (dentro de raio fixo), usar célula e confirmar contra trilateração antes de liberar |
 | Compartilhar posição entre usuários | Consentimento por destinatário, expiração obrigatória, indicador persistente, revogação a qualquer momento | Sem expiração: não implementar |
-| Publicar mapa de calor ou fluxo agregado | Agregar por célula e janela, limiar mínimo de contagem, supressão de células pequenas, atrasar publicação | Se o público for restrito e confiável, contratos de uso e acesso controlado em ambiente fechado |
+| Publicar mapa de calor ou fluxo agregado | Limitar a contribuição por titular, agregar por célula e janela, limiar de titulares distintos, supressão de células abaixo dele, atrasar publicação | Se o público for restrito e confiável, contratos de uso e acesso controlado em ambiente fechado |
 | Contagens precisam de garantia formal e serão publicadas repetidamente | Ruído calibrado sobre os agregados (não sobre pontos), orçamento por janela, pós-processamento livre | Sem orçamento controlável: restringir a frequência e o detalhe de publicação |
 | Servidor não é confiável e o serviço aceita erro de centenas de metros | Ruído de indistinguibilidade geográfica no dispositivo | Se erro aceitável for de dezenas de metros, aceitar nível fraco e documentar |
 | Há intermediário confiável e alta densidade | Camuflagem com k-anonimato, região mínima, evitar pedidos sobrepostos | Baixa densidade: reduzir resolução temporal ou cair para precisão fixa grossa |
@@ -93,6 +94,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 - [ ] A API de proximidade foi modelada como oráculo: quantização, piso de ordenação, determinismo, limite de taxa.
 - [ ] A precisão por papel de quem consulta está definida (usuário, suporte, administrador, terceiros).
 - [ ] Qualquer publicação de trajetória ou agregado tem avaliação de risco (unicidade, ataque de diferença) antes.
+- [ ] Fornecedores que recebem posição (geocodificação, rota, matriz, mapa) estão listados, com precisão enviada, papel e contrato.
 - [ ] Orçamento de privacidade, se houver ruído calibrado, tem unidade, escopo e contabilidade.
 
 **Ao revisar**
@@ -101,6 +103,7 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 - [ ] Casa, trabalho e início e fim de percurso não saem em dados publicados em precisão exata.
 - [ ] A resposta de distância ou ordem não permite busca binária (testado com contas-sonda).
 - [ ] Ruído de proximidade não é renovado a cada requisição sem limite.
+- [ ] O limiar conta titulares distintos, com teto por titular (teste: uma pessoa com muitas leituras não faz a célula aparecer).
 - [ ] Células agregadas abaixo do limiar são suprimidas, inclusive por diferença entre consultas sobrepostas e por complemento de totais.
 - [ ] Zonas de privacidade não são círculos exatos centrados no endereço real.
 - [ ] Posição exata armazenada tem retenção, acesso por papel e registro de acesso.
@@ -117,7 +120,9 @@ relacionados: [geoespacial-e-localizacao/07-grades-hierarquicas-e-curvas-de-pree
 | Interface esconde a distância mas a lista continua ordenada por distância real | Ordenação por faixa; embaralhar dentro de faixas; remover ordenação quando não essencial |
 | Ruído novo adicionado a cada resposta de proximidade | Fixar o ruído por par e janela, ou limitar consultas; contabilizar orçamento |
 | Zona de privacidade circular centrada na casa do usuário | Deslocar o centro aleatoriamente ou ancorar em célula; suprimir o trecho inteiro, não só dentro do círculo |
-| Publicação de mapa de calor com células de 1 a 3 pessoas | Limiar mínimo de contagem, supressão e fusão de células, atraso na publicação |
+| Publicação de mapa de calor com células de 1 a 3 pessoas | Limiar mínimo de titulares distintos, supressão e fusão de células, atraso na publicação |
+| Limiar aplicado ao número de leituras; célula residencial aparece com um só morador | Contar titulares distintos e limitar a contribuição de cada um antes de agregar |
+| Coordenada exata do usuário, com identificador de sessão, na chamada ao geocodificador ou ao roteador contratado | Reduzir a precisão, remover o identificador, passar pelo servidor e registrar o fornecedor (regra 24) |
 | Duas publicações da mesma área e janelas diferentes permitem subtrair e isolar uma pessoa | Janelas disjuntas, arredondamento de totais, ou ruído com orçamento sobre séries |
 | App pede posição precisa em segundo plano na primeira abertura | Pedir aproximada em primeiro plano, subir de nível no contexto de uma funcionalidade |
 | Compartilhamento de posição sem prazo de fim e sem indicador | Expiração obrigatória e indicador persistente |
@@ -158,13 +163,17 @@ funcao proximos(consultante, raio_m)
   ordenar resultado por (faixa, chave_desempate)   // ordem estável e opaca dentro da faixa
   retorna [{u, "até " + faixa + " m"} para cada item]  // sem distância exata, sem coordenadas
 
-// Agregado publicado: contagens por célula e janela, com limiar e supressão
-funcao publicar_agregado(eventos, celula_m, janela_h, limiar_n)
-  contagens = agrupar_contar(eventos, por: (celula(posicao, celula_m), janela(tempo, janela_h)))
-  para cada (chave, n) em contagens
-    se n < limiar_n: suprimir(chave)             // não publicar nem informar o zero
-  suprimir_complementares(contagens)             // evita recuperar célula pequena por subtração de totais
-  retorna contagens
+// Agregado publicado: limiar em titulares distintos, com teto de contribuição por titular
+funcao publicar_agregado(eventos, celula_m, janela_h, limiar_k, teto_celulas)
+  chave_de(e) = (celula(e.posicao, celula_m), janela(e.tempo, janela_h))
+  // cada titular conta no máximo 1 vez por célula e janela, e em no máximo teto_celulas células por janela
+  contribuicoes = distintos(eventos, por: (titular, chave_de))
+  contribuicoes = limitar_por(contribuicoes, grupo: (titular, janela), max: teto_celulas, escolha: aleatória)
+  titulares = agrupar_contar(contribuicoes, por: chave)      // contar ANTES de remover o identificador
+  para cada (chave, k) em titulares
+    se k < limiar_k: suprimir(chave)             // não publicar nem informar o zero
+  suprimir_complementares(titulares)             // evita recuperar célula pequena por subtração de totais
+  retorna titulares                              // publica pessoas, não leituras
 
 // Ruído de localização no cliente (indistinguibilidade geográfica), ε em 1/m
 funcao reportar_com_ruido(posicao_real, nivel_l, raio_m)

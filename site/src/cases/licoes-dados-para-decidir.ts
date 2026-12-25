@@ -824,14 +824,14 @@ export const pipelineEmLote = {
       short: 'Bruto',
       title: 'Guardar como veio, publicar só conferido',
       body: [
-        'De onde a rodada lê segunda? Do **dado bruto guardado** daquele dia: o que chegou, como chegou, num armazenamento de objetos, só acrescentado. Com o bruto, qualquer dia pode ser refeito com uma regra nova, mesmo que o banco de operação tenha mudado. O lote carrega o bruto e transforma no destino.',
+        'De onde a rodada lê segunda? Do **dado bruto guardado** daquele dia: o que chegou, como chegou, num armazenamento de objetos, só acrescentado (salvo o que um titular pede para eliminar). Com o bruto, qualquer dia pode ser refeito com uma regra nova, mesmo que o banco de operação tenha mudado. O lote carrega o bruto e transforma no destino.',
         'Para onde ela grava? Primeiro numa área escondida. Ali confere: o dia tem viagens? A soma faz sentido? Só então troca a segunda publicada pela nova, de uma vez. Quem lê nunca vê um dia pela metade.',
       ],
       conceitos: [
         {
           id: 'dado-bruto-guardado',
           termo: 'Dado bruto guardado como veio',
-          texto: 'Uma cópia do que chegou, sem transformação, que só recebe acréscimos e fica guardada por um prazo. É dela que se refaz qualquer dia.',
+          texto: 'Uma cópia do que chegou, sem transformação, que só recebe acréscimos, salvo eliminação a pedido do titular, e fica guardada por um prazo. É dela que se refaz qualquer dia.',
           formas: ['dado bruto guardado', 'dados brutos guardados'],
         },
         {
@@ -1703,7 +1703,7 @@ export const dadoAtrasado = {
       ],
       recommended: 'corrigir',
       explanation: [
-        'A **marca d\'água de tempo** é a estimativa de "já chegou tudo até 7h45": 2 min atrás do evento mais novo que o leitor viu, o que cobre os 96% que chegam em 1 min. Quando ela passa do fim do bloco, o bloco fecha. Uma estação muda não segura a marca de todas: depois de um tempo máximo de silêncio, ela deixa de contar.',
+        'A **marca d\'água de tempo** é a estimativa de "já chegou tudo até 7h45": 2 min atrás do evento mais novo que o leitor viu, o que cobre os 96% que chegam em 1 min. Quando ela passa do fim do bloco, o bloco fecha. Uma estação muda não segura a marca de todas: depois de um tempo máximo de silêncio, ela deixa de contar, e o que mandar ao voltar entra como atrasado.',
         'O **atraso permitido** de 30 min cobre 99,5%, pela distribuição medida. 10 min deixariam 1% de fora; 2 h segurariam 25 blocos por estação. Com (2 + 30) min ÷ 5 ≈ 7 blocos abertos por estação, são 2.800 na memória.',
       ],
       diff: [
@@ -2285,7 +2285,7 @@ export const reprocessarOPassado = {
       ],
       recommended: 'reprocessar',
       explanation: [
-        '**Reprocessar um intervalo** é rodar o mesmo lote, com a lógica corrigida, sobre dias passados. Só dá porque o bruto ficou guardado (lição 3) e cada dia é independente. Voltar a posição do leitor do log (módulo 10) refaz horas ou dias; o log guarda poucos dias, e meses vêm do bruto.',
+        '**Reprocessar um intervalo** é rodar o mesmo lote, com a lógica corrigida, sobre dias passados. Só dá porque o bruto ficou guardado (lição 3) e cada dia é independente. Voltar o leitor do log (módulo 10) ao ponto de controle anterior ao erro, com somas e posição juntas, refaz horas ou dias; o log guarda poucos dias, e meses vêm do bruto.',
         '**Propagar aos dependentes**: os resumos mensais e o painel do conselho usam esses dias e são refeitos na mesma troca. Senão, o detalhe diz uma coisa e o resumo, outra.',
       ],
       diff: [

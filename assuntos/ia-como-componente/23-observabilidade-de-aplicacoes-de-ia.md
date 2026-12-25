@@ -99,14 +99,14 @@ Para latência e custo, as grandezas específicas (tempo até o primeiro token, 
 
 ### Amostragem e custo da telemetria
 
-44. **DEVE** amostrar com a **decisão no fim do trace** (amostragem por cauda) quando possível: reter 100% dos traces com erro, filtro acionado, avaliação ruim, feedback negativo, custo ou latência altos, e uma fração dos demais. Porque: os traces raros são os que explicam; amostragem uniforme os descarta.
+44. **DEVE** amostrar com a **decisão no fim do trace** (amostragem por cauda) quando possível: reter 100% dos traces com erro, filtro acionado, avaliação ruim, feedback negativo, custo ou latência altos, e uma fração dos demais. Gravar em cada trace retido o motivo e a probabilidade de retenção, e manter todos em retenção curta (horas ou dias) para que feedback tardio possa promovê-los. Porque: os traces raros são os que explicam; amostragem uniforme os descarta. Peso de amostragem em [amostragem e controle de volume](../observabilidade-e-operacao/08-amostragem-e-controle-de-volume-de-telemetria.md).
 45. **DEVERIA** limitar tamanho de atributos de conteúdo (truncar com marcador e referência ao conteúdo completo). Porque: prompts longos e contextos grandes explodem o armazenamento e o custo.
 46. **DEVERIA** tornar a captura de conteúdo configurável sem redeploy (por rota, coorte, nível de log). Porque: permite elevar a captura durante um incidente e voltar depois.
 
 ### Objetivos de nível de serviço com qualidade
 
 47. **DEVE** definir os objetivos de nível de serviço por **jornada de usuário** com três eixos: disponibilidade/erro, latência (incluindo tempo até o primeiro token em respostas em fluxo), e **qualidade** (proporção de respostas aprovadas pelo avaliador calibrado, por tipo de tarefa). Porque: um serviço rápido e disponível que responde errado viola o objetivo do produto.
-48. **DEVE** expressar o objetivo de qualidade como **proporção em janela** com limiar claro (ex.: "95% das respostas das tarefas do tipo T aprovadas pelo avaliador A em 28 dias") e orçamento de erro consumido por respostas reprovadas. Porque: dá regra de alerta e política de congelamento de mudanças como nos demais objetivos.
+48. **DEVE** expressar o objetivo de qualidade como **proporção em janela** com limiar claro (ex.: "95% das respostas das tarefas do tipo T aprovadas pelo avaliador A em 28 dias") e orçamento de erro consumido por respostas reprovadas. A proporção sai da amostra uniforme do juiz, sorteada **antes** da decisão de retenção, ou é ponderada pelo inverso da probabilidade de seleção; nunca é a taxa bruta dos traces guardados. Porque: dá regra de alerta como nos demais objetivos, e os traces guardados concentram os ruins.
 49. **DEVE** declarar a **incerteza da medição**: tamanho da amostra, intervalo de confiança, versão do avaliador e do conjunto. Porque: objetivo de qualidade sobre amostra pequena e avaliador instável gera alarme falso e confiança falsa.
 50. **DEVERIA** definir também objetivos de **custo por tarefa** e de **taxa de intervenção humana**. Porque: qualidade comprada com custo ilimitado ou com revisão humana crescente não é sustentável.
 51. **DEVERIA** ligar o orçamento de qualidade a decisões: ao esgotar, congelar mudanças de prompt/modelo, ativar rota de contingência ([20](./20-fallback-roteamento-e-confiabilidade-de-inferencia.md)) ou reduzir autonomia ([17](./17-supervisao-humana-e-controle-de-autonomia.md)). Porque: objetivo sem consequência vira painel decorativo.
@@ -181,7 +181,7 @@ Para latência e custo, as grandezas específicas (tempo até o primeiro token, 
 
 ## Exemplo agnóstico
 
-Árvore de spans de uma requisição de assistente com recuperação e agente (atributos em nomes neutros; o mapeamento para convenção pública está em Referências):
+Árvore de spans de uma requisição de assistente com recuperação e agente (atributos em nomes neutros; o mapeamento para convenção pública está em Referências; ela ainda está em desenvolvimento e pode renomear atributos, então mantenha os nomes atrás de uma camada própria de instrumentação):
 
 ```
 trace 7f3a  (conversa=c-9912, release=2026.12.1, coorte=B)
@@ -193,7 +193,7 @@ trace 7f3a  (conversa=c-9912, release=2026.12.1, coorte=B)
    │     itens=[{id:d41,score:0.82},{id:d07,score:0.79},...]  duracao=0.12s
    ├─ span chamar_modelo  op=gerar  modelo_pedido="M" modelo_servido="M-2026-11-03"
    │     prompt={nome:"suporte-resposta", versao:31}  esquema_saida=v4
-   │     params={temp:0.2, max_tokens:800, semente:null}
+   │     params={max_tokens:2000, esforco_raciocinio:"baixo"}
    │     uso={entrada:3120, saida:210, cache_leitura:2800, raciocinio:0}
    │     termino="chamada_de_ferramenta"  ttft=0.41s  duracao=1.9s  tentativas=1
    │     conteudo_ref="obj://telemetria-conteudo/7f3a/2"   // conteúdo fora do span
@@ -235,7 +235,7 @@ jornada: "responder dúvida de reembolso"
   disponibilidade:  >= 99.5%   em 28 dias
   latencia:         p95 do tempo até o primeiro token <= 1.5s
   qualidade:        >= 95% aprovadas pelo avaliador "fidelidade+utilidade" v3
-                    (amostra mínima 400/dia; intervalo de confiança 95% declarado)
+                    (amostra uniforme, sorteada antes da retenção, mínimo 400/dia; intervalo de confiança 95% declarado)
   custo:            <= 0.03 por conversa resolvida
   se orçamento de qualidade esgotado: congelar mudanças de prompt; rota de contingência
 ```
@@ -259,8 +259,8 @@ jornada: "responder dúvida de reembolso"
 
 **Sites/guias de referência**
 
-- OpenTelemetry, *Semantic Conventions for Generative AI* (repositório de convenções de IA generativa) — https://github.com/open-telemetry/semantic-conventions-genai (página antiga https://opentelemetry.io/docs/specs/semconv/gen-ai/ apenas aponta para este repositório) — embasa: convenção pública de spans, atributos e métricas para IA, estado em desenvolvimento.
-- OpenTelemetry, span de inferência — https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-inference.md — embasa (nomes de atributos da convenção): `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.prompt.name`/`gen_ai.prompt.version`, `gen_ai.conversation.id`, `gen_ai.response.finish_reasons`, `gen_ai.usage.input_tokens`/`output_tokens`/`reasoning.output_tokens`, `gen_ai.usage.cache_read.input_tokens`/`cache_write.input_tokens`, atributos de conteúdo opt-in (`gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`, `gen_ai.tool.definitions`) e variantes `*_ref` para referência externa, com advertência de dados sensíveis.
-- OpenTelemetry, span de agente — https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/client-invoke-agent.md — embasa: span `invoke_agent {gen_ai.agent.name}`, `gen_ai.agent.id`/`name`/`version`, aviso de evitar contagem dupla de tokens entre spans.
-- OpenTelemetry, span de ferramenta — https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/execute-tool.md — embasa: span `execute_tool {gen_ai.tool.name}`, `gen_ai.tool.call.id`, `gen_ai.tool.type`, argumentos e resultado como opt-in sensível.
-- OpenTelemetry, métricas — https://raw.githubusercontent.com/open-telemetry/semantic-conventions-genai/main/docs/gen-ai/gen-ai-metrics.md — embasa: `gen_ai.client.operation.duration`, `gen_ai.server.time_to_first_token`, `gen_ai.server.time_per_output_token`, `gen_ai.server.request.duration` e suas dimensões.
+- OpenTelemetry, *Semantic Conventions for Generative AI* (repositório de convenções de IA generativa) — https://github.com/open-telemetry/semantic-conventions-genai (página antiga https://opentelemetry.io/docs/specs/semconv/gen-ai/ apenas aponta para este repositório) — embasa: convenção pública de spans, atributos e métricas para IA, estado em desenvolvimento (consulta em 25 de dezembro de 2026).
+- OpenTelemetry, span de inferência — https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.inference.md — embasa (nomes de atributos da convenção): `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.prompt.name`/`gen_ai.prompt.version`, `gen_ai.conversation.id`, `gen_ai.response.finish_reasons`, `gen_ai.usage.input_tokens`/`output_tokens`/`reasoning.output_tokens`, `gen_ai.usage.cache_read.input_tokens`/`cache_write.input_tokens`, atributos de conteúdo opt-in (`gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`, `gen_ai.tool.definitions`) e variantes `*_ref` para referência externa, com advertência de dados sensíveis.
+- OpenTelemetry, span de agente — https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.invoke_agent.md — embasa: span `invoke_agent {gen_ai.agent.name}`, `gen_ai.agent.id`/`name`/`version`, aviso de evitar contagem dupla de tokens entre spans.
+- OpenTelemetry, span de ferramenta — https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.execute_tool.md — embasa: span `execute_tool {gen_ai.tool.name}`, `gen_ai.tool.call.id`, `gen_ai.tool.type`, argumentos e resultado como opt-in sensível.
+- OpenTelemetry, métricas — https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/metrics/ — embasa: `gen_ai.client.operation.duration`, `gen_ai.server.time_to_first_token`, `gen_ai.server.time_per_output_token`, `gen_ai.server.request.duration` e suas dimensões.

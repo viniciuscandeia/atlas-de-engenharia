@@ -30,7 +30,7 @@ Existe um meio-termo: desenhar vetores num canvas 2D em vez de SVG (menos nós, 
 
 **Rótulos e colisão.** Rótulos e ícones são posicionados por um algoritmo de colisão sobre um índice espacial em tela (grade). O objetivo: sem sobreposição, respeito à prioridade, estabilidade durante gestos de câmera e tratamento global entre fontes. A colisão é recomputada ao longo do movimento, com pequena latência aceitável na detecção de nova colisão.
 
-**Offline.** Pacotes de região: o cliente baixa, para uma caixa envolvente e uma faixa de zoom, todos os tiles, fontes tipográficas e ícones que o estilo exige, e os guarda localmente. O número de tiles cresce com o quadrado da diferença de zoom, então o pacote precisa ser limitado.
+**Offline.** Pacotes de região: o cliente baixa, para uma caixa envolvente e uma faixa de zoom, todos os tiles, fontes tipográficas e ícones que o estilo exige, e os guarda localmente. O número de tiles quadruplica a cada nível de zoom (de z10 a z16, o último nível tem 4.096 vezes mais), então o pacote precisa ser limitado.
 
 **Acessibilidade.** O canvas do mapa é conteúdo não textual. Quem não vê, usa leitor de tela, teclado ou comando por voz não consegue extrair feições dele. A solução arquitetural é oferecer **o mesmo conteúdo por outro caminho** (lista, tabela, texto), mais controles operáveis sem ponteiro.
 
@@ -44,7 +44,7 @@ Existe um meio-termo: desenhar vetores num canvas 2D em vez de SVG (menos nós, 
 5. **DEVE** inserir camadas de domínio em posição explícita da pilha (acima do mapa-base e abaixo dos rótulos do mapa-base, quando for o caso). Porque: inserir "no fim" cobre rótulos e estradas por acaso.
 6. **DEVERIA** limitar cada camada por faixa de zoom (zoom mínimo e máximo) e por filtro. Porque: evita avaliar filtros e desenhar feições onde não há pixels suficientes para mostrá-las.
 7. **DEVERIA** agrupar camadas que diferem só em paint e usar expressões por dado, em vez de uma camada por categoria. Porque: camadas com mesma fonte, filtro e layout são desenhadas em lote.
-8. **DEVERIA** reduzir vértices e precisão: simplificar geometria por tolerância, limitar casas decimais (6 bastam para centímetros), remover propriedades não usadas. Porque: reduz memória, transferência e tempo de desenho.
+8. **DEVERIA** reduzir vértices e precisão: simplificar geometria por tolerância, limitar casas decimais (6 equivalem a cerca de 10 cm, além da exatidão de qualquer receptor comum), remover propriedades não usadas. Porque: reduz memória, transferência e tempo de desenho.
 9. **EVITAR** desenhar mais pontos do que pixels úteis. Em zoom baixo, agregue (tópico [23](./23-agregacao-espacial-para-visualizacao.md)). Porque: milhares de pontos sobrepostos custam preenchimento e não informam.
 
 ### Dados dinâmicos e estáticos
@@ -268,6 +268,12 @@ selecionar(id):
 
 // 4. Animação de posições irregulares
 ao_receber_posicao(obj, pos, t_servidor):
+    se obj.exibida é nulo:                                // primeira posição: aparece, sem animar
+        obj.exibida = obj.anterior = obj.alvo = pos; obj.t_servidor_anterior = t_servidor; obj.t0 = agora(); obj.duracao = 0.5s
+        obj.rumo = obj.rumo_anterior = obj.rumo_alvo = rumo_informado ou 0; retornar
+    se t_servidor <= obj.t_servidor_anterior: retornar    // atrasada ou repetida: nunca anda para trás no tempo
+    obj.rumo_anterior = obj.rumo
+    obj.rumo_alvo = rumo_informado ou azimute(obj.alvo, pos) se distancia(obj.alvo, pos) > ruido, senão obj.rumo
     obj.anterior = obj.exibida                            // parte de onde está na tela
     obj.alvo = pos
     obj.t0 = agora()
@@ -276,6 +282,8 @@ ao_receber_posicao(obj, pos, t_servidor):
 
 a_cada_quadro(agora):
     para obj em moveis:
+        se movimento_reduzido ou aba_oculta ou distancia(obj.exibida, obj.alvo) > limiar_teleporte:
+            obj.exibida = obj.alvo; obj.rumo = obj.rumo_alvo; continuar
         k = (agora - obj.t0) / obj.duracao
         se k <= 1:
             obj.exibida = interpolar_na_rota_ou_reta(obj.anterior, obj.alvo, k)
@@ -283,8 +291,6 @@ a_cada_quadro(agora):
         senao se k <= 1 + 3s/obj.duracao:                // extrapolação curta
             obj.exibida = extrapolar(obj, desaceleracao)
             obj.desatualizado = verdadeiro
-    se distancia(obj.exibida, obj.alvo) > limiar_teleporte: obj.exibida = obj.alvo
-    se movimento_reduzido ou aba_oculta: pular_interpolacao
     atualizar_fonte_dinamica_em_lote(moveis, no_maximo_30_por_segundo)
 ```
 

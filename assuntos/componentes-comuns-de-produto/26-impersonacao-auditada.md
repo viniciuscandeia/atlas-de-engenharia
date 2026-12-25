@@ -28,7 +28,7 @@ relacionados: [componentes-comuns-de-produto/25-arquitetura-de-backoffice, compo
 | Sessão completa | Age com todos os direitos do sujeito, exceto os bloqueios permanentes | Alto: dano acidental, abuso, escalada |
 | Reprodução sem sessão (alternativa) | Vê dado mascarado ou gravação sanitizada, sem assumir identidade | Baixo |
 
-**Princípio de interseção.** Os direitos efetivos da sessão são a **interseção** entre o que o ator poderia fazer por si e o que o sujeito pode fazer, nunca a união. Ator não ganha direito que não tem; sujeito não "empresta" direito acima do papel do ator.
+**Princípio de interseção.** Os direitos efetivos da sessão são a **interseção** entre o teto do ator e o que o sujeito pode fazer, nunca a união. O teto do ator é o que a permissão de impersonar lhe concede nesta sessão (modo, escopo de organização, operações liberadas), e não os direitos dele como usuário do produto: o operador em geral não pertence à organização do cliente, e dar-lhe papel amplo nela recriaria a autoridade permanente. O sujeito não "empresta" direito acima desse teto.
 
 **Impersonação não é delegação entre serviços.** Como sessões, tokens e troca de token funcionam está em [identidade-e-acesso](../identidade-e-acesso/). Este tópico trata do componente de produto: política, fluxo, tela, registro e riscos. Armazenamento e integridade da trilha estão em [seguranca-por-design](../seguranca-por-design/); base legal de acesso a dados pessoais está em [seguranca-por-design](../seguranca-por-design/) e [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/). O contexto de ferramentas de suporte está em [25-arquitetura-de-backoffice](./25-arquitetura-de-backoffice.md); a correção manual de dados, que não deve ser feita "dentro" de uma sessão impersonada, em [27-correcao-manual-de-dados](./27-correcao-manual-de-dados.md).
 
@@ -39,7 +39,7 @@ relacionados: [componentes-comuns-de-produto/25-arquitetura-de-backoffice, compo
 1. **DEVE** representar ator e sujeito como identidades separadas na sessão: o principal efetivo é o sujeito e um campo distinto e imutável (`ator`) guarda o operador. Porque: trocar o identificador do sujeito pelo do ator, ou o contrário, faz toda ação parecer do usuário e apaga a prova do operador.
 2. **DEVE** propagar o ator a todos os serviços internos junto da identidade do sujeito, no mesmo contexto de requisição (não em cabeçalho opcional). Porque: serviço que só enxerga o sujeito não consegue registrar nem bloquear.
 3. **DEVE** carregar na sessão o modo (`somente_leitura`, `delegada`, `completa`), o escopo, a expiração, o identificador do caso e o identificador da própria sessão de impersonação. Porque: o servidor decide cada pedido só com o que a sessão afirma, sem consultar tela.
-4. **DEVE** tratar o campo de ator como informação de controle: se houver encadeamento (suporte nível 2 abre sessão sobre sessão), o ator corrente é o mais externo e o histórico é só informativo, nunca base de decisão de acesso. Porque: decidir por atores antigos reabre a escalada.
+4. **DEVE** tratar o campo de ator como informação de controle: a decisão de acesso usa só o ator corrente da sessão; qualquer histórico de atores é informativo. Porque: decidir por atores antigos reabre a escalada.
 5. **EVITAR** reutilizar a credencial, a sessão ou o token do sujeito, e **EVITAR** gerar token que seja cópia do token real do sujeito. Porque: o artefato passaria a ser indistinguível e não revogável de forma independente.
 6. **DEVE** gerar uma sessão nova a cada início e a cada troca de sujeito, e descartar a sessão normal do operador só ao encerrar (ou mantê-la separada). Porque: mudança de privilégio exige novo identificador de sessão; reaproveitar abre fixação e confusão de identidade.
 7. **DEVE** ocultar a sessão de impersonação da lista de "sessões ativas" do sujeito, ou exibi-la rotulada como "acesso do suporte" quando a política de transparência exigir. Porque: sessão do operador misturada às do usuário gera alarme falso ou esconde acesso real.
@@ -48,7 +48,7 @@ relacionados: [componentes-comuns-de-produto/25-arquitetura-de-backoffice, compo
 
 8. **DEVE** exigir permissão própria e granular para impersonar (por modo e por conjunto de sujeitos), concedida a poucos papéis, com autenticação forte do ator e reautenticação no momento de iniciar. Porque: é a funcionalidade de maior risco do backoffice.
 9. **DEVE** impedir impersonar usuário com privilégio igual ou superior ao do ator, e impedir impersonar outro operador interno. Porque: sem hierarquia, um operador comum se torna administrador por impersonação.
-10. **DEVE** impedir autoimpersonação e encadeamento sem limite; permitir no máximo um nível aninhado, e o nível aninhado herda o modo mais restritivo. Porque: cadeias longas escondem o responsável e ampliam direitos.
+10. **DEVE** impedir autoimpersonação e encadeamento: sessão impersonada nunca abre outra. Para escalar ao suporte de nível superior, encerrar a sessão e abrir uma nova, com o novo ator e sua própria aprovação. Porque: cadeias escondem o responsável e ampliam direitos.
 11. **DEVE** limitar a sessão ao conjunto onde o ator tem autorização: em sujeito que pertence a várias organizações, o ator escolhe uma e só nela opera. Porque: o cruzamento de organizações vaza dados entre clientes.
 12. **DEVERIA** deixar a funcionalidade desligada por padrão em cada ambiente e ligá-la por configuração explícita. Porque: ambiente sem necessidade não deve ter a superfície.
 
@@ -214,8 +214,10 @@ funcao autorizar(requisicao, sessao):
   se classe.muda_estado e sessao.modo == delegada
         e requisicao.operacao nao em sessao.operacoes_liberadas:
       registrar(requisicao, sessao, "recusado_nao_liberada"); negar()
-  direitos = interseção(direitos(sessao.ator_id), direitos(sessao.sujeito_id))
-  se requisicao.operacao nao em direitos: negar()
+  direitos = interseção(teto(sessao), direitos(sessao.sujeito_id))   -- teto: modo, organização e operações da sessão
+  se requisicao.operacao nao em direitos:
+      registrar(requisicao, sessao, "recusado_sem_direito"); negar()
+  sessao.ultima_atividade = agora
   registrar(requisicao, sessao, "permitido")
   permitir com contexto {principal: sujeito_id, ator: ator_id, sessao: sessao.id}
 
@@ -254,7 +256,7 @@ funcao iniciar(ator, sujeito, modo, caso, motivo):
 **Blogs**
 
 - Authress, "The risks of user impersonation" — https://dev.to/authress/the-risks-of-user-impersonation-58nf — embasa: riscos (substituição de identidade, hierarquia, dados sensíveis, logs que vazam, ferramentas internas fracas), preferência por somente leitura, alternativas, consentimento do administrador do cliente.
-- Pigment Engineering, "Safe user impersonation" — https://engineering.pigment.com/2026/04/08/safe-user-impersonation/ — embasa: interseção de direitos, expiração curta, indicador de tela, bloqueio de escrita no servidor com classificação obrigatória de rotas, sessão aninhada sempre somente leitura, ator em claim separada.
+- Pigment Engineering, "Safe user impersonation" — https://engineering.pigment.com/2026/04/08/safe-user-impersonation/ — embasa: interseção de direitos, expiração curta, indicador de tela, bloqueio de escrita no servidor com classificação obrigatória de rotas, sessão aninhada sempre somente leitura (este tópico é mais restrito e não permite aninhar), ator em claim separada.
 - WorkOS, documentação de impersonação — https://workos.com/docs/authkit/impersonation.md — embasa: expiração de sessão, motivo obrigatório registrado no evento de criação, recurso desligado por padrão, campo de impersonador no evento.
 
 **Sites/guias de referência**

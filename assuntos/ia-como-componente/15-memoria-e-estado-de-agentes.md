@@ -72,7 +72,7 @@ Defesas isoladas são fracas: sanitização por embedding falha porque registros
 2. **DEVE** escolher a camada de cada informação por sua vida útil: tarefa atual → contexto; sessão → estado de execução; entre sessões → memória persistente; estável e de política → procedimental versionada. Porque: colocar tudo no contexto custa tokens e atenção; colocar tudo em memória longa polui recuperação.
 3. **DEVE** separar estado de execução (checkpoint lido pelo código) de memória semântica (lida pelo modelo). Porque: retomada precisa ser determinística; memória é interpretada por um modelo não determinístico.
 4. **DEVE** gravar checkpoint após cada passo com efeito (resposta de ferramenta, decisão, mudança de plano) e antes de qualquer ação irreversível. Porque: sem isso, uma falha reexecuta passos ou perde progresso.
-5. **DEVE** tornar passos com efeito externo idempotentes ou protegidos por chave de idempotência, e na retomada reconciliar o checkpoint com o estado externo real antes de continuar. Porque: o checkpoint pode estar um passo atrás do mundo; reexecutar duplica efeito (ver [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/)).
+5. **DEVE** gravar a intenção antes de todo passo com efeito externo e, na retomada, concluir ou conciliar a intenção pendente **antes** de consultar o modelo de novo, com a receita da regra 40 de [uso de ferramentas](./13-uso-de-ferramentas-por-modelos.md). Porque: o checkpoint pode estar um passo atrás do mundo, e o modelo consultado de novo pode decidir outra ação; o efeito sai duplicado ou diferente do registrado.
 6. **DEVE** registrar em toda memória persistente: origem (usuário, ferramenta, modelo, sistema), nível de confiança da origem, timestamp, identificador de proprietário (usuário/tenant) e, se derivada, as memórias-fonte. Porque: sem proveniência não há como auditar, corrigir nem revogar.
 7. **DEVE** isolar memória por proprietário na camada de armazenamento e de consulta (filtro obrigatório por usuário/tenant imposto pelo código, nunca pelo prompt). Porque: instrução em linguagem natural não é controle de acesso; o isolamento geral está em [multi-tenancy](../multi-tenancy/).
 8. **DEVE** tratar como não confiável tudo que veio de ferramenta, documento ou terceiro, e impedir que esse conteúdo seja gravado como memória procedimental ou como instrução. Porque: é o vetor de envenenamento por injeção.
@@ -190,15 +190,22 @@ MemoryItem {
 
 # Escrita: sempre por um único ponto, com validação
 function write_memory(item, actor):
-  require item.owner_id == actor.owner_id
+  require item.owner_id == actor.owner_id   # o ator de sistema age por um dono explícito
   require item.kind != "procedural" or actor.is_reviewed_pipeline
   require size(item.content) <= MAX_ITEM_SIZE
-  if item.source_trust == "low":
-      item.status = "quarantined"           # não entra na recuperação até revisão
   if contains_secret_or_forbidden_pii(item.content): reject
-  old = find_conflicting(item, same owner, same subject)
+  if item.source_trust == "low":
+      item.status = "quarantined"           # não entra na recuperação e não altera outro item
+      store(item); return
+  activate(item)
+
+# Também é o caminho da quarentena aprovada na revisão
+function activate(item):
+  old = find_conflicting(item, same owner, same subject, status = "active")
+  if old and trust(item) < trust(old): item.status = "quarantined"; store(item); return
+  item.status = "active"
   if old: old.status = "superseded"         # mantém histórico, tira da recuperação
-  store(item); index(item)
+  store(item); index(item)                  # numa transação com a troca de estado
 
 # Recuperação: filtro estrutural primeiro, pontuação depois
 function recall(query, owner_id, budget_tokens):
@@ -210,8 +217,12 @@ function recall(query, owner_id, budget_tokens):
 function run(task_id, owner_id):
   state = load_checkpoint(task_id) or new_state(task_id)   # plano, passo, resultados, orçamento
   notes = read_notes(task_id)                              # progresso, decisões, pendências
+  for intent in pending_intents(task_id):                  # antes de qualquer consulta ao modelo
+      result = resolve(intent)                             # consulta o serviço ou repete com intent.id; com teto
+      if result is unknown: return escalate(task_id, intent)
+      state = advance(state, result); save_checkpoint(state)
   while not state.done:
-      reconcile(state, external_world())                   # checkpoint pode estar atrás do mundo
+      if state.step >= MAX_STEPS: return partial(state, "limite de passos")
       ctx = build_context(
           instructions, state.plan, notes,
           recall(state.goal, owner_id, MEMORY_BUDGET),
@@ -222,17 +233,18 @@ function run(task_id, owner_id):
           if still_over: state.history = summarize(state.history, keep = literal_pins(state))
       action = model(ctx)
       if action.has_side_effect:
-          save_checkpoint(state, intent = action)          # antes do efeito
-          result = execute(action, idempotency_key = hash(task_id, state.step))
+          intent = find_or_create_intent(task_id, action)  # gravada antes do efeito; id aleatório
+          result = intent.result or resolve(intent)        # repetição do modelo relê o resultado
+          if result is unknown: return escalate(task_id, intent)
       else:
           result = execute(action)
       state = advance(state, result)
-      save_checkpoint(state)                               # depois do efeito
+      save_checkpoint(state)                               # na mesma transação que fecha a intenção
       append_notes(task_id, summarize_progress(state))
-  write_memory(extract_durable_facts(state, verified = true), actor = system)
+  write_memory(extract_durable_facts(state, verified = true), actor = system_on_behalf_of(owner_id))
 ```
 
-Fluxo de retomada: o processo morre entre `execute` e o segundo `save_checkpoint`. Ao reiniciar, `load_checkpoint` devolve o estado com a intenção registrada; `reconcile` consulta o mundo (o efeito ocorreu?) e a chave de idempotência impede duplicar caso o passo seja repetido.
+Fluxo de retomada: o processo morre depois do efeito e antes de `save_checkpoint`. Ao reiniciar, a intenção continua pendente. `resolve` a conclui com o mesmo identificador, e o serviço devolve o resultado já produzido. Só então o modelo é consultado, com esse resultado no contexto. Perguntar primeiro ao modelo deixaria a intenção órfã e poderia gerar uma segunda ação diferente.
 
 ## Referências
 

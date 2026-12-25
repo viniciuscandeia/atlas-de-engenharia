@@ -214,18 +214,21 @@ importacao(
   mapeamento_json, politica,            -- PARCIAL | ATOMICA
   modo,                                 -- CRIAR | ATUALIZAR | AMBOS
   total_linhas, linhas_ok, linhas_aviso, linhas_erro,
-  bloco_atual, criada_em, concluida_em
+  bloco_atual, criada_em, concluida_em,
+  trava_dono, trava_ate                 -- posse com validade, renovada a cada bloco
 )
 importacao_linha(
   importacao_id, numero_linha,          -- linha no arquivo original
   chave_normalizada,                    -- chave de correspondência
   dados_json, resultado_previsto,       -- CRIAR|ATUALIZAR|SEM_MUDANCA|REJEITAR
+  versao_vista,                         -- versão do registro lido na simulação; nula se não existia
   resultado_final, entidade_id,
   imagem_anterior_json, versao_aplicada,
   erros_json                            -- [{coluna, valor, codigo, mensagem}]
 )
 unique(entidade, tenant_id, chave_normalizada)   -- no domínio
-unique(importacao_id, chave_normalizada)         -- no arquivo
+unique(importacao_id, numero_linha)              -- no arquivo
+index(importacao_id, chave_normalizada)          -- não único: a linha repetida é gravada com o erro
 ```
 
 Fase 1 (simulação, sem efeitos):
@@ -243,7 +246,7 @@ funcao validar(importacao):
                senao se existente == nulo: CRIAR (se modo permite) senao REJEITAR
                senao se igual(existente, v): SEM_MUDANCA
                senao: ATUALIZAR (se modo permite) senao REJEITAR
-    gravar importacao_linha(L, k, v, previsto, erros)
+    gravar importacao_linha(L, k, v, previsto, erros, versao_vista = existente.versao)
   atualizar contagens; estado = VALIDADA
   se politica == ATOMICA e linhas_erro > 0: marcar "bloqueada"
 ```
@@ -252,22 +255,36 @@ Fase 2 (commit idempotente, retomável, em blocos):
 
 ```
 funcao aplicar(importacao):                       -- chamada com chave de idempotência
-  adquirir trava(importacao.id) ou sair
+  se politica == ATOMICA e linhas_erro > 0: recusar
+  adquirir ou assumir trava vencida (trava_dono = eu, trava_ate = agora + prazo) ou sair
   estado = APLICANDO
+  se politica == ATOMICA: aplicar_tudo_ou_nada(importacao); retornar
   enquanto existir bloco pendente B (ordenado por numero_linha, tamanho N):
     transacao:
+      exigir trava_dono == eu; renovar trava_ate            -- quem perdeu a posse não grava
       para cada linha em B com previsto != REJEITAR e resultado_final == nulo:
         atual = buscar_por_chave(tenant, linha.chave)       -- revalida
-        se mudou_desde_simulacao(atual, linha): resultado_final = REJEITAR("alterado depois da simulação"); continuar
+        se atual.versao != linha.versao_vista: resultado_final = REJEITAR("alterado depois da simulação"); continuar
         imagem_anterior = estado_relevante(atual)
         entidade = upsert(chave, linha.dados, em_modo_lote = verdadeiro)  -- sem notificações nem gatilhos por linha
         gravar linha.resultado_final, entidade_id, imagem_anterior, versao_aplicada
       marcar bloco B como aplicado
     publicar progresso
-  se politica == ATOMICA: (usar transação única ou tabela de preparação + promoção final)
-  emitir efeitos agregados uma vez (resumo por e-mail ao autor; um evento "importacao_concluida")
-  estado = CONCLUIDA ou CONCLUIDA_COM_ERROS
-  liberar trava
+  concluir(importacao)
+
+funcao aplicar_tudo_ou_nada(importacao):          -- importacao_linha é a área de preparação
+  transacao única:
+    exigir trava_dono == eu
+    para cada linha: revalidar e gravar como acima
+      se qualquer linha for rejeitada: desfazer tudo; estado = VALIDADA, com o erro; retornar
+    concluir(importacao)
+  -- volume que não cabe em uma transação: preparar uma versão inteira ao lado e promovê-la em uma só troca
+
+funcao concluir(importacao):
+  transacao:
+    exigir trava_dono == eu
+    estado = CONCLUIDA ou CONCLUIDA_COM_ERROS; liberar trava
+    gravar na caixa de saída o evento "importacao_concluida"   -- dele saem o resumo e os efeitos agregados
 ```
 
 Relatório de erros (linha por rejeição), pronto para corrigir e reenviar:

@@ -30,7 +30,7 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 
 **Execução paralela.** O modelo pode emitir várias solicitações no mesmo turno quando elas são independentes. O hospedeiro deve estar pronto para recebê-las, executá-las (em paralelo, se seguro) e devolver todos os resultados, cada um ligado ao seu identificador.
 
-**Protocolos padronizados.** Um protocolo aberto de ferramentas e contexto separa quem hospeda o modelo (cliente) de quem implementa as ferramentas (servidor): o cliente descobre ferramentas por listagem paginada, o modelo seleciona, o cliente chama, o servidor devolve conteúdo (texto, imagem, áudio, link ou recurso embutido) e opcionalmente dados estruturados com esquema de saída. O servidor pode notificar mudança na lista. Há dois canais de erro: erro de protocolo (ferramenta inexistente, argumentos inválidos) e erro de execução (falha da API, regra de negócio), este último devolvido no resultado com indicador de erro para que o modelo o veja. Ganho: uma ferramenta implementada uma vez serve vários clientes. Custo: superfície de confiança maior (descrições e anotações de servidores terceiros são não confiáveis).
+**Protocolos padronizados.** Um protocolo aberto de ferramentas e contexto separa quem hospeda o modelo (cliente) de quem implementa as ferramentas (servidor): o cliente descobre ferramentas por listagem paginada, o modelo seleciona, o cliente chama, o servidor devolve conteúdo (texto, imagem, áudio, link ou recurso embutido) e opcionalmente dados estruturados com esquema de saída. O servidor pode notificar mudança na lista. Há dois canais de erro. Erro de protocolo: ferramenta desconhecida, requisição malformada ou defeito do servidor. Erro de execução: argumento que falha na validação, falha da API ou regra de negócio, devolvido no resultado com indicador de erro para que o modelo o veja e corrija. Ganho: uma ferramenta implementada uma vez serve vários clientes. Custo: superfície de confiança maior (descrições e anotações de servidores terceiros são não confiáveis).
 
 **Fronteira com outros tópicos.** O laço de controle, planejamento e parada do agente está em [arquiteturas de agentes](./14-arquiteturas-de-agentes.md). Permissões e aprovação humana estão em [supervisão humana](./17-supervisao-humana-e-controle-de-autonomia.md). Saída estruturada sem execução está em [saídas estruturadas](./04-saidas-estruturadas-e-validacao-de-respostas.md). Chaves de idempotência de requisições e desenho de APIs estão em [apis-e-contratos](../apis-e-contratos/).
 
@@ -48,7 +48,7 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 8. **DEVERIA** incluir exemplos de entrada válida (inclusive com opcionais omitidos) para ferramentas com objetos aninhados ou formatos delicados, validando cada exemplo contra o esquema. Porque: mostra padrões que a descrição não comunica bem; custa tokens, então use onde há ambiguidade.
 9. **DEVERIA** preferir formatos de argumento que o modelo escreve com facilidade: texto próximo ao que existe na internet, sem contagem de linhas, sem escape pesado (código dentro de JSON), com espaço para raciocinar antes de se comprometer. Porque: formatos que exigem prever contadores ou escapar texto geram erros mecânicos.
 10. **EVITAR** pedir ao modelo valores que o código já conhece (identificador de sessão, usuário autenticado, data atual). Porque: cada valor pedido é um valor que pode ser errado ou forjado; o hospedeiro deve injetar.
-11. **EVITAR** parâmetro que solicite "raciocínio passo a passo" do modelo; peça justificativa curta ou evidência. Porque: alguns provedores tratam extração de raciocínio como violação e o campo vira ruído.
+11. **EVITAR** parâmetro que solicite "raciocínio passo a passo" do modelo; peça justificativa curta ou evidência. Porque: com raciocínio nativo o campo repete trabalho e gasta tokens, e alguns provedores tratam extração de raciocínio como violação. Mesmo critério de [04](./04-saidas-estruturadas-e-validacao-de-respostas.md), regra 12.
 
 ### Tamanho do catálogo
 
@@ -69,7 +69,7 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 
 ### Chamadas paralelas
 
-23. **DEVE** tratar o caso de múltiplas solicitações por turno e devolver exatamente um resultado por identificador de chamada, na mensagem seguinte. Porque: resultado faltante ou desassociado quebra a conversa ou desorienta o modelo.
+23. **DEVE** tratar o caso de múltiplas solicitações por turno e devolver exatamente um resultado por identificador de chamada, na mensagem seguinte. Porque: resultado faltante ou desassociado quebra a conversa ou desorienta o modelo. Blocos de raciocínio do turno voltam junto, intactos ([03](./03-integracao-com-modelos-de-linguagem.md), regra 27).
 24. **DEVERIA** executar em paralelo apenas chamadas sem dependência de dados e sem conflito de escrita; serializar as demais mesmo que tenham sido pedidas juntas. Porque: o modelo declara independência por inferência, não por garantia.
 25. **DEVERIA** oferecer a opção de desabilitar paralelismo (zero ou uma chamada por turno) para fluxos com escrita ordenada. Porque: simplifica raciocínio e reduz conflitos em ações com efeito.
 26. **EVITAR** devolver resultados parciais de um lote sem indicar quais chamadas falharam. Porque: o modelo supõe sucesso por omissão.
@@ -89,13 +89,20 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 
 35. **DEVE** devolver falhas de execução ao modelo como resultado marcado como erro (não derrubar o laço) com mensagem acionável: o que deu errado, o que corrigir e, se útil, um exemplo de entrada correta. Porque: o modelo se recupera quando recebe informação; rastros de pilha e códigos opacos não ajudam.
 36. **DEVE** distinguir no erro: *argumento inválido* (corrija e tente de novo), *recurso não encontrado* (verifique o identificador, use busca), *indisponibilidade transitória* (tente depois ou outra via), *proibido* (não tente de novo; informe o usuário) e *resultado ambíguo/múltiplos candidatos* (peça mais informação). Porque: cada classe pede conduta diferente e o modelo repete a conduta errada se tudo parecer igual.
-37. **DEVE** reservar o canal de erro de protocolo para falhas de infraestrutura e contrato (ferramenta desconhecida, argumentos malformados), e o canal de resultado para falhas que o modelo pode tratar. Porque: o primeiro pode nem chegar ao modelo; o segundo é parte da conversa.
+37. **DEVE** reservar o canal de erro de protocolo para ferramenta desconhecida, requisição que não respeita o protocolo e defeito do servidor. Argumento que falha no esquema ou na regra de negócio volta no resultado, marcado como erro, com mensagem acionável. Porque: o erro de protocolo pode nem chegar ao modelo, que então não se corrige.
 38. **DEVERIA** limitar tentativas repetidas da mesma chamada com os mesmos argumentos e escalar (parar, perguntar ao usuário) após o limite. Porque: modelos repetem falhas; o laço sem teto custa e pode causar efeito duplicado.
 39. **EVITAR** vazar em mensagens de erro segredos, caminhos internos, dados de outros usuários ou detalhes de implementação. Porque: o conteúdo do erro vai ao contexto, ao log e possivelmente ao usuário.
 
 ### Efeitos colaterais, idempotência e reversibilidade
 
-40. **DEVE** tornar idempotente toda ferramenta de escrita que possa ser repetida (nova tentativa do hospedeiro, repetição pelo modelo, retomada após falha), com chave de idempotência derivada do identificador da chamada ou da intenção, gerada pelo hospedeiro e não pelo modelo. Porque: o modelo repete ações com frequência; efeito duplicado (pagamento, e-mail) é dano real. Mecanismo de chaves em [apis-e-contratos](../apis-e-contratos/).
+40. **DEVE** tornar idempotente toda ferramenta de escrita, com chave que nasce da intenção de negócio e é gerada pelo código, nunca pelo modelo. Esta é a receita da pasta; os demais tópicos apontam para cá:
+    - **Gravar antes do efeito.** O código grava um registro de intenção com ferramenta, argumentos e estado `pendente`. O identificador aleatório desse registro é a chave enviada ao serviço, em toda tentativa.
+    - **Localizar por impressão.** Uma restrição de unicidade sobre (tarefa, ferramenta, argumentos que identificam a ação, ocorrência) faz a repetição pelo modelo cair no registro existente e receber o resultado gravado. Texto livre, como motivo ou corpo de mensagem, fica fora da impressão: se ele divergir, o modelo é avisado e nada é executado. A impressão só localiza a intenção dentro da tarefa; ela não é a chave.
+    - **Separar duas ações iguais legítimas.** A ocorrência começa em 1 e só avança por sinal que o código confere: novo pedido do usuário, confirmação explícita ou item distinto do plano aprovado. Sem o sinal, a segunda ação igual não sai.
+    - **Resolver a pendência antes de perguntar ao modelo.** Na retomada após queda, o hospedeiro consulta o estado no serviço ou repete a mesma intenção com a mesma chave, e só então volta ao laço.
+    - **Tratar tempo esgotado como resultado desconhecido.** O hospedeiro resolve com teto de tentativas; esgotado o teto, ou se o serviço não aceita chave nem consulta, a intenção vai a uma pessoa.
+
+    Porque: o identificador da chamada muda quando o modelo repete a ação, e o número do passo não muda quando o modelo decide outra; o primeiro duplica o efeito e o segundo registra como feito o que não foi. Mecanismo do lado do serviço em [chaves de idempotência](../apis-e-contratos/12-idempotency-keys.md).
 41. **DEVE** classificar cada ferramenta por efeito (somente leitura, escrita reversível, escrita irreversível/externa) e declarar isso no catálogo e na política do hospedeiro. Porque: o hospedeiro precisa decidir sobre aprovação, paralelismo e repetição por classe; anotações de servidores terceiros são não confiáveis até prova em contrário.
 42. **DEVERIA** oferecer, para escrita de risco, protocolo em duas fases: *preparar* (valida e devolve uma prévia do efeito com um token de confirmação) e *confirmar* (executa), ou modo de simulação. Porque: permite revisão humana ou automática sem executar e reduz erro por argumento errado.
 43. **DEVERIA** preferir ações reversíveis (marcar, arquivar, enfileirar com cancelamento) a destrutivas (apagar), e expor a operação inversa como ferramenta quando existir. Porque: reversibilidade torna o erro do modelo barato.
@@ -105,7 +112,7 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 
 ### Protocolos padronizados
 
-47. **DEVE** tratar descrições, nomes e anotações vindos de servidores de ferramentas de terceiros como entrada não confiável e revisá-los antes de expor ao modelo. Porque: descrição maliciosa é instrução injetada no contexto.
+47. **DEVE** tratar nome, descrição, esquema e anotações vindos de servidores de ferramentas de terceiros como entrada não confiável: revisar, fixar a versão aprovada e reaprovar quando mudar, como em [18](./18-prompt-injection-e-seguranca-de-aplicacoes-com-modelos.md), regras 22 e 23. Porque: descrição maliciosa é instrução injetada no contexto.
 48. **DEVERIA** exigir que o cliente exiba ao usuário quais ferramentas estão expostas, sinalize cada invocação e permita negar. Porque: o próprio padrão recomenda humano no laço para operações sensíveis.
 49. **DEVERIA** declarar esquema de saída quando o resultado é estruturado e devolver, por compatibilidade, também a versão textual serializada. Porque: permite validação e ajuda o modelo a interpretar; clientes antigos ainda leem o texto.
 50. **DEVERIA** prever mudança dinâmica da lista (notificação e nova listagem) e tratar o catálogo como versionado. Porque: ferramenta que muda de nome ou esquema entre turnos quebra conversas em andamento e invalida caches de prompt.
@@ -128,7 +135,8 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 | Operações relacionadas com o mesmo esquema | Consolide com parâmetro de ação | Ferramentas separadas quando esquemas divergem |
 | Ferramenta de escrita irreversível ou externa | Duas fases ou prévia + aprovação; idempotência obrigatória; teto de impacto | Escrita direta se reversível e de baixo impacto |
 | Chamadas independentes pedidas no mesmo turno | Execute em paralelo, devolva um resultado por identificador | Serialize se houver dependência ou conflito de escrita |
-| Falha transitória | Devolva erro classificado como tentável e tente com recuo, com teto | Erro definitivo com instrução (não tentar de novo) |
+| Falha transitória em leitura | O hospedeiro tenta com recuo e teto; depois devolve erro classificado | Erro definitivo com instrução (não tentar de novo) |
+| Tempo esgotado em escrita | Resultado desconhecido: o hospedeiro consulta ou repete com a mesma chave (regra 40) | Esgotado o teto, escale a uma pessoa; nunca peça ao modelo para tentar de novo |
 | Falha por argumento inválido | Erro acionável com formato correto e exemplo | Se persistir após o teto, escale ao usuário |
 | Ferramentas vêm de servidor de terceiros | Revise descrições, isole permissões, exija confirmação para efeitos | Use só servidores controlados |
 | Precisa garantir que uma ferramenta seja chamada | Controle de escolha de ferramenta do provedor, se suportado; senão modo estrito + instrução | Deixe o modelo decidir (padrão) |
@@ -147,7 +155,7 @@ relacionados: [ia-como-componente/04-saidas-estruturadas-e-validacao-de-resposta
 - [ ] Nomes com prefixo de recurso; parâmetros inequívocos; enumerações onde o domínio é finito.
 - [ ] Descrições dizem o que faz, quando usar e não usar, formatos, limitações e o que não retorna.
 - [ ] Efeito de cada ferramenta classificado (leitura / escrita reversível / irreversível).
-- [ ] Ferramentas de escrita com idempotência, teto de impacto e plano de reversão ou duas fases.
+- [ ] Ferramentas de escrita com intenção gravada antes do efeito (regra 40), teto de impacto e plano de reversão ou duas fases.
 - [ ] Política de tamanho de resultado: paginação, truncamento com aviso, nível de detalhe.
 - [ ] Modelo de erros classificado com mensagens acionáveis.
 - [ ] Tamanho do catálogo por turno definido e medido; estratégia para catálogo grande.
@@ -208,6 +216,7 @@ ferramenta "pedidos_cancelar" {
     detalhe_motivo: texto opcional, máx. 200 caracteres
   }
   efeito: "escrita_reversivel"      // metadado do hospedeiro
+  identifica_a_acao: [numero_pedido] // campos da impressão; motivo fica fora
 }
 // usuário e tenant NÃO são parâmetros: o hospedeiro injeta
 
@@ -219,23 +228,44 @@ funcao tratar_solicitacao(chamada, contexto):
   se args é inválido:
       retorna erro(chamada.id, "argumento_invalido",
         "numero_pedido deve ter o formato PED-######## (ex.: PED-00012345). Recebido: " + args.valor)
-  se não autorizado(contexto.usuario, "pedidos_cancelar", args.numero_pedido):
-      retorna erro(chamada.id, "proibido", "Este pedido não pertence ao usuário. Não tente novamente.")
-  chave = hash(contexto.conversa_id, chamada.id)        // gerada pelo hospedeiro
-  resultado = com_limite_de_tempo(5s, () => servico.cancelar(args, chave))
-  se resultado é falha_transitoria:
-      retorna erro(chamada.id, "indisponivel_temporariamente", "Tente de novo em instantes; máximo 2 tentativas.")
-  se resultado é regra_de_negocio("despachado"):
-      retorna erro(chamada.id, "nao_cancelavel", "Pedido já despachado. Ofereça devolução ao usuário.")
-  retorna ok(chamada.id, "Pedido PED-00012345 cancelado. Estado: cancelado. Itens liberados: 3.")
+  se não autorizado(contexto.usuario, chamada.nome, args.numero_pedido):
+      registrar_tentativa_negada(contexto, chamada)
+      retorna erro(chamada.id, "nao_encontrado", "Pedido não encontrado para este usuário. Confira o número.")
+      // mesma resposta de pedido inexistente: não confirma que o número é de outra pessoa
+
+  intencao, criada = intencoes.inserir_ou_ler(          // unicidade nos quatro campos
+      tarefa = contexto.tarefa_id, ferramenta = chamada.nome,
+      impressao = canonico(args.numero_pedido), ocorrencia = contexto.ocorrencia_autorizada,
+      ao_inserir = {id: aleatorio(), args: args, estado: PENDENTE})
+  se não criada e intencao.estado == PENDENTE:
+      retorna erro(chamada.id, "em_andamento", "Esta ação já está em execução. Não repita.")
+  se intencao.estado == PENDENTE: executar(intencao)
+  retorna responder(chamada.id, intencao)               // repetição relê o resultado gravado
+
+funcao executar(intencao):                              // também chamada na retomada, antes do modelo
+  para tentativa em 1..3:
+      r = com_limite_de_tempo(5s, () => servico.cancelar(intencao.args, chave = intencao.id))
+      se r é definitivo: intencoes.concluir(intencao, r); retorna      // sucesso ou recusa de negócio
+      se tentativa < 3: esperar(recuo(tentativa))       // tempo esgotado: pode ter ocorrido
+  intencoes.marcar(intencao, DESCONHECIDO); escalar_a_pessoa(intencao)
+
+funcao responder(id, intencao):
+  se intencao.estado == DESCONHECIDO:
+      retorna erro(id, "resultado_desconhecido", "Não foi possível confirmar. A equipe foi avisada. Não repita.")
+  se intencao.resultado é regra_de_negocio("despachado"):
+      retorna erro(id, "nao_cancelavel", "Pedido já despachado. Ofereça devolução ao usuário.")
+  r = intencao.resultado
+  retorna ok(id, "Pedido " + r.numero + ". Estado: " + r.estado + ". Itens liberados: " + r.itens_liberados)
 
 // Laço de um turno com chamadas paralelas
 solicitacoes = resposta_do_modelo.solicitacoes_de_ferramenta
-resultados = executar_independentes_em_paralelo(solicitacoes, tratar_solicitacao)
+cabem = max(0, teto_da_tarefa - contador_de_chamadas)   // o teto corta o lote antes de executar
+resultados = executar_independentes_em_paralelo(solicitacoes[0 : cabem], tratar_solicitacao)
+resultados += [erro(s.id, "limite_atingido", "Teto de chamadas da tarefa.") para s em solicitacoes[cabem : ]]
+contador_de_chamadas += min(cabem, tamanho(solicitacoes))
 // um resultado por id, na ordem de ids, mesmo os de erro
-enviar_ao_modelo(mensagem_de_resultados(resultados))
-contador_de_chamadas += tamanho(solicitacoes)
-se contador_de_chamadas > teto_da_tarefa: encerrar_e_escalar()
+se tamanho(solicitacoes) > cabem: encerrar_e_escalar(resultados)
+senao: enviar_ao_modelo(mensagem_de_resultados(resultados))
 ```
 
 Resultado grande com truncamento orientado:
@@ -268,6 +298,7 @@ resposta {
 
 **Sites/guias de referência**
 
-- Model Context Protocol, especificação de ferramentas (versão 2025-06-18) — https://modelcontextprotocol.io/specification/2025-06-18/server/tools — embasa: listagem e chamada, tipos de conteúdo, esquema de saída, dois canais de erro, anotações não confiáveis, considerações de segurança.
+- Model Context Protocol, especificação de ferramentas (revisão 2026-07-28, vigente na consulta de 25 de dezembro de 2026) — https://modelcontextprotocol.io/specification/2026-07-28/server/tools — embasa: listagem e chamada, tipos de conteúdo, esquema de saída, dois canais de erro com validação de entrada no resultado, anotações não confiáveis, considerações de segurança.
+- Model Context Protocol, *Key Changes* da revisão 2025-11-25 — https://modelcontextprotocol.io/specification/2025-11-25/changelog — embasa: erro de validação de entrada passou de erro de protocolo para erro de execução, para o modelo se corrigir.
 - Guia público de chamada de função de um provedor de modelos — https://developers.openai.com/api/docs/guides/function-calling — embasa: modo estrito, chamadas paralelas e opção de desativá-las, referência de menos de ~20 funções, devolução por identificador de chamada, descrições e o "teste do estagiário".
 - Guia público de definição de ferramentas de outro provedor — https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools — embasa: descrições detalhadas como fator principal, exemplos de entrada, consolidação e prefixos, controle de escolha de ferramenta e suas restrições por modelo, respostas de alto sinal.

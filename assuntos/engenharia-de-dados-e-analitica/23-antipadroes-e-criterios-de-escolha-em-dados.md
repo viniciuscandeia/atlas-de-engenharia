@@ -159,13 +159,19 @@ função escolher_arquitetura(caso):
 Pipeline reexecutável por intervalo (substitui backfill manual):
 
 ```text
-tarefa carregar_dia(dia):
-    bruto   = ler(fonte, intervalo = [dia, dia + 1d))      -- entrada imutável
-    validar(bruto, regras_de_entrada) ou quarentena(bruto)
-    saida   = transformar(bruto)                            -- função pura
-    substituir_particao(tabela_curada, chave = dia, dados = saida)  -- atômico
+tarefa ingerir(dia_chegada):                                -- única que lê a fonte
+    gravar_bruto(particao = dia_chegada, ler(fonte, alterados_em = dia_chegada))   -- imutável
 
--- reprocessar = chamar carregar_dia para cada dia do intervalo; mesmo código, mesmo resultado
+tarefa carregar_dia(dia, corte):                            -- dia do evento; corte = última chegada completa
+    bruto            = ler(bruto, chegadas = [dia .. corte], data_evento = dia)
+    aceitas, ruins   = separar(bruto, regras_de_entrada)
+    quarentena(ruins)                                       -- só as aceitas seguem
+    saida            = transformar(aceitas)                 -- função pura
+    substituir_particao(tabela_curada, chave = dia, dados = saida,
+                        somente_se = corte >= corte já publicado)       -- atômico; corte antigo não apaga chegada nova
+
+-- a cada chegada X: ingerir(X); carregar_dia(D, corte = X) para D em [X - atraso_tolerado .. X]
+-- reprocessar = chamar carregar_dia para cada dia do intervalo, sem reler a fonte, que já mudou
 ```
 
 Registro de decisão de latência (esquema neutro):

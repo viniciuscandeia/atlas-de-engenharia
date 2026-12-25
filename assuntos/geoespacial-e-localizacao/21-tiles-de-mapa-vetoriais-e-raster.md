@@ -11,7 +11,7 @@ relacionados: [geoespacial-e-localizacao/03-sistemas-de-referencia-de-coordenada
 
 **Bloco (tile)**: fatia retangular de um mapa, endereçada por três inteiros (zoom, coluna, linha). Servir o mapa em blocos transforma "desenhar uma região" em "buscar N recursos imutáveis por chave", o que permite cache, pré-computação e leitura parcial de armazenamento.
 
-**Pirâmide e esquema de endereçamento**. O mundo projetado num quadrado (projeção em [03](./03-sistemas-de-referencia-de-coordenadas-e-projecoes.md)) é dividido recursivamente: no zoom `z` existem `2^z × 2^z` blocos, ou seja, `4^z` no total; cada bloco do zoom `z` tem quatro filhos no zoom `z+1`. A conversão de longitude e latitude para coluna e linha é fechada: `n = 2^z`, `col = n·(lon+180)/360`, `linha = n·(1 − asinh(tan(lat))/π)/2`, com truncamento para inteiro. Dois esquemas de numeração de linha coexistem: o de origem no canto superior esquerdo (linha cresce para o sul, dominante na web) e o de origem no canto inferior esquerdo (linha cresce para o norte). Misturá-los inverte o mapa verticalmente. Um esquema mais geral descreve a pirâmide como um conjunto de "matrizes de blocos" (um por escala) sobre qualquer sistema de coordenadas, com limites de cobertura por nível; é o que permite pirâmides fora da projeção da web.
+**Pirâmide e esquema de endereçamento**. O mundo projetado num quadrado (projeção em [03](./03-sistemas-de-referencia-de-coordenadas-e-projecoes.md)) é dividido recursivamente: no zoom `z` existem `2^z × 2^z` blocos, ou seja, `4^z` no total; cada bloco do zoom `z` tem quatro filhos no zoom `z+1`. A conversão de longitude e latitude para coluna e linha é fechada: `n = 2^z`, `col = n·(lon+180)/360`, `linha = n·(1 − asinh(tan(lat))/π)/2`, com `lon` em graus na primeira e `lat` em **radianos** na segunda, truncadas para inteiro. Limite a latitude a ±85,0511° e o resultado a `[0, n−1]`: `lon = 180` daria `col = n`. Dois esquemas de numeração de linha coexistem: o de origem no canto superior esquerdo (linha cresce para o sul, dominante na web) e o de origem no canto inferior esquerdo (linha cresce para o norte). Misturá-los inverte o mapa verticalmente. Um esquema mais geral descreve a pirâmide como um conjunto de "matrizes de blocos" (um por escala) sobre qualquer sistema de coordenadas, com limites de cobertura por nível; é o que permite pirâmides fora da projeção da web.
 
 **Dois paradigmas de conteúdo**:
 
@@ -94,7 +94,7 @@ Unidade de invalidação é o bloco. Uma feição alterada afeta todos os blocos
 
 1. Ao mudar (inserir, mover, apagar, alterar atributo) uma feição, calcular a geometria *antes e depois* e o conjunto de blocos que intersectam a **união** das duas, mais margem, para cada zoom da camada em que a feição passa pelo filtro. Esse conjunto cresce com o tamanho da feição; uma feição pequena afeta poucos blocos por zoom, uma região grande afeta milhares.
 2. Para zooms em que a generalização é *global* (limiar por zoom, fusão de vizinhos, agrupamento de pontos), uma mudança pode alterar blocos vizinhos que não a intersectam. Aceitar essa aproximação com reconstrução periódica completa, ou recalcular a vizinhança.
-3. Registrar os blocos afetados numa **fila de blocos sujos** (endereço + versão) e regenerá-los de forma assíncrona; invalidar o cache apenas quando o novo bloco estiver pronto (evita estouro de cache vazio sobre a origem).
+3. Registrar os blocos afetados numa **fila de blocos sujos** (endereço + versão) e regenerá-los de forma assíncrona. A versão do bloco sobe na transação que altera o dado, e o pedido passa a usar a chave nova na hora; para não estourar a origem com o cache vazio, agrupar pedidos simultâneos do mesmo bloco numa só geração e, se o caso tolerar atraso, responder com a versão anterior enquanto a nova é gerada (nunca quando a mudança foi de permissão).
 4. Mudanças em lote grandes: regenerar a camada inteira em área (recorte por polígono de alteração) ou reconstruir a pirâmide e trocar atomicamente a versão.
 5. **Arquivo único**: atualizar significa gerar um arquivo novo (reconstrução completa) ou combinar um arquivo da região inalterada com um arquivo da região regenerada; trocar o ponteiro de versão de forma atômica. Ferramentas de junção copiam blocos sem reprocessar geometrias, logo um bloco que já estourou o teto de bytes na união é descartado: aplicar o mesmo limite e zoom máximo nos dois conjuntos.
 6. **Versionar a URL** do bloco (ou um sufixo de versão no caminho ou no cabeçalho de validação), em vez de depender de expiração. Porque: versão nova invalida todo o cache sem expurgo explícito.
@@ -110,6 +110,7 @@ Autorização geral: ver [identidade-e-acesso](../identidade-e-acesso/). Aqui, o
 - **Credencial no pedido de bloco**: o cliente envia token em cada requisição; o servidor valida *antes* de consultar a origem; tokens com validade curta; blocos não carregam credenciais.
 - **Vazamento por existência**: o próprio bloco existir ou não, ou seu tamanho, pode revelar presença de feição. Quando a existência é sensível, devolver o mesmo formato vazio para "não existe" e "não autorizado".
 - **Vazamento por zoom**: níveis baixos agregam ou generalizam; confirmar que a generalização não revela uma posição individual protegida (ver [24](./24-privacidade-de-dados-de-localizacao.md)).
+- **Vazamento pelo pedido**: o endereço do bloco diz ao servidor de mapas que área a pessoa olha; se o servidor é de terceiro, vale a regra 24 do [24](./24-privacidade-de-dados-de-localizacao.md).
 - **Camada privada sobre mapa base público**: servir em endpoints e domínios de política de cache separados.
 
 ## Decisões
@@ -206,7 +207,8 @@ funcao retangulo(z, col, linha):
 # Requisição
 funcao obter_bloco(z, col, linha, credencial):
   escopo = autorizar(credencial)                       # falha => resposta vazia padrão
-  chave  = (camada, z, col, linha, versao_dado, escopo.id)
+  versao = versao_bloco(camada, z, col, linha)          # lida ANTES dos dados e do mesmo armazenamento (réplica atrasada não serve); ausente = 0
+  chave  = (camada, z, col, linha, versao, escopo.id)
   se cache.tem(chave): retornar cache.get(chave)
 
   caixa    = retangulo(z, col, linha) expandido por margem
@@ -226,7 +228,7 @@ funcao obter_bloco(z, col, linha, credencial):
     bloco   = codificar(feicoes, ...)
   se tamanho(bloco) > teto_bytes: registrar_erro(z, col, linha); retornar vazio
 
-  cache.set(chave, bloco, validade_longa)
+  cache.set(chave, bloco, validade_longa)              # se o dado mudou no meio, isto fica sob a versão antiga, que ninguém mais pede
   retornar bloco
 
 # Invalidação incremental
@@ -234,9 +236,10 @@ ao_alterar(feicao_antes, feicao_depois):
   zona = uniao(geom(feicao_antes), geom(feicao_depois))
   para z em [zoom_min .. zoom_max] onde feicao passa no filtro de z:
     para (col, linha) em blocos_que_intersectam(zona, z, com_margem):
-      fila_sujos.adicionar(camada, z, col, linha)
-  # trabalhador regenera cada bloco sujo e, só depois, incrementa versao_dado
-  # do conjunto (ou invalida a chave do bloco), sem expurgo global
+      versao_bloco(camada, z, col, linha) += 1         # na MESMA transação da alteração do dado
+      fila_blocos_sujos.adicionar(camada, z, col, linha)
+  # só a chave dos blocos afetados muda; os demais continuam válidos (versão do conjunto mudaria todas)
+  # trabalhador regenera os blocos sujos mais pedidos na chave nova; a antiga expira sozinha
 
 # Mapa base pré-gerado
 pre_gerar(zoom 0..14, area_coberta) -> arquivo_unico (indice interno, blocos ordenados por curva,

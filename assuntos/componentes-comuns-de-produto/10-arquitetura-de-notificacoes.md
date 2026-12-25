@@ -241,6 +241,9 @@ modelo(id, tipo_id, canal, idioma, versao, status, conteudo)   -- imutável por 
 
 -- registro
 solicitacao(id, evento_id, destinatario_id, tipo_id, estado, motivo, criada_em, nao_antes_de, expira_em)
+                                                               -- único (evento_id, destinatario_id)
+expansao(evento_id, cursor, concluida)                         -- progresso do fan-out
+envio(chave, estado, prazo)                                    -- chave única; em_envio | enviado | falhou | desconhecido
 mensagem_canal(id, solicitacao_id, canal, modelo_id, modelo_versao, provedor, id_no_provedor,
                estado, tentativas, ultimo_erro, atualizada_em)
 evento_entrega(mensagem_id, tipo_evento, ocorrido_em, bruto)   -- entregue, devolvida, aberta...
@@ -248,9 +251,10 @@ evento_entrega(mensagem_id, tipo_evento, ocorrido_em, bruto)   -- entregue, devo
 
 ```text
 funcao decidir(evento):
-    se ja_processado(evento.id):                              -- idempotência de entrada
-        retornar
-    para cada destinatario em resolver_destinatarios(evento):  -- paginado, retomável
+    exp = obter_ou_criar_expansao(evento.id); se exp.concluida: retornar
+    -- cada página em uma transação: solicitações, tarefas agendadas e avanço do cursor juntos;
+    -- queda no meio retoma do cursor, e a unicidade (evento, destinatário) barra repetição
+    para cada destinatario em resolver_destinatarios(evento, a_partir_de = exp.cursor):
         tipo = catalogo[evento.tipo]
         sol  = nova_solicitacao(evento, destinatario, tipo)
 
@@ -263,7 +267,7 @@ funcao decidir(evento):
                 sol.nao_antes_de = fim_do_silencio(destinatario)
             se estourou_limite(destinatario, tipo):            -- por total, categoria, canal
                 se tipo.resumo.permitido: encaminhar_ao_resumo(sol); continuar
-                senao: sol.nao_antes_de = proxima_janela(destinatario, tipo)
+                senao: sol.nao_antes_de = max(sol.nao_antes_de, proxima_janela(destinatario, tipo))
             se tipo.agrupamento.ativo:
                 agrupar(sol, chave=tipo.agrupamento.chave, janela=tipo.agrupamento.janela,
                         teto=tipo.agrupamento.espera_maxima)    -- libera a consolidada depois
@@ -273,22 +277,36 @@ funcao decidir(evento):
 
 funcao entregar(sol):                                           -- worker da faixa
     se agora > sol.expira_em:  registrar(sol, EXPIRADA); retornar
-    canais = canais_elegiveis(sol.destinatario, tipo.roteamento)   -- dispositivo, telefone, e-mail ok
+    -- a espera pode ter durado horas: reler consentimento e preferência agora
+    se nao consentimento_permite(sol.destinatario, tipo): registrar(sol, SUPRIMIDA, "CONSENTIMENTO_RETIRADO"); retornar
+    canais = canais_elegiveis(sol.destinatario, tipo.roteamento)   -- cadastro ok e canal permitido pelo destinatário
     se vazio(canais):          registrar(sol, SUPRIMIDA, "SEM_CANAL_ELEGIVEL"); retornar
     alvo = (tipo.roteamento.modo == "simultaneo") ? canais : [primeiro(canais)]
 
     para cada canal em alvo:
         msg = renderizar(sol, canal, idioma_do(sol.destinatario))   -- usa modelo versionado
-        se ja_enviou(chave_envio(sol, canal)): continuar            -- deduplicação antes do envio
-        marcar_envio(chave_envio(sol, canal))                       -- registrar ANTES de chamar
-        r = adaptador[canal].enviar(msg)                            -- erros normalizados
-        se r.classe == TRANSITORIO:   desmarcar_envio(...); reagendar(com espera crescente e jitter)
-        se r.classe == PERMANENTE:    desmarcar_envio(...); atualizar_cadastro(sol.destinatario, canal); registrar(msg, FALHOU)
-        senao:                        registrar(msg, ENVIADA_AO_PROVEDOR, r.id_no_provedor)
+        k = chave_envio(sol, canal)
+        v = reservar_envio(k, tipo)                                 -- ANTES de chamar, atômico
+        se v == FEITO:   continuar
+        se v == OCUPADA: reagendar(sol, canal, apos = prazo da reserva); continuar
+        r = adaptador[canal].enviar(msg, chave = k)                 -- erros normalizados
+        se r.classe == TRANSITORIO:      liberar_envio(k); reagendar(com espera crescente e jitter)
+        senao se r.classe == PERMANENTE: concluir_envio(k, falhou); atualizar_cadastro(sol.destinatario, canal); registrar(msg, FALHOU)
+        senao se r.classe == DESCONHECIDO: reagendar(sol, canal, apos = prazo da reserva)   -- decide reservar_envio
+        senao:                           concluir_envio(k, enviado); registrar(msg, ENVIADA_AO_PROVEDOR, r.id_no_provedor)
 
     se tipo.roteamento.modo == "cascata":
         agendar_verificacao(sol, apos = tipo.roteamento.prazo_fallback,
                             acao = "tentar proximo canal se nao houve interacao")
+
+funcao reservar_envio(k, tipo):
+    se inserir_se_ausente(envio(k, em_envio, prazo = agora + tempo limite do provedor + folga)): retornar ENVIAR
+    e = ler envio(k)
+    se e.estado != em_envio: retornar FEITO
+    se agora < e.prazo:      retornar OCUPADA
+    -- reserva vencida: o worker caiu e não se sabe se a mensagem saiu
+    se tipo é importante:    retornar (renovar prazo se ainda for e.prazo) ? ENVIAR : OCUPADA    -- prefere duplicar
+    concluir_envio(k, desconhecido); retornar FEITO                                              -- promocional: prefere perder
 
 funcao ao_receber_retorno_do_provedor(bruto):                   -- idempotente e tolerante a ordem
     ev = adaptador[bruto.provedor].interpretar(bruto)           -- evento normalizado

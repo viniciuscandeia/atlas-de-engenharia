@@ -36,9 +36,9 @@ Mecânica genérica de timeouts, retentativas, circuit breaker e degradação gr
 
 1. **DEVE** concentrar todo acesso a modelos em uma camada intermediária única, sem chamadas diretas de provedor espalhadas pela aplicação. Porque: fallback, cotas, credenciais, registro e troca de provedor só são consistentes em um ponto de controle.
 2. **DEVE** classificar cada falha antes de reagir: erro duro (5xx, conexão recusada, timeout), limite de taxa, degradação de latência, falha de fluxo, rejeição por política de conteúdo, requisição inválida, teto de gasto. Porque: cada classe pede resposta diferente e tratar todas como "tentar de novo" piora o incidente.
-3. **DEVE** tratar rejeição por política de conteúdo, requisição malformada e teto de gasto como não retentáveis e não acionar fallback automático para elas (encaminhar para remediação). Porque: repetir só adiciona latência e custo; o teto de gasto não se resolve por retentativa.
+3. **DEVE** tratar rejeição por política de conteúdo e requisição malformada como não retentáveis e sem fallback automático (encaminhar para remediação). Teto de gasto também não se retenta no mesmo domínio de cobrança: segue para elo de outro domínio, se a política permitir, ou para o caminho sem modelo. Porque: repetir só adiciona latência e custo, mas o teto de um provedor não diz nada sobre o outro nem sobre o caminho determinístico.
 4. **DEVE** respeitar a indicação de espera do provedor em limites de taxa (cabeçalho de tempo de espera, quando existir) e usar recuo exponencial com jitter nos demais casos, nunca retentar imediatamente. Porque: retentativas sincronizadas mantêm o provedor sobrecarregado (efeito manada).
-5. **DEVE** limitar o total de tentativas por requisição (duas ou três) e impor orçamento de tempo total (prazo único que cobre tentativas e fallbacks). Porque: tentativas demais atrasam o fallback que funcionaria e estouram o prazo do usuário.
+5. **DEVE** limitar as tentativas por elo (uma ou duas) e no total da cadeia, impor orçamento de tempo total (prazo único que cobre tentativas e fallbacks) e reservar, em cada elo, o tempo dos elos seguintes. Porque: tentativas demais atrasam o fallback que funcionaria, estouram o prazo do usuário e deixam o elo independente sem tempo.
 6. **DEVE** garantir que só uma camada retenta. Se o gateway retenta, o cliente do provedor abaixo dele deve ter retentativas desligadas. Porque: retentativas em camadas se multiplicam (3 x 3 = 9 chamadas).
 7. **DEVE** validar a saída de qualquer modelo de fallback contra o mesmo esquema e as mesmas verificações do primário, antes de entregar. Porque: o alternativo pode formatar diferente; ver [saídas estruturadas e validação](./04-saidas-estruturadas-e-validacao-de-respostas.md).
 8. **DEVE** definir, por funcionalidade, o comportamento quando nenhum modelo está disponível, antes de ir a produção (degradação, fila, mensagem explícita ou escalonamento a humano). Porque: "erro genérico" é uma escolha de produto não feita; ver [experiência de produto com IA](./24-experiencia-de-produto-com-ia.md).
@@ -57,15 +57,16 @@ Mecânica genérica de timeouts, retentativas, circuit breaker e degradação gr
 21. **EVITAR** cobrir todas as requisições com chamada duplicada (hedging). Porque: dobra custo e carga; reservar para caminhos sensíveis à cauda de latência, disparando a segunda chamada só após atraso próximo ao p95, e nunca em chamadas com efeito colateral.
 22. **EVITAR** trocar de provedor no meio de um fluxo de forma transparente. Porque: o usuário veria saída reiniciada ou inconsistente; decidir por caminho entre armazenar, aceitar reinício ou confirmar o primeiro token antes de transmitir.
 23. **EVITAR** múltiplas chaves da mesma organização como estratégia de capacidade. Porque: compartilham cota; capacidade real vem de projetos, contas ou provedores independentes (respeitando contrato).
+24. **DEVE** separar três prazos em chamadas com fluxo: até o primeiro token (ligado ao p99 medido), ociosidade entre eventos e total. O primeiro decide a troca de elo; os outros dois marcam fluxo interrompido. Porque: um prazo único corta resposta longa saudável ou demora a perceber fluxo parado.
 
 ## Decisões
 
 | Se | Faça | Senão |
 |---|---|---|
-| Erro duro (5xx, timeout, conexão) | Retentar no máximo 1 a 2 vezes com recuo e jitter; depois fallback para próximo nível | Se persistente, abrir disjuntor do backend |
+| Erro duro rápido (5xx, conexão recusada) | Retentar no máximo 1 a 2 vezes com recuo e jitter; depois fallback para próximo nível. Prazo esgotado não se repete no mesmo backend: vá ao próximo | Se persistente, abrir disjuntor do backend |
 | Limite de taxa com tempo de espera informado e espera cabe no orçamento | Aguardar o tempo e retentar no mesmo backend | Se não cabe, rotear a outro backend ou enfileirar |
 | Limite de taxa sem tempo de espera | Marcar backend em resfriamento curto; rotear a outro | Se todos saturados, fila priorizada ou degradação |
-| Teto de gasto atingido | Não retentar; alertar; acionar degradação ou provedor alternativo se política permitir | Aumentar teto é decisão humana |
+| Teto de gasto atingido | Não retentar no mesmo domínio de cobrança; alertar; seguir para elo de outro domínio, se a política e o orçamento próprio permitirem, ou para o caminho sem modelo | Aumentar teto é decisão humana |
 | Rejeição por política de conteúdo | Não fazer fallback automático; resposta de recusa ou revisão | Só trocar de modelo se a política do negócio autoriza e a nova resposta passa nos guardrails |
 | Entrada excede a janela de contexto do modelo | Rotear a modelo de janela maior (ou reduzir contexto) | Falhar de forma explícita |
 | Resposta lenta mas bem-sucedida | Impor prazo ligado ao SLO; depois fallback ou hedging só onde a cauda importa | Aceitar quando o caminho é em lote |
@@ -203,7 +204,8 @@ Cuidados: o gateway vira ponto único de falha; implante-o com redundância, man
 **Ao revisar**
 
 - [ ] Nenhuma chamada direta de provedor fora do gateway.
-- [ ] Rejeição de conteúdo e erro de requisição não disparam fallback nem retentativa.
+- [ ] Rejeição de conteúdo e erro de requisição não disparam fallback nem retentativa; teto de gasto segue só para outro domínio de cobrança ou para o caminho sem modelo.
+- [ ] Com o primário parado até o prazo, o provedor independente ainda recebe o tempo de que precisa (testado).
 - [ ] Retentativas com recuo exponencial e jitter; respeito ao tempo de espera do provedor.
 - [ ] Saída do fallback passa pelo mesmo esquema e validadores.
 - [ ] Registro mostra modelo pedido, modelo respondente, tentativas e motivo.
@@ -237,48 +239,56 @@ Cuidados: o gateway vira ponto único de falha; implante-o com redundância, man
 
 ```text
 rota "resumo-de-atendimento":
-  cadeia:
-    1. primario    modelo=A  versao=A.3  prompt=pA   prazo=8s  tentativas=2
-    2. regiao-alt  modelo=A  versao=A.3  prompt=pA   prazo=8s  tentativas=1
-    3. provedor-B  modelo=B  versao=B.1  prompt=pB   prazo=10s tentativas=1   (aprovado por política)
+  cadeia:                                     # prazo = tempo do elo inteiro, com as tentativas dele
+    1. primario    modelo=A  versao=A.3  prompt=pA  prazo=6s  tentativas=2
+    2. regiao-alt  modelo=A  versao=A.3  prompt=pA  prazo=4s  tentativas=1
+    3. provedor-B  modelo=B  versao=B.1  prompt=pB  prazo=8s  tentativas=1   (aprovado por política)
     4. sem-modelo  resumo = primeiras N linhas + etiqueta "resumo automático indisponível"
-  orcamento_total = 20s
+  orcamento_total = 20s                       # 6 + 4 + 8 cabem, com folga
+  prazo_primeiro_token = 3s   ociosidade = 2s
   esquema_saida = ResumoV2   (validação idêntica em todos os elos)
 
 funcao chamar(rota, entrada, classe_trafego):
-  inicio = agora()
+  fim = agora() + rota.orcamento_total
+  cobranca_esgotada = {}
   se nao admissao.permite(rota, estimar_tokens(entrada), classe_trafego):
     retornar enfileirar_ou_degradar(rota, entrada, classe_trafego)
 
-  para elo em rota.cadeia:
-    se elo.backend.em_resfriamento() ou disjuntor(elo.backend).aberto():
-      continuar
+  para elo em rota.cadeia, exceto o último:
+    se elo.backend.em_resfriamento() ou disjuntor(elo.backend).aberto()
+       ou elo.dominio_de_cobranca em cobranca_esgotada: continuar
+    fim_do_elo = min(agora() + elo.prazo, fim - soma(prazo dos elos seguintes))
+    pedido = entrada
     para tentativa em 1..elo.tentativas:
-      restante = rota.orcamento_total - (agora() - inicio)
-      se restante <= 0: pare_cadeia
-      resposta, falha = invocar(elo, entrada, prazo=min(elo.prazo, restante))
-      se falha == nenhuma:
-        se valida(resposta, rota.esquema_saida) e fluxo_completo(resposta):
-          registrar(rota, elo, tentativa, "ok")
-          retornar resposta
+      se agora() >= fim_do_elo: sair_do_elo
+      resposta, falha = invocar(elo, pedido, total = fim_do_elo - agora(),
+                                rota.prazo_primeiro_token, rota.ociosidade)
+      se falha == nenhuma e nao (fluxo_completo(resposta) e valida(resposta, rota.esquema_saida)):
         falha = "saida_invalida"
       classe = classificar(falha)
-      registrar(rota, elo, tentativa, classe)
+      registrar(rota, elo, tentativa, classe ou "ok")
+      disjuntor(elo.backend).registrar(classe)     # só erro duro e tempo esgotado contam como falha
+      se falha == nenhuma: retornar resposta
+
+      pode_repetir(espera) = tentativa < elo.tentativas e agora() + espera < fim_do_elo
       escolher classe:
-        "politica_conteudo", "requisicao_invalida", "teto_de_gasto":
-          retornar recusa_ou_remediacao(classe)       # sem retentar, sem fallback
+        "politica_conteudo", "requisicao_invalida":
+          retornar recusa_ou_remediacao(classe)    # sem retentar, sem fallback
+        "teto_de_gasto":
+          alertar(); cobranca_esgotada.adicionar(elo.dominio_de_cobranca); sair_do_elo
         "limite_de_taxa":
           elo.backend.resfriar(espera_informada ou padrao)
-          se espera_informada <= restante e espera_informada <= LIMITE:
-            dormir(espera_informada); continuar
+          se espera_informada != nulo e pode_repetir(espera_informada): dormir(espera_informada)
           senao: sair_do_elo
-        "erro_duro", "timeout":
-          dormir(recuo_exponencial(tentativa) + jitter())
+        "erro_duro":
+          recuo = recuo_exponencial(tentativa) + jitter()
+          se pode_repetir(recuo): dormir(recuo) senao: sair_do_elo
+        "tempo_esgotado":                          # sem primeiro token: repetir aqui gasta o tempo do próximo
+          sair_do_elo
         "saida_invalida":
-          continuar        # uma retentativa com o erro de validação no pedido
+          pedido = entrada + erro_de_validacao(resposta)
         "fluxo_interrompido":
-          se nada_visivel_enviado(): continuar
-          senao: retornar marcar_interrompida(parcial)
+          se algo_visivel_enviado(): retornar marcar_interrompida(parcial)
   # cadeia esgotada
   retornar degradar(rota, entrada)    # caminho 4 ou mensagem honesta; nunca erro técnico
 ```

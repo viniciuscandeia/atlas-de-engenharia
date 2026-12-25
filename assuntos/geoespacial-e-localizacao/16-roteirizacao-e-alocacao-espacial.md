@@ -153,8 +153,8 @@ função rodada(estado, agora):
     // 1. candidatos por tarefa: filtro barato antes do custo caro
     pares = []
     para t em tarefas:
-        cand = k_mais_próximos(t.local, recursos, k = K, tempo_máx = TMAX)
-        cand = filtrar(cand, elegibilidade(t))
+        cand = k_mais_próximos(t.local, recursos, k = K, tempo_máx = TMAX,
+                               onde = elegível(t))      // filtro DENTRO da busca: senão os K mais próximos podem ser todos inelegíveis
         para r em cand:
             c = custo_deslocamento(r.posição_atual, t.local)      // da matriz de tempo
             pares.adicionar((t, r, peso(c, t.prioridade, t.atraso, r.carga)))
@@ -164,17 +164,24 @@ função rodada(estado, agora):
 
     // 3. reotimização da rota de cada recurso afetado, respeitando compromissos
     para r em recursos_afetados(atribuição):
-        rota_atual = congelado[r] + atribuição[r]
-        rota_nova  = melhorar_rota(
+        rota_anterior = rota_vigente[r]                 // já verificada, sem as tarefas novas
+        candidata = melhorar_rota(
             inicio     = r.posição_atual,
-            paradas    = rota_atual,
+            paradas    = rota_anterior + atribuição[r],
             fixas      = congelado[r],        // não reordenar
             restrições = [capacidade, janelas, precedência],
             limite_tempo = LT_ROTA)
-        se verificar(rota_nova) falha: rota_nova = rota_atual   // fallback viável
+        se verificar(candidata) passa: rotas[r] = candidata
+        senão: atribuição.remover(r)            // vale a rota anterior; tarefas novas voltam ao buffer
+
+    // o estado pode ter mudado durante o cálculo: publicar por recurso, numa transação condicional
+    para r em recursos_afetados(atribuição):
+        publicado = gravar(rotas[r], tarefas de atribuição[r] como ATRIBUÍDAS)
+                    SE r.versão == versão lida E toda tarefa ainda está PENDENTE
+        se não publicado: atribuição.remover(r); rotas.remover(r)   // tarefa cancelada, ou recurso tomado por outra rodada
 
     // 4. política de não atribuídas
-    para t em tarefas sem atribuição:
+    para t em tarefas sem atribuição publicada:
         se t.urgência alta ou t.espera > ESPERA_MAX: escalar(t)
         senão: manter no buffer para a próxima época
 

@@ -56,7 +56,7 @@ Os números são ordens de grandeza de um provedor representativo; confirme os d
 6. **DEVE** gerar a URL no momento do clique (ou em chamada sob demanda), não gravá-la em banco, e-mail ou HTML cacheado. Porque: URLs persistidas vencem, vazam e contornam revogação. Persista o identificador do objeto, nunca a URL.
 7. **DEVE** servir arquivos grandes com suporte a `Range`, `Accept-Ranges`, `ETag` ou `Last-Modified` estáveis e `If-Range`; DEVE responder `416` com `Content-Range: bytes */tamanho` a intervalo inválido. Porque: sem faixas não há retomada, busca em mídia nem download paralelo, e conexões caem em arquivos grandes.
 8. **DEVE** limitar o número de faixas por requisição (ou recusar multifaixa) quando a aplicação mesma serve os bytes. Porque: faixas sobrepostas amplificam custo por requisição.
-9. **DEVE** enviar `Content-Type` explícito e conhecido (usar o tipo detectado e validado no upload, ver [04](./04-processamento-pos-upload.md), e um tipo binário genérico quando em dúvida) e `X-Content-Type-Options: nosniff` em todo conteúdo de usuário. Porque: o navegador que adivinha o tipo transforma "imagem" em HTML executável.
+9. **DEVE** enviar `Content-Type` explícito e conhecido (usar o tipo detectado e validado no upload, ver [04](./04-processamento-pos-upload.md), e um tipo binário genérico quando em dúvida) e `X-Content-Type-Options: nosniff` em todo conteúdo de usuário. A URL assinada pode não conseguir impor esse cabeçalho: nesse caso, a borda ou a rede de distribuição do domínio de conteúdo o acrescenta, e o download direto do armazenamento fica restrito a `attachment` com tipo binário. Porque: o navegador que adivinha o tipo transforma "imagem" em HTML executável.
 10. **DEVE** escolher `Content-Disposition` por política, não por padrão do navegador: `attachment` para tipos que não devem renderizar (qualquer coisa que não seja imagem raster, vídeo/áudio ou PDF de confiança) e `inline` só para tipos seguros em origem isolada. Porque: `inline` de HTML ou SVG de usuário na origem da aplicação é execução de script.
 11. **DEVE** montar o nome de arquivo a partir do metadado saneado (apenas último segmento, sem barras, sem caracteres de controle, sem nomes reservados) e emitir `filename` ASCII de fallback e `filename*` UTF-8, `filename` primeiro. Porque: o nome vem do usuário e clientes divergem na decodificação; o nome nunca decide o caminho no disco.
 12. **DEVE** servir conteúdo ativo de usuário (HTML, SVG, documentos com script) a partir de um domínio de conteúdo distinto do domínio da aplicação (site diferente, sem cookies da aplicação). Para conteúdo inativo, DEVE aplicar ao menos tipo explícito, `nosniff` e `attachment`. Porque: a origem é a fronteira de segurança do navegador. Cabeçalhos de segurança do navegador em geral: [seguranca-por-design](../seguranca-por-design/).
@@ -178,7 +178,7 @@ arquivo(
   id, conta_id, entidade_tipo, entidade_id,
   chave_objeto,            -- "conta/<conta_id>/<entidade_id>/<id>"
   tamanho_bytes, tipo_validado, nome_exibicao,
-  estado,                  -- pendente | disponivel | arquivado | em_exclusao
+  estado,                  -- pendente | disponivel | arquivado | em_exclusao; 'arquivado' vem do evento de transição
   classe,                  -- quente | morna | fria | arquivo
   criado_em
 )
@@ -193,6 +193,8 @@ funcao baixar(usuario, arquivo_id):
   se nao pode_ler(usuario, a): retornar 404          -- não revelar existência
   se a.estado == arquivado: retornar 409 { codigo: "ARQUIVADO", acao: "solicitar_restauracao" }
   se a.estado != disponivel: retornar 409
+  se a.criado_em passou da idade da próxima transição e a classe real do objeto (metadados) != a.classe:
+      aplicar ao_transicionar(a, classe real) e reavaliar        -- o evento pode ter atrasado ou se perdido
   disposicao = politica_disposicao(a.tipo_validado)  -- "inline" só para tipos seguros
   url = assinar_leitura(
           objeto  = a.chave_objeto,
@@ -200,10 +202,9 @@ funcao baixar(usuario, arquivo_id):
           sobrescrever_resposta = {
             tipo: a.tipo_validado,
             disposicao: disposicao + nome_seguro(a.nome_exibicao),   -- filename + filename*
-            nosniff: true
-          })
+          })                                         -- a URL só troca cabeçalhos básicos: nosniff vem da borda
   registrar_emissao(usuario.id, a.id, expira, identidade_de_assinatura)
-  retornar 302 Location: url
+  retornar 302 Location: url                         -- domínio de conteúdo; a borda acrescenta nosniff e isolamento
 
 -- Ciclo de vida: regras declarativas no armazenamento
 regra "esfriar-originais":
@@ -215,6 +216,13 @@ regra "limpar-uploads-incompletos":
   filtro: todo o espaço           -> abortar partes incompletas após 3 dias
 regra "limpar-versoes-antigas":   -- se houver versionamento
   versoes não correntes -> excluir após 30 dias; remover marcadores órfãos
+
+-- As transições rodam no armazenamento; a aplicação só sabe delas por evento ou inventário
+funcao ao_transicionar(a, classe_nova):       -- evento de transição, inventário diário ou baixar
+  transacao:
+    atualizar arquivo: classe = classe_nova, estado = arquivado se a classe exige restauração
+      onde id = a.id e classe = a.classe      -- repetição afeta 0 linhas: retornar
+    lancar uso (-bytes na classe antiga, +bytes na nova); atualizar uso_conta_classe
 
 -- Exclusão em cascata em duas fases
 funcao excluir_entidade(tipo, id):
@@ -238,7 +246,10 @@ executor_exclusao():            -- idempotente, reentrante, com tentativas
 
 -- Reconciliação (diária)
 inventario = listar_objetos_por_prefixo("conta/")     -- snapshot, eventualmente consistente
-orfaos     = inventario - metadados      -> após confirmar com leitura direta, apagar
+esperados  = chaves de arquivo + chaves de derivados
+orfaos     = objetos do inventario com mais de IDADE_MINIMA (ver 02) - esperados
+                                         -> após confirmar no banco e com leitura direta, apagar
+classes    = classe no inventario != arquivo.classe -> ao_transicionar
 fantasmas  = metadados - inventario      -> marcar para análise
 divergencia_uso = soma(inventario por conta, classe) vs uso_conta_classe -> alertar acima do limiar
 ```
@@ -261,6 +272,7 @@ divergencia_uso = soma(inventario por conta, classe) vs uso_conta_classe -> aler
 
 **Sites/guias de referência**
 
+- Amazon S3, API GetObject — https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html — embasa: a URL de leitura só sobrescreve seis cabeçalhos de resposta (`Cache-Control`, `Content-Disposition`, `Content-Encoding`, `Content-Language`, `Content-Type`, `Expires`); `nosniff` não está entre eles.
 - Documentação do armazenamento de objetos Amazon S3, "Download and upload objects with presigned URLs" — https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html — embasa: URL assinada como bearer token, validade limitada pela credencial de assinatura, expiração checada no momento da requisição (download em curso continua, retomada falha), auditoria por sessão de assinatura, emissão que não gera evento, restrições de rede e de idade da assinatura, `If-Range` entre cabeçalhos assinados.
 - Documentação S3, "Sharing objects with presigned URLs" — https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html — embasa: URL assinada reutilizável até expirar, tetos de validade por forma de criação.
 - Documentação S3, "Managing the lifecycle of objects" — https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html — embasa: regras de transição e expiração, aplicação a objetos existentes, cobrança que muda na elegibilidade.

@@ -21,7 +21,7 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 
 **Objeto em movimento.** Entidade cuja posição muda a cada poucos segundos. Um índice espacial em árvore ([06](./06-indexacao-espacial-por-arvores.md)) paga rebalanceamento a cada atualização; para taxa alta de atualização prefere-se estrutura baseada em grade ([07](./07-grades-hierarquicas-e-curvas-de-preenchimento-de-espaco.md)): cada objeto pertence a exatamente uma célula, mover é remover da célula antiga e inserir na nova, e a consulta de proximidade ([08](./08-consultas-de-proximidade-e-vizinhos-mais-proximos.md)) lê a célula e as vizinhas.
 
-**Distribuição por interesse.** Fan-out total (todo observador recebe toda atualização) escala com observadores × objetos. O caminho que escala é inscrição por interesse: o observador se inscreve em um *tema* (um objeto, um grupo de objetos ou uma célula da grade da região visível) e a atualização é publicada uma vez no tema do objeto e/ou da célula.
+**Distribuição por interesse.** Fan-out total (todo observador recebe toda atualização) escala com observadores × objetos. O caminho que escala é inscrição por interesse: o observador se inscreve em um *tema* (um objeto, um grupo de objetos ou uma célula da grade da região visível) e a atualização é publicada uma vez no tema do objeto e/ou da célula; quando o objeto muda de célula, a célula antiga recebe um aviso de saída.
 
 **Obsolescência.** Ausência de leitura não é "parado": pode ser app encerrado, sem rede, sem sinal, bateria ou usuário que desligou o compartilhamento. O sistema precisa distinguir *posição conhecida e recente*, *posição conhecida e velha* e *desconhecida*.
 
@@ -38,17 +38,17 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 
 ### Lote e reenvio
 8. **DEVE** gravar leituras em buffer local persistente (limitado em tamanho, descartando as mais antigas ou decimando) antes de enviar, e só remover do buffer após confirmação do servidor. Porque: sem rede, túnel e app encerrado são comuns; perder o trecho é perder a trajetória.
-9. **DEVE** dar a cada leitura um identificador estável por dispositivo: `(device_id, session_id, seq)` com `seq` crescente por sessão, gerado no momento da medição. Porque: torna o reenvio idempotente e dá ordem sem depender de relógio.
+9. **DEVE** dar a cada leitura um identificador estável por dispositivo: `(dispositivo, sessão, seq)`, gerado no momento da medição. A sessão é um contador que **aumenta** a cada inicialização, gravado antes do primeiro envio (é a "época" de [embarcados e IoT](../dominios-especializados/03-embarcados-e-iot.md), regra 65); se o aparelho perde o contador (reinstalação), o servidor atribui a próxima sessão no registro. `seq` cresce dentro da sessão. Porque: torna o reenvio idempotente e dá ordem total por dispositivo sem depender de relógio.
 10. **DEVE** enviar lotes em ordem cronológica, com limite de tamanho e idade, e reenvio com recuo exponencial e jitter. Porque: reconexão simultânea de uma frota inteira após queda é uma tempestade de escritas.
 11. **DEVERIA** ao reconectar enviar primeiro a posição mais recente (para atualizar o estado atual rápido) e depois o atraso acumulado em segundo plano (para o histórico). Porque: o observador precisa do agora antes do passado.
 12. **DEVERIA** comprimir lotes usando deltas (diferenças em relação à leitura anterior) e inteiros em escala fixa para coordenadas. Porque: reduz tamanho do pacote e, em redes móveis, energia de transmissão.
 
 ### Tempo, duplicadas e ordem
 13. **DEVE** armazenar `t_medicao` e `t_recebido` em campos separados e nunca sobrescrever um com o outro. Porque: o primeiro descreve o mundo, o segundo descreve o sistema, e a diferença é um sinal de qualidade do dispositivo.
-14. **DEVE** tratar `t_medicao` como dado de entrada não confiável: rejeitar ou corrigir valores no futuro além de uma tolerância e valores velhos além de uma janela máxima. Porque: relógio de dispositivo errado produziria "última posição" eternamente no futuro e bloquearia todas as atualizações seguintes.
+14. **DEVE** tratar `t_medicao` como dado de entrada não confiável: rejeitar ou corrigir valores no futuro além de uma tolerância e, para o **estado atual**, valores velhos além de uma janela máxima não maior que o TTL (vão só para o histórico). Porque: relógio de dispositivo errado produziria "última posição" eternamente no futuro e bloquearia todas as atualizações seguintes.
 15. **DEVERIA** preferir como tempo de medição o carimbo do fix de posicionamento (vem da constelação de satélites) em vez do relógio do sistema do dispositivo, quando exposto. Porque: é monotonicamente coerente com a medição e imune a ajuste manual do relógio.
-16. **DEVERIA** estimar o desvio de relógio por dispositivo (diferença entre `t_recebido` e `t_medicao` em leituras ao vivo, sem lote) e corrigir `t_medicao` quando o desvio for estável e grande. Porque: permite aproveitar leituras de aparelhos com relógio ruim.
-17. **DEVE** deduplicar por `(device_id, session_id, seq)` no histórico (inserção idempotente) e usar atualização condicional no último estado: aplicar somente se a leitura é mais nova que a armazenada (compare-and-set por `seq` na mesma sessão; por `t_medicao` entre sessões). Porque: leituras repetidas por reenvio e leituras atrasadas fora de ordem não podem regredir o estado atual.
+16. **DEVERIA** carimbar cada tentativa de envio com `t_envio`, no mesmo relógio de `t_medicao`, e estimar o desvio por `t_recebido − t_envio`. Quando passar da tolerância, gravar `t_medicao_corr = t_medicao + desvio` e a qualidade em campos próprios, sem tocar no original. Porque: aproveita leitura de aparelho com relógio ruim, inclusive em lote, e preserva os intervalos entre leituras; o atraso do lote não se confunde com desvio.
+17. **DEVE** deduplicar por `(dispositivo, sessão, seq)` no histórico (inserção idempotente) e usar atualização condicional no último estado: aplicar somente se a leitura é mais nova que a armazenada (compare-and-set por `(sessão, seq)`, em operação atômica no armazenamento, nunca ler, decidir e gravar em passos separados). Porque: leituras repetidas por reenvio e leituras atrasadas fora de ordem não podem regredir o estado atual.
 18. **DEVE** aceitar leitura atrasada no *histórico* mesmo quando ela é descartada para o *estado atual*. Porque: a trajetória precisa ser completa e cronológica mesmo que o agora já tenha avançado.
 19. **EVITAR** "último a chegar vence" como regra do estado atual. Porque: o último a chegar é frequentemente o mais antigo (lote reenviado), e o objeto "volta no tempo".
 20. **EVITAR** ordenar leituras de dispositivos distintos por relógio de dispositivo. Porque: relógios divergem em segundos ou mais; ordenação entre dispositivos só vale com tolerância explícita.
@@ -91,7 +91,7 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 47. **DEVERIA** estimar fan-out de saída como `escritas/s × observadores_medios_por_objeto × fração_que_passa_no_filtro`. Porque: sem o filtro por interesse o número é inviável; com ele cabe em poucos nós.
 48. **DEVERIA** aplicar contrapressão e priorização em sobrecarga: descartar intermediárias do histórico por decimação antes de descartar o estado atual. Porque: o estado atual é o que o produto exibe; trajetória pode ser reconstruída com menos pontos.
 49. **DEVERIA** monitorar atraso de ingestão (`t_recebido − t_medicao`), taxa de duplicadas e fora de ordem, fração de dispositivos silenciosos e tamanho de lote ([observabilidade](../observabilidade-e-operacao/)). Porque: são os sinais precoces de problema no dispositivo, na rede e no pipeline.
-50. **DEVE** tratar posição como dado pessoal sensível: minimizar retenção do estado atual, restringir quem observa quem e permitir pausar o compartilhamento ([24](./24-privacidade-de-dados-de-localizacao.md)). Porque: rastreamento em tempo real é o caso de maior risco de vigilância.
+50. **DEVE** tratar posição como dado pessoal de alto risco (não é categoria especial por definição, mas permite inferi-la; ver [01](./01-fundamentos-de-dados-geoespaciais.md), regra 9): minimizar retenção do estado atual, restringir quem observa quem e permitir pausar o compartilhamento ([24](./24-privacidade-de-dados-de-localizacao.md)). Porque: rastreamento em tempo real é o caso de maior risco de vigilância.
 
 ## Decisões
 
@@ -101,9 +101,9 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 | Dispositivo parado há tempo | Só batida de coração espaçada e gatilho de mudança de movimento | Mantém política de movimento |
 | Produto tolera minutos de atraso | Lotes grandes (coleta frequente, entrega rara) | Entrega imediata com amostragem adaptativa |
 | Só precisa saber que entrou ou saiu de uma região | Cerca geográfica gerenciada pelo sistema operacional ([09](./09-cercas-geograficas.md)) | Coleta contínua |
-| Leitura chega com `seq` maior na mesma sessão | Aplicar ao estado atual e ao histórico | Se menor: só histórico |
-| Sessão nova (reinstalação, reinício) | Comparar por `t_medicao` com tolerância e `t_recebido` | Comparar por `seq` |
-| `t_medicao` no futuro além da tolerância | Substituir por `t_recebido` (ou corrigir pelo desvio) e marcar qualidade | Aceitar como está |
+| Leitura chega com `(sessão, seq)` maior que a do estado | Aplicar ao estado atual e ao histórico | Se menor: só histórico |
+| Sessão nova (reinstalação, reinício) | A sessão maior vence, sem olhar o relógio; leitura da sessão anterior vai só para o histórico | Mesma sessão: comparar por `seq` |
+| `t_medicao` no futuro além da tolerância | Gravar `t_medicao_corr` pelo desvio do lote (no máximo `t_recebido`) e marcar a qualidade, mantendo `t_medicao` | Aceitar como está |
 | Um observador acompanha poucos objetos específicos | Inscrição por objeto | Se acompanha uma região: inscrição por célula |
 | Observadores muito numerosos por objeto | Inscrição por célula e distribuição em camadas (borda → observadores) | Publicação direta por objeto |
 | Cliente mais lento que a fonte | Coalescer: manter só a última pendente | Entrega direta |
@@ -133,7 +133,8 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 - [ ] Atualização do estado atual é condicional (não regride com leitura antiga).
 - [ ] Histórico aceita leitura atrasada e é idempotente.
 - [ ] `t_medicao` e `t_recebido` armazenados separadamente; futuro inválido tratado.
-- [ ] Expiração de estado remove também o objeto do índice espacial.
+- [ ] Expiração de estado remove também o objeto do índice espacial e avisa quem observa a célula.
+- [ ] Testados: lote antigo e novo em paralelo, reenvio depois da expiração, reinício com relógio zerado e objeto que para de enviar logo após uma atualização retida.
 - [ ] Observador recebe snapshot ao inscrever e ao reconectar.
 - [ ] Há coalescência e limite de taxa por observador.
 - [ ] Cliente mostra idade ou estado visual para posição obsoleta e não extrapola sem limite.
@@ -144,7 +145,7 @@ Relógios de dispositivos derivam, são ajustados pelo usuário e saltam; o rel�
 | Sinal observável | Correção |
 |---|---|
 | Intervalo fixo de 1 s para todos | Política adaptativa por movimento e contexto |
-| Marcador "volta no tempo" no mapa | Atualização condicional por `seq`/`t_medicao`; não usar "último a chegar vence" |
+| Marcador "volta no tempo" no mapa | Atualização condicional e atômica por `(sessão, seq)`; não usar "último a chegar vence" |
 | Marcador permanece para sempre após app fechado | TTL no estado atual e remoção no índice |
 | Um dispositivo com relógio adiantado bloqueia suas próprias atualizações | Rejeitar/corrigir tempo no futuro; ordenar por `seq` |
 | Consulta "onde está agora" lenta e crescente | Separar estado atual do histórico |
@@ -169,55 +170,65 @@ Pseudocódigo neutro do caminho de ingestão e distribuição.
 estado_movimento = classificar(velocidade, atividade)         # parado | andando | veiculo
 politica = tabela[estado_movimento, modo_app, bateria]        # intervalo_max, dist_min, exatidao, atraso_max
 ao receber leitura L:
-    L.seq = proxima_seq(sessao)
+    L.sessao = sessao ; L.seq = proxima_seq(sessao)           # sessao = contador que sobe a cada inicialização
     se L.exatidao > limiar ou salto_impossivel(L, ultima): descartar
     se (agora - ultimo_envio >= politica.intervalo_max)
        ou distancia(L, ultima_enviada) >= politica.dist_min
        ou mudou(estado_movimento):
         buffer.append(L)                                      # persistente, limitado
     se buffer.idade_mais_antiga >= politica.atraso_max ou rede_boa e buffer.tamanho >= N:
-        enviar(buffer.lote_em_ordem)                          # recuo exponencial + jitter
+        enviar(buffer.lote_em_ordem, t_envio = relogio_do_aparelho())   # carimbo novo a cada tentativa; recuo + jitter
         # remove do buffer apenas as seq confirmadas
 
 # --- Borda de ingestão ---
 ao receber lote B de dispositivo D:
-    para cada L em B (ordem por seq):
-        L.t_recebido = relogio_servidor()
-        se L.t_medicao > L.t_recebido + TOLERANCIA_FUTURO:
-            L.t_medicao = L.t_recebido ; L.qualidade = "tempo_corrigido"
+    agora = relogio_servidor()
+    desvio = agora - B.t_envio                                # mesmo relógio de t_medicao
+    para cada L em B (ordem por (sessao, seq)):
+        L.t_recebido = agora                                  # t_medicao fica como veio
+        L.t_medicao_corr = L.t_medicao
+        se |desvio| > TOLERANCIA_RELOGIO: L.t_medicao_corr = L.t_medicao + desvio ; L.qualidade = "tempo_corrigido"
+        se L.t_medicao_corr > agora:      L.t_medicao_corr = agora                ; L.qualidade = "tempo_incerto"
         historico.inserir_se_ausente(chave=(D, L.sessao, L.seq), L)   # idempotente, aceita atrasada
-        publicar_para_pipeline_de_historico(L)
 
-    mais_recente = ultimo_do_lote_por(seq)
-    aceitar = ler(estado, D).atualizar_se( 
-                  mais_recente.sessao == atual.sessao ? mais_recente.seq > atual.seq
-                                                      : mais_recente.t_medicao > atual.t_medicao )
-    se aceitar:
-        estado.gravar(D, mais_recente, ttl = TTL_OBSOLESCENCIA)    # renova expiração
-        celula_nova = celula(mais_recente.posicao, RESOLUCAO)
-        se celula_nova != atual.celula:
-            indice.remover(atual.celula, D) ; indice.inserir(celula_nova, D)
-        publicar(tema_objeto(D), mais_recente)
-        publicar(tema_celula(celula_nova), mais_recente)
+    N = maior de B por (sessao, seq)
+    se agora - N.t_medicao_corr > JANELA_ESTADO: retornar     # só histórico; JANELA_ESTADO <= TTL_OBSOLESCENCIA
+    N.celula = celula(N.posicao, RESOLUCAO)
+    # uma operação atômica: compara, grava o estado e move o índice; devolve o que havia
+    (aceita, anterior) = estado.gravar_se(D, N, expira_em = agora + TTL_OBSOLESCENCIA,
+                             condicao = ausente OU (N.sessao, N.seq) > (gravado.sessao, gravado.seq))
+    se aceita:
+        se anterior existe e anterior.celula != N.celula:
+            publicar(tema_celula(anterior.celula), saiu(D, N.sessao, N.seq))
+        publicar(tema_objeto(D), N)
+        publicar(tema_celula(N.celula), N)
 
 # --- Expiração ---
 a cada tick:
-    para D com estado expirado:
-        indice.remover(celula_de(D), D) ; publicar(tema_objeto(D), "offline")
+    para D em estado.com_expira_em(<= agora):
+        removido = estado.remover_se(D, expira_em <= agora)   # atômica, tira do índice a célula gravada no registro
+        se removido existe:                                   # nulo: chegou leitura nova no meio
+            publicar(tema_objeto(D), "offline")
+            publicar(tema_celula(removido.celula), saiu(D, removido.sessao, removido.seq))
 
 # --- Entrega ao observador ---
 ao inscrever(O, temas):
-    enviar_snapshot(O, estado_atual_de(temas))                 # antes das atualizacoes incrementais
-    registrar(O, temas)
+    registrar(O, temas)                                       # antes do snapshot: nada se perde no intervalo
+    enviar_snapshot(O, estado_atual_de(temas))                # o cliente ignora mensagem com (sessao, seq) já superada
 ao publicar(tema, msg):
     para cada O inscrito em tema:
-        pendente[O][msg.objeto] = msg                           # coalescencia: so a ultima
-        se agora - ultimo_envio[O][msg.objeto] >= INTERVALO_MIN_EXIBICAO: enviar(O, pendente[O][msg.objeto])
+        se msg é saiu ou "offline": descartar pendente[O][msg.objeto] ; enviar(O, msg) ; continuar
+        pendente[O][msg.objeto] = msg                         # coalescência: só a última
+        se agora - ultimo_envio[O][msg.objeto] >= INTERVALO_MIN_EXIBICAO: descarregar(O, msg.objeto)
+        senão: agendar_uma_vez(descarregar(O, msg.objeto), em = ultimo_envio[O][msg.objeto] + INTERVALO_MIN_EXIBICAO)
+descarregar(O, obj):
+    se pendente[O][obj] existe:
+        enviar(O, pendente[O][obj]) ; ultimo_envio[O][obj] = agora ; limpar pendente[O][obj]
 
 # --- Cliente ---
 ao receber msg: alvo = msg.posicao ; animar(da_posicao_exibida_para(alvo), duracao = dt_entre_leituras)
 a cada quadro:
-    idade = agora_corrigido - msg.t_medicao
+    idade = agora_corrigido - msg.t_medicao_corr
     se idade > 3 * msg.intervalo_esperado:        marcar("atrasada")
     se idade > LIMIAR_SILENCIOSO:                  marcar("sem sinal") ; parar_extrapolacao()
     se estado == "offline":                        remover_ou_esmaecer()
@@ -228,8 +239,8 @@ Estimativa de carga (valores ilustrativos): 1 milhão de dispositivos ativos, en
 ## Referências
 
 **Livros**
-- Alex Xu e Sahn Lam, *System Design Interview – An Insider's Guide: Volume 2*, cap. "Nearby Friends" — https://study-notes-dge.pages.dev/system-design/system-design-interview/volume2/ch02-nearby-friends (resumo por capítulo; livro não aberto: citado por conhecimento consolidado) — embasa: armazenamento de última posição com TTL e histórico separado, publicação/assinatura por canal de usuário, filtragem por distância no servidor de borda, estimativa de carga (escritas = ativos ÷ intervalo; fan-out), cuidado com expiração que não gera evento.
-- Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 "The Trouble with Distributed Systems" (relógios não confiáveis) — https://chenxing-cao.gitbook.io/space/system-design/ddia/chapter-8 (resumo por capítulo; livro não aberto: citado por conhecimento consolidado) — embasa: relógio de parede versus relógio monotônico, deriva e sincronização imperfeita, perigo de ordenar por carimbo de tempo (último a escrever vence perde dados quando um relógio está atrasado).
+- Alex Xu e Sahn Lam, *System Design Interview – An Insider's Guide: Volume 2*, cap. "Nearby Friends" (não aberto: citado por conhecimento consolidado) — embasa: armazenamento de última posição com TTL e histórico separado, publicação/assinatura por canal de usuário, filtragem por distância no servidor de borda, estimativa de carga (escritas = ativos ÷ intervalo; fan-out), cuidado com expiração que não gera evento.
+- Martin Kleppmann, *Designing Data-Intensive Applications*, cap. 8 "The Trouble with Distributed Systems" (relógios não confiáveis) (não aberto: citado por conhecimento consolidado) — embasa: relógio de parede versus relógio monotônico, deriva e sincronização imperfeita, perigo de ordenar por carimbo de tempo (último a escrever vence perde dados quando um relógio está atrasado).
 
 **Blogs**
 - Uber Engineering, "Uber's Real-Time Push Platform" — https://www.uber.com/blog/real-time-push-platform/ — embasa: entrega por conexão persistente com número de sequência e reenvio ao reconectar, batida de coração e detecção de conexão perdida, TTL e deduplicação mantendo só a mensagem mais recente por tipo, abandono de polling.

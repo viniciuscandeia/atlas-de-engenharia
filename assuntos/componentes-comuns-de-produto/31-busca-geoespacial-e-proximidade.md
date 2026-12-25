@@ -11,7 +11,7 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 
 **Problema.** Índice ordenado comum serve a uma dimensão. "Pontos a até 2 km de mim" depende de duas coordenadas ao mesmo tempo; sem estrutura própria, a consulta lê toda a tabela e calcula distância linha a linha. O índice espacial existe para descartar a maior parte do espaço sem calcular distância.
 
-**Coordenadas e distância.** Um ponto é um par latitude/longitude em um sistema de referência (datum) global comum; todo dado de origem diferente deve ser convertido para o mesmo antes de comparar. Latitude vai de -90 a 90 e longitude de -180 a 180; os dois valores são graus, não metros. Um grau de longitude encurta conforme a latitude cresce, então distância euclidiana em graus é errada e distorcida.
+**Coordenadas e distância.** Um ponto é um par latitude/longitude em um sistema de referência (datum) global comum; todo dado de origem diferente deve ser convertido para o mesmo antes de comparar. A ordem dos eixos varia: a fala corrente diz "latitude, longitude", mas formatos de troca usam longitude primeiro. Fixe a ordem em cada fronteira (API, banco, arquivo) e valide a faixa na entrada (latitude de -90 a 90, longitude de -180 a 180): a troca não dá erro, e a faixa só pega parte dos casos ([modelos de dados geográficos](../geoespacial-e-localizacao/02-modelos-de-dados-geograficos.md)). Latitude vai de -90 a 90 e longitude de -180 a 180; os dois valores são graus, não metros. Um grau de longitude encurta conforme a latitude cresce, então distância euclidiana em graus é errada e distorcida.
 
 | Cálculo | Quando serve | Limite |
 |---|---|---|
@@ -59,7 +59,7 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 9. **DEVERIA** usar subdivisão adaptativa ou nível de célula escolhido pela densidade quando houver cidades densas e áreas vazias no mesmo produto. Porque célula de tamanho único gera células quentes ou candidatos demais.
 10. **DEVE** tratar posição corrente de objeto em movimento como dado efêmero: índice em memória atualizado por fluxo, com TTL de posição velha, e confirmação de que o objeto ainda está ativo. Porque posição antiga mostra objeto indisponível como disponível.
 11. **EVITAR** gravar cada leitura de GPS no banco relacional transacional. Porque a taxa de escrita é de ordens de grandeza maior que a de leitura, compete com o tráfego do produto e só a última posição é consultada.
-12. **DEVERIA** amostrar ou agregar a posição histórica (por intervalo ou por distância percorrida) antes de persistir trajeto. Porque o trajeto bruto é volumoso e quase nunca é consultado ponto a ponto.
+12. **DEVERIA** amostrar ou agregar a posição histórica (por intervalo ou por distância percorrida) antes de persistir trajeto, quando nenhum uso exigir a amostra bruta (cobrança por distância, casamento com o mapa, detecção de paradas, auditoria); havendo, seguir a regra 6 de [armazenamento e análise de trajetórias](../geoespacial-e-localizacao/20-armazenamento-e-analise-de-trajetorias.md). Porque o trajeto bruto é volumoso e quase nunca é consultado ponto a ponto.
 13. **DEVE** definir finalidade, retenção e controle de acesso para dados de localização, reduzir a precisão onde o caso de uso permitir (arredondar, usar célula grossa) e anonimizar ou excluir ao fim do prazo. Porque localização revela residência e rotina e é dado pessoal.
 14. **EVITAR** devolver ao cliente a posição exata de outro usuário quando distância ou área aproximada resolve. Porque a posição exata permite rastrear pessoas, e a distância arredondada atende "a 2 km".
 15. **DEVERIA** colocar a busca por proximidade atrás de uma interface do domínio (por exemplo `buscarProximos(centro, raio, limite, filtros)`). Porque permite trocar de estrutura quando o sinal medido pedir, sem tocar no negócio.
@@ -95,6 +95,8 @@ relacionados: [componentes-comuns-de-produto/01-fundamentos-de-componentes-de-pr
 - [ ] Teste com cidade densa e com área vazia.
 - [ ] Posições velhas expiram; objeto offline some da consulta.
 - [ ] GPS bruto não é gravado ponto a ponto no banco transacional.
+- [ ] Ordem dos eixos fixada e testada em cada fronteira, com um ponto conhecido.
+- [ ] Posição fora de ordem ou atrasada não sobrescreve a mais nova nem renova o prazo dela.
 - [ ] Posição exata de terceiros não é devolvida sem necessidade; logs não guardam coordenadas de usuários.
 - [ ] Prazo de retenção aplicado por rotina de expurgo.
 
@@ -135,12 +137,14 @@ candidatos = local onde celula em celulas
 
 -- objetos em movimento
 ao receber posicao(objeto, ponto, instante):          -- do fluxo de eventos
-    indice_memoria.atualizar(objeto, ponto, instante)
-    expira(objeto) em TTL segundos
+    se instante + TTL <= agora ou instante > agora + TOLERANCIA: descartar     -- já vencida, ou relógio errado
+    atomicamente: se instante <= indice_memoria.instante(objeto): descartar    -- atrasada ou repetida
+                  senão indice_memoria.atualizar(objeto, ponto, instante)
+                        expirar(objeto) no instante + TTL                      -- não em agora + TTL
 consulta_motoristas_proximos(centro, raio_m):
     ids = indice_memoria.proximos(centro, raio_m)
     retorna filtrar(ids, ativo e instante recente)
-historico: amostrar a cada N segundos ou M metros -> armazenamento de trajeto com retenção
+historico: amostrar a cada N segundos ou M metros, se nenhum uso exigir a amostra bruta (regra 12) -> armazenamento de trajeto com retenção
 ```
 
 ## Referências
@@ -159,6 +163,7 @@ historico: amostrar a cada N segundos ou M metros -> armazenamento de trajeto co
 
 **Sites/guias de referência**
 
+- RFC 7946, formato GeoJSON — https://www.rfc-editor.org/rfc/rfc7946 — embasa: em posições de intercâmbio, os dois primeiros elementos são longitude e latitude, nessa ordem.
 - Documentação do PostGIS, "Introduction to PostGIS: Spatial Indexing" — https://postgis.net/workshops/postgis-intro/indexing.html — embasa: índice espacial em árvore de retângulos, indexação do retângulo envolvente, consulta em duas passadas (candidatos e teste exato), função de "dentro de distância" que usa o índice, o planejador decide o uso do índice.
 - Documentação do PostGIS, "<-> (operador de distância KNN)" — https://postgis.net/docs/geometry_distance_knn.html — embasa: ordenação por vizinho mais próximo apoiada no índice, uso só no `ORDER BY` e com um argumento constante, esfera para geografia.
 - Documentação da biblioteca S2 — https://s2geometry.io/ — embasa: modelagem da esfera em células discretas para índices espaciais distribuídos, aproximação de regiões por conjuntos de células, sem emendas e singularidades de projeção plana.

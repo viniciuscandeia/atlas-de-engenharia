@@ -64,7 +64,7 @@ Este tópico trata do **modelo de configuração e da semântica** de regras e a
 20. **DEVE** modelar o aprovador por **papel e alçada**, resolvido em pessoa no momento da criação da etapa e registrado. Porque: fluxo preso a nomes quebra com férias, saída e reorganização.
 21. **DEVE** definir alçada por critério objetivo (valor, risco, tipo, cumulativo no período) vindo da tabela de decisão, e permitir mais de uma etapa quando o limite exige. Porque: a alçada é regra de negócio e deve ter o mesmo versionamento das demais.
 22. **DEVE** impor SoD no momento da decisão, no servidor: o solicitante não aprova o próprio pedido, o mesmo usuário não aprova duas etapas da mesma instância, e quem altera a regra não aprova a primeira operação que a usa quando isso criar conflito. Porque: restrição só na interface é contornável.
-23. **DEVE** impor quatro olhos também à delegação: o delegado herda a alçada apenas até o limite do delegante, com início, fim e escopo, e não herda a exclusão de SoD do delegante (se o delegante era o solicitante, o delegado também está impedido). Porque: delegação é o atalho clássico para burlar SoD.
+23. **DEVE** impor quatro olhos também à delegação: o delegado herda a alçada apenas até o limite do delegante, com início, fim e escopo, e herda também os impedimentos do delegante (se o delegante era o solicitante ou já decidiu outra etapa, o delegado está impedido). Porque: delegação é o atalho clássico para burlar SoD.
 24. **DEVE** associar prazo a cada etapa pendente, com lembrete antes do vencimento e ação explícita no vencimento (escalonar ao superior, redistribuir ao grupo, expirar o pedido). Porque: pedido sem dono nem prazo envelhece em silêncio.
 25. **DEVE** tornar o escalonamento determinístico e finito (cadeia de superiores com fim, e destino final definido). Porque: escalonamento circular ou sem destino trava o fluxo.
 26. **NÃO DEVE** aprovar automaticamente por silêncio (aprovação tácita) salvo decisão formal de negócio para classe de baixo risco, registrada na própria regra. Porque: expirar por padrão deve negar ou encaminhar, não conceder.
@@ -177,10 +177,10 @@ decisao_registrada(
 
 -- Alçada: saída da tabela
 tabela alcada_aprovacao: entradas {tipo, valor, risco}
-  linha 1: valor <= 1000                      -> {papeis: ["analista"], etapas: 1}
-  linha 2: 1000 < valor <= 20000              -> {papeis: ["gerente"], etapas: 1}
-  linha 3: valor > 20000 ou risco = "alto"    -> {papeis: ["gerente","diretor"], etapas: 2}
-  politica: unica; padrao: {papeis: ["comite"], etapas: 1}
+  linha 1: risco != "alto" e valor <= 1000           -> {papeis: ["analista"], etapas: 1}
+  linha 2: risco != "alto" e 1000 < valor <= 20000   -> {papeis: ["gerente"], etapas: 1}
+  linha 3: risco = "alto" ou valor > 20000           -> {papeis: ["gerente","diretor"], etapas: 2}
+  politica: unica (linhas disjuntas); padrao: {papeis: ["comite"], etapas: 1}
 ```
 
 ```
@@ -189,43 +189,66 @@ funcao avaliar(tabela_id, contexto, data_referencia):
            WHERE tabela_id = :t AND estado = 'publicada'
              AND vigente_de <= :data_referencia
              AND (vigente_ate IS NULL OR :data_referencia < vigente_ate)
-  se versao nao unica: erro("sem versao vigente ou sobreposta")
-  validar(contexto, versao.esquema_entrada)          -- tipos e nulos
+  se versao nao unica: retornar falha("sem versao vigente ou sobreposta")
+  se contexto nao casa versao.esquema_entrada: retornar falha("entrada invalida")   -- tipos e nulos
   casadas = [l PARA l EM linhas(versao) SE interpretar(l.condicoes, contexto)]
   conforme versao.politica_acerto:
-    unica:  se len(casadas) > 1: erro("conflito"); saida = casadas[0] ou padrao
+    unica:  se len(casadas) > 1: retornar falha("conflito"); saida = casadas[0] ou padrao
     primeira: saida = casadas[0] ou padrao
-  gravar decisao_registrada(...)
+  gravar decisao_registrada(resultado = casou | padrao, ...)
   retornar saida
+
+funcao falha(motivo):                                -- toda falha deixa registro
+  gravar decisao_registrada(resultado = erro, saida = motivo, ...)
+  retornar REVISAO_HUMANA                            -- o chamador nega ou encaminha; nunca aprova
 ```
 
 ```
 -- Fluxo de aprovação: instância e etapas
-pedido_aprovacao(id, tipo, solicitante, conteudo_hash, alcada_versao, estado)
+pedido_aprovacao(id, tipo, solicitante, conteudo_hash, revisao, alcada_versao, estado)
+  -- revisao sobe a cada edição material; decisão de revisão anterior não vale
   -- estado: pendente | aprovado | rejeitado | cancelado | expirado
 etapa(
   pedido_id, ordem, papel_exigido, prazo_em, junção,  -- todos | n_de_m | primeiro
-  estado
+  estado                                              -- aguardando | aberta | concluida | expirada
 )
+etapa_responsavel(pedido_id, ordem, pessoa)           -- resolvido do papel ao criar a etapa e registrado
 decisao_etapa(id, pedido_id, ordem, decisor, em_nome_de NULL,
-              resultado, justificativa, decidida_em, conteudo_hash)  -- append-only
+              resultado, justificativa, decidida_em, revisao, conteudo_hash)  -- append-only
 
-funcao decidir(pedido, etapa, usuario, resultado):
-  decisor = usuario
-  autor_original = etapa.em_nome_de OU usuario
-  exigir pedido.estado = 'pendente' e etapa.estado = 'aberta'
-  exigir papel_exigido EM papeis_vigentes(usuario, agora)  -- ou delegacao vigente ate o limite
-  exigir usuario != pedido.solicitante                      -- quatro olhos
-  exigir autor_original != pedido.solicitante               -- vale para delegado
-  exigir decisor NAO EM decisores_anteriores(pedido)        -- SoD entre etapas
-  exigir pedido.conteudo_hash = hash(conteudo_atual)        -- aprovação vinculada
-  gravar decisao_etapa(...)
-  avançar_ou_encerrar(pedido, etapa)                        -- aplica a regra de junção
+funcao decidir(pedido_id, ordem, usuario, resultado, hash_visto):
+  transacao:
+    pedido = ler com bloqueio; etapa = ler com bloqueio       -- decisões simultâneas entram em fila
+    exigir pedido.estado = 'pendente' e etapa.estado = 'aberta'
+    exigir hash_visto = pedido.conteudo_hash                  -- decide sobre o que viu
+    se usuario EM responsaveis(etapa): delegante = nulo
+    senao: delegante = responsavel(etapa) com delegacao vigente para usuario, no escopo e no limite
+           exigir delegante nao nulo
+    pessoas = {usuario, delegante} sem nulos                  -- o delegado herda os impedimentos do delegante
+    exigir pedido.solicitante NAO EM pessoas                  -- quatro olhos
+    anteriores = decisor e em_nome_de das decisões da revisao atual, em qualquer etapa
+    exigir pessoas sem interseção com anteriores              -- SoD entre etapas, com delegação
+    gravar decisao_etapa(usuario, em_nome_de = delegante, pedido.revisao, pedido.conteudo_hash, ...)
+    avançar_ou_encerrar(pedido, etapa)                        -- aplica a regra de junção
 
-funcao ao_vencer_prazo(etapa):
-  se tem_superior(etapa.responsavel): reatribuir e criar novo prazo
-  senao: pedido.estado = 'expirado'   -- negação ou encaminhamento ao responsável final
-  notificar(...)
+funcao editar_pedido(pedido_id, conteudo_novo):               -- único caminho de edição
+  transacao:
+    pedido = ler com bloqueio; exigir pedido.estado = 'pendente'
+    pedido.conteudo_hash = hash(conteudo_novo)
+    se mudança material:
+      pedido.revisao += 1                                     -- decisões anteriores deixam de valer
+      reavaliar alçada e recriar as etapas a partir da primeira
+    senao: registrar a edição; nas próximas decisões vale o hash novo
+
+funcao ao_vencer_prazo(pedido_id, ordem, prazo_disparado):
+  transacao:
+    pedido = ler com bloqueio; etapa = ler com bloqueio
+    se etapa.estado != 'aberta' ou etapa.prazo_em != prazo_disparado: retornar   -- já decidida ou reatribuída
+    se tem_superior(responsaveis(etapa)): reatribuir e criar novo prazo
+    senao: etapa.estado = 'expirada'; pedido.estado = 'expirado'   -- negação ou encaminhamento ao responsável final
+    notificar(...) pela caixa de saída
+
+-- na execução do pedido aprovado: exigir hash(conteudo a executar) = pedido.conteudo_hash
 ```
 
 Simulação antes de publicar:

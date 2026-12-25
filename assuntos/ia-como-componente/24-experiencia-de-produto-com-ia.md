@@ -150,9 +150,14 @@ custo_omissao         = valor perdido por não ajudar
 custo_pergunta        = custo de interrupção
 reversivel            = acao.reversivel e acao.sem_efeito_externo
 
-# limiar p* de agir (utilidade esperada igual entre agir e não agir)
-p_agir_min    = custo_acao_indevida / (custo_acao_indevida + custo_omissao)
-p_perguntar_min = custo_pergunta / (custo_pergunta + custo_omissao)  # simplificação
+# custo esperado com probabilidade p de o usuário querer a ação:
+#   calar = p × custo_omissao    agir = (1 − p) × custo_acao_indevida    perguntar = custo_pergunta
+# age só quem vence as duas alternativas; pergunta quem vence calar
+p_agir_min      = max(custo_acao_indevida / (custo_acao_indevida + custo_omissao),
+                      1 - custo_pergunta / custo_acao_indevida)
+p_perguntar_min = custo_pergunta / custo_omissao
+# ex.: indevida 10, omissão 10, pergunta 1 -> pergunta acima de 0,1 e age acima de 0,9
+#      (sem a opção de perguntar, agiria já acima de 0,5)
 
 funcao decidir(proposta):
     p = confianca_calibrada(proposta)       # só se validada contra qualidade

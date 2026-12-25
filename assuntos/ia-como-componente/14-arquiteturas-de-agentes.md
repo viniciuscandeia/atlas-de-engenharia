@@ -63,11 +63,11 @@ Fluxos de controle que um plano pode expressar: sequência, paralelo, condiciona
 4. **DEVE** impor limites rígidos no código, fora do alcance do modelo: máximo de iterações, orçamento de tempo, orçamento de tokens/custo, máximo de chamadas por ferramenta. Porque: o modelo pode não parar, repetir ações ou gastar sem teto.
 5. **DEVE** definir condições de parada explícitas: sucesso verificável, desistência declarada, limite atingido, pedido de intervenção humana. Porque: "o modelo acha que terminou" é a pior forma de critério isolado.
 6. **DEVE** tratar estouro de limite como resultado de primeira classe (resposta parcial, estado do progresso, motivo) e não como exceção opaca. Porque: o chamador precisa decidir entre retomar, escalar ou descartar.
-7. **DEVE** classificar erros de ferramenta antes de devolvê-los ao modelo: transitório (repetir com recuo), de parâmetro (devolver mensagem acionável para correção), permanente (não repetir; trocar de estratégia) e fatal (abortar). Porque: devolver tudo ao modelo faz laços de tentativa inútil.
-8. **DEVE** detectar repetição (mesma ação com mesmos argumentos, mesmo resultado) e interromper ou forçar mudança de estratégia. Porque: repetição idêntica é o sinal mais barato de beco sem saída.
+7. **DEVE** classificar erros de ferramenta antes de devolvê-los ao modelo: transitório (repetir com recuo e, esgotado o teto, observar a falha), de parâmetro (devolver mensagem acionável para correção), permanente (não repetir; trocar de estratégia), resultado desconhecido de escrita (o hospedeiro concilia, [uso de ferramentas](./13-uso-de-ferramentas-por-modelos.md), regra 40) e fatal (abortar). Porque: devolver tudo ao modelo faz laços de tentativa inútil, e não devolver nada deixa a chamada sem resposta.
+8. **DEVE** detectar repetição (mesma ação, mesmos argumentos **e mesma observação**) e interromper ou forçar mudança de estratégia. Rodar de novo um teste depois de uma correção é repetição legítima quando o resultado muda. Espera por operação longa fica no hospedeiro, não em consultas repetidas do modelo. Porque: repetição sem informação nova é o sinal mais barato de beco sem saída.
 9. **DEVE** isolar ações de escrita e irreversíveis atrás de validação programática e, quando aplicável, de aprovação humana; testar em ambiente isolado. Porque: autonomia com efeitos colaterais amplifica o erro composto. Ver [supervisão humana](./17-supervisao-humana-e-controle-de-autonomia.md).
 10. **DEVE** avaliar trajetória e resultado final separadamente, com custo e passos como métricas de primeira classe. Porque: o mesmo resultado por caminhos 10 vezes mais caros é regressão.
-11. **DEVE** registrar cada passo (raciocínio, ação, argumentos, observação, custo, latência) com identificador de execução. Porque: sem trajetória não há depuração nem avaliação. Ver [observabilidade de aplicações de IA](./23-observabilidade-de-aplicacoes-de-ia.md).
+11. **DEVE** registrar cada passo (ação, argumentos, observação, custo, latência) com identificador de execução, e o raciocínio **quando o provedor o entrega**, sem tratá-lo como explicação fiel da decisão. Porque: sem trajetória não há depuração nem avaliação, e alguns provedores devolvem o raciocínio resumido, cifrado ou vazio. Ver [observabilidade de aplicações de IA](./23-observabilidade-de-aplicacoes-de-ia.md).
 12. **DEVERIA** validar o plano antes de executá-lo (ações existentes, argumentos válidos, número de passos dentro do teto) e separar geração de plano de execução. Porque: plano inválido detectado antes custa uma chamada; detectado no passo 8 custa oito.
 13. **DEVERIA** decompor em subtarefas verificáveis com portões entre elas, mesmo dentro de um agente. Porque: verificação intermediária corta o erro composto.
 14. **DEVERIA** manter o conjunto de ferramentas pequeno e com fronteiras claras entre ferramentas parecidas; desenhar argumentos para dificultar erro (por exemplo, exigir caminhos absolutos). Porque: mais ferramentas consomem contexto e pioram a escolha.
@@ -148,7 +148,7 @@ Fluxos de controle que um plano pode expressar: sequência, paralelo, condiciona
 |---|---|
 | Agente para tarefa de passos conhecidos | substituir por fluxo encadeado com portões |
 | Laço sem teto de iterações, ou teto só no prompt | impor teto no código; prompt apenas informa o saldo |
-| A mesma chamada de ferramenta se repete com os mesmos argumentos | detector de repetição, replanejamento forçado e aborto na segunda ocorrência |
+| A mesma chamada se repete com os mesmos argumentos e a mesma observação | detector de repetição, replanejamento forçado e aborto na segunda ocorrência |
 | Erro bruto de ferramenta (rastro de pilha) devolvido ao modelo | traduzir em mensagem curta com causa e ação possível |
 | Repetição automática de erro permanente | classificar erros; só transitórios são repetidos |
 | Agente declara sucesso sem verificação | exigir verificador externo; reflexão não substitui teste |
@@ -183,57 +183,61 @@ Laço de agente com orçamentos, detecção de repetição, classificação de e
 
 ```
 funcao executar_agente(tarefa, orcamento, verificador):
-    estado   = novo_estado(objetivo=tarefa)
-    plano    = gerar_plano(estado)
-    se nao validar_plano(plano, orcamento.max_passos):
-        plano = gerar_plano(estado, dica="plano invalido")   # teto de 2 regeracoes
-        se nao validar_plano(plano): retornar Resultado(status="plano_invalido")
+    estado = carregar_checkpoint(tarefa.id) ou novo_estado(objetivo=tarefa, inicio=agora())
+    para intencao em intencoes_pendentes(tarefa.id):             # retomada: antes de consultar o modelo
+        se concluir(intencao) == DESCONHECIDO: retornar parcial(estado, "efeito_desconhecido")
+        estado.observar(intencao.resultado)
 
-    vistas = conjunto_vazio()
-    inicio = agora()
+    se estado.plano e nulo:
+        estado.plano = gerar_plano(estado)
+        se nao validar_plano(estado.plano, orcamento.max_passos):
+            estado.plano = gerar_plano(estado, dica="plano invalido")
+            se nao validar_plano(estado.plano, orcamento.max_passos): retornar parcial(estado, "plano_invalido")
 
-    para passo em 1..orcamento.max_iteracoes:
-        se agora() - inicio > orcamento.tempo_max:   retornar parcial(estado, "tempo")
-        se estado.custo   > orcamento.custo_max:      retornar parcial(estado, "custo")
-        se passo == orcamento.max_iteracoes - 3:
+    enquanto estado.passo < orcamento.max_iteracoes:
+        estado.passo += 1
+        tempo_restante = orcamento.tempo_max - (agora() - estado.inicio)
+        teto_saida = min(TETO_PADRAO, tokens_que_cabem(orcamento.custo_max - estado.custo, estado.contexto))
+        se tempo_restante <= 0:         retornar parcial(estado, "tempo")
+        se teto_saida < SAIDA_MINIMA:   retornar parcial(estado, "custo")   # nao cabe mais uma chamada
+        se estado.passo == orcamento.max_iteracoes - 3:
             estado.contexto.adicionar("restam 3 passos: consolide e conclua")
 
-        acao = modelo.decidir(estado.contexto_compactado, ferramentas)   # raciocinio + acao
-        estado.registrar(passo, acao)                                    # trajetoria completa
+        acao = modelo.decidir(estado.contexto_compactado, ferramentas, teto_saida, prazo=tempo_restante)
+        estado.registrar(acao)                                   # acao, custo e latencia
 
         se acao.tipo == "resposta_final":
-            ok, motivo = verificador(estado)         # sinal externo, nao so o modelo
+            ok, motivo = verificador(estado)                     # sinal externo, nao so o modelo
             se ok: retornar Resultado(status="sucesso", saida=acao.conteudo)
             estado.contexto.adicionar("verificacao falhou: " + motivo)
             continuar
+        se acao.tipo == "desistir": retornar parcial(estado, "desistencia_declarada")
 
-        se acao.tipo == "desistir":
-            retornar parcial(estado, "desistencia_declarada")
+        se ferramenta_e_escrita(acao) e nao politica_permite(acao, estado):
+            observacao = "acao negada pela politica"
+        senao se ferramenta_e_irreversivel(acao) e (d = pedir_aprovacao(acao)) nao e aprovada:   # topico 17
+            observacao = "acao negada pelo revisor: " + d.motivo
+        senao:
+            # leitura transitoria: ate 2 repeticoes com recuo dentro do prazo
+            # escrita: intencao gravada antes do efeito (topico 13, regra 40)
+            resultado = chamar_ferramenta(acao, prazo=tempo_restante)
+            escolha classificar(resultado):
+                "ok":           observacao = resultado
+                "transitorio":  observacao = "indisponivel apos as repeticoes; use outra via"
+                "parametro":    observacao = mensagem_acionavel(resultado)      # 1 a 2 correcoes
+                "permanente":   observacao = "indisponivel: " + resumo(resultado); marcar_inviavel(acao)
+                "desconhecido": retornar parcial(estado, "efeito_desconhecido")
+                "fatal":        retornar parcial(estado, "erro_fatal")
+        estado.observar(observacao)                              # toda acao recebe uma observacao
 
         chave = (acao.ferramenta, normalizar(acao.argumentos))
-        se chave em vistas:
+        se estado.ultima_observacao[chave] == resumo_criptografico(observacao):
             estado.repeticoes += 1
             se estado.repeticoes >= 2: retornar parcial(estado, "repeticao")
             estado.contexto.adicionar("acao repetida sem novidade: mude de estrategia")
-            plano = replanejar(estado)               # teto de replanejamentos
-            continuar
-        vistas.adicionar(chave)
-
-        se ferramenta_e_escrita(acao) e nao politica_permite(acao, estado):
-            estado.contexto.adicionar("acao negada pela politica")
-            continuar
-        se ferramenta_e_irreversivel(acao):
-            aprovado = pedir_aprovacao_humana(acao)
-            se nao aprovado: continuar
-
-        resultado = chamar_ferramenta(acao)          # com chave de idempotencia
-        classe = classificar(resultado)
-        escolha classe:
-            "ok":          estado.observar(resultado)
-            "transitorio": repetir_com_recuo(acao, max=2)
-            "parametro":   estado.observar(mensagem_acionavel(resultado))   # 1 a 2 correcoes
-            "permanente":  estado.observar("indisponivel: " + resumo(resultado)); marcar_inviavel(acao)
-            "fatal":       retornar parcial(estado, "erro_fatal")
+            estado.plano = replanejar(estado)                    # no maximo uma vez, pelo teto acima
+        estado.ultima_observacao[chave] = resumo_criptografico(observacao)
+        salvar_checkpoint(estado)
 
     retornar parcial(estado, "iteracoes")
 

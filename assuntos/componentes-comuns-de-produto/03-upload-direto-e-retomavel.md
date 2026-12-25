@@ -147,8 +147,10 @@ Iniciar (aplicação):
 função iniciar_upload(usuario, pedido):
   exigir autenticado(usuario) e permissao(usuario, "enviar", pedido.finalidade)
   validar pedido.tamanho <= LIMITE_FINALIDADE e pedido.tipo em TIPOS_PERMITIDOS
-  reservar_cota(usuario.tenant, pedido.tamanho)            -- falha: 413/429
   chave = gerar_chave(usuario.tenant, uuid())               -- nunca do nome do cliente
+  em transação:
+      reservar_cota(usuario.tenant, pedido.tamanho)         -- falha: 413/429
+      arquivo = gravar(estado="pendente", chave, sessao=nulo, expira_em=agora+7dias, ...)
   se pedido.tamanho < LIMIAR_PARTES:
       cred = assinar_escrita(chave, metodo="PUT", tipo=pedido.tipo,
                              tamanho_max=pedido.tamanho, expira_em=agora+10min)
@@ -156,9 +158,9 @@ função iniciar_upload(usuario, pedido):
   senão:
       sessao = armazenamento.iniciar_partes(chave, tipo=pedido.tipo,
                                             algoritmo_checksum=ALG)
+      gravar sessao em arquivo                              -- queda antes disto: a limpeza lista sessões pela chave
       tam_parte = max(MIN_PARTE, teto(pedido.tamanho / MAX_PARTES))
       cred = nulo                                           -- credenciais por parte, sob demanda
-  arquivo = gravar(estado="pendente", chave, sessao, expira_em=agora+7dias, ...)
   retornar {arquivo.id, cred, sessao, tam_parte}
 ```
 
@@ -182,16 +184,20 @@ Confirmação (dois caminhos, uma função):
 
 ```
 função confirmar(arquivo_id):            -- chamada pelo worker (notificação) E pelo endpoint do cliente
-  arq = ler_para_atualizar(arquivo_id)
-  se arq.estado em {disponivel, rejeitado}: retornar arq      -- idempotente
-  meta = armazenamento.ler_metadados(arq.chave)               -- fonte da verdade
+  arq = ler(arquivo_id)
+  se arq.estado != "pendente": retornar arq                   -- já decidido, inclusive "enviado" e "expirado"
+  meta = armazenamento.ler_metadados(arq.chave)               -- fonte da verdade; fora da transação
   se meta ausente: retornar arq                               -- ainda não terminou
-  se meta.tamanho > limite ou meta.checksum != arq.checksum_esperado:
-      arq.estado = "rejeitado"; remover_objeto(arq.chave)
-  senão:
-      arq.estado = "enviado"; arq.tamanho_real = meta.tamanho
-      publicar_evento("arquivo.enviado", arq.id)              -- dispara verificação/processamento
-  gravar(arq); retornar arq
+  em transação:
+      arq = ler_para_atualizar(arquivo_id)
+      se arq.estado != "pendente": retornar arq               -- outra chamada decidiu antes
+      se meta.tamanho > limite ou meta.checksum != arq.checksum_esperado:
+          arq.estado = "rejeitado"; liberar_cota(arq); caixa_de_saida("remover_objeto", arq.chave)
+      senão:
+          arq.estado = "enviado"; arq.tamanho_real = meta.tamanho
+          caixa_de_saida("arquivo.enviado", arq.id)           -- dispara verificação/processamento
+      gravar(arq)
+  retornar arq
 
 worker_notificacao(evento_armazenamento):   -- entrega ao menos uma vez
   arq = achar_por_chave(evento.chave)       -- chave desconhecida: ignorar e registrar
@@ -203,8 +209,11 @@ Limpeza:
 ```
 job_a_cada_hora():
   para cada arq com estado="pendente" e expira_em < agora:
-      se arq.sessao: armazenamento.abortar_partes(arq.chave, arq.sessao)
-      remover_objeto_se_existe(arq.chave); liberar_cota(arq); arq.estado = "expirado"
+      se confirmar(arq.id).estado != "pendente": continuar    -- o envio terminou e o aviso se perdeu
+      em transação:
+          arq = ler_para_atualizar(arq.id); se arq.estado != "pendente": continuar
+          arq.estado = "expirado"; liberar_cota(arq)
+          caixa_de_saida("abortar_partes_e_remover_objeto", arq.chave)   -- idempotente
 -- complementar: regra de ciclo de vida no armazenamento abortando partes incompletas
 -- após N dias (rede de segurança para sessões que a aplicação perdeu).
 ```

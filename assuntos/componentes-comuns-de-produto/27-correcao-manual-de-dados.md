@@ -122,14 +122,16 @@ Esquema neutro do registro de correções e do script de um comando administrati
 tabela correcao_execucao(
   id, chamado_id, script_nome, script_versao,
   autor, aprovador, executor,
-  seletor_hash, contagem_simulada, contagem_executada,
-  teto_impacto, estado,           -- simulada | aprovada | executando | concluida | abortada
+  parametros_json, conteudo_hash,   -- hash(script e versão, parâmetros, contagem_simulada), fixado na aprovação
+  contagem_simulada, contagem_executada,
+  teto_impacto, estado,           -- simulada | aprovada | executando | pausada | concluida | abortada
+  posse_ate,                      -- validade da posse do executor, renovada a cada lote
   criada_em, aprovada_em, concluida_em)
 
 tabela correcao_item(
   execucao_id, entidade, entidade_id,
   antes_json, depois_json, resultado, erro, aplicado_em)
-  -- somente inserção para o executor; sem update/delete
+  -- somente inserção para o executor; sem update/delete; único (execucao_id, entidade, entidade_id)
 
 funcao simular(script, parametros):
   alvo = script.selecionar(parametros)        -- mesmo seletor da execução
@@ -139,17 +141,23 @@ funcao simular(script, parametros):
 funcao aprovar(exec_id, aprovador):
   exigir aprovador != exec.autor
   exigir aprovador != exec.executor quando risco(exec) == alto
-  exec.estado = "aprovada"
+  atualizar exec: estado = "aprovada", conteudo_hash = hash(script, versao, parametros, contagem_simulada)
+    onde estado = "simulada"                  -- o aprovador viu exatamente isto
 
 funcao executar(exec_id):
-  exec = obter(exec_id); exigir exec.estado == "aprovada"
+  atualizar exec: estado = "executando", posse_ate = agora + prazo
+    onde id = exec_id e (estado em ("aprovada", "pausada") ou (estado = "executando" e posse_ate < agora))
+  se afetou 0 linhas: sair                            -- outro executor está com ela
+  se hash(script, versao, parametros, contagem_simulada) != exec.conteudo_hash: abortar(exec, "conteúdo mudou"); retornar
   alvo = exec.script.selecionar(exec.parametros)      -- só o que falta corrigir
-  se contar(alvo) fora de tolerancia(exec.contagem_simulada) ou contar(alvo) > exec.teto_impacto:
+  restante = exec.contagem_simulada - contar(correcao_item de exec)   -- na retomada, desconta o já feito
+  se contar(alvo) fora de tolerancia(restante) ou contar(alvo) > exec.teto_impacto:
       abortar(exec, "contagem divergente"); retornar
   para cada lote em particionar(alvo, tamanho=100):
-      se kill_switch_ligado(): abortar(exec, "parada manual"); retornar
+      se kill_switch_ligado(): estado = "pausada"; retornar     -- retomável; divergência é que aborta
       iniciar transacao
-        para item em lote:
+        travar exec, exigir que a posse ainda seja minha; renovar posse_ate
+        para item em lote sem correcao_item nesta execução:
           antes = ler(item)
           depois = camada_de_dominio.corrigir(item, exec.script)  -- invariantes e eventos
           gravar correcao_item(exec.id, item, antes, depois, "ok")

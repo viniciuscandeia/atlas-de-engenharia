@@ -20,7 +20,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 
 **Restrição com mais de um trecho no meio (via way).** Algumas proibições envolvem uma sequência: sair de A, passar por B e entrar em C. Em grafo expandido por arestas isso exige sequência de duas conversões; ou se duplica o vértice intermediário, ou se divide o trecho B em um vértice só para esse percurso. Parte dos motores só suporta restrição com um nó no meio.
 
-**Perfis por modo e função de custo.** Um perfil decide, para cada aresta e cada conversão, se é transitável pelo modo (carro, caminhão, bicicleta, pedestre), qual a velocidade, quais penalidades se somam e quais classes de via se preferem ou evitam. O perfil **é** a função de custo: custo = tempo + fator × distância + penalidades (pedágio, balsa, via não pavimentada, conversão à esquerda). O grafo físico é um só; os perfis o projetam. Restrições de veículo (altura, peso, eixos, carga perigosa) são filtros por aresta avaliados contra as dimensões declaradas na consulta; elas mudam por requisição, o que afeta quais acelerações são aplicáveis.
+**Perfis por modo e função de custo.** Um perfil decide, para cada aresta e cada conversão, se é transitável pelo modo (carro, caminhão, bicicleta, pedestre), qual a velocidade, quais penalidades se somam e quais classes de via se preferem ou evitam. O perfil **é** a função de custo: custo = tempo + fator × distância + penalidades (pedágio, balsa, via não pavimentada, conversão à esquerda). O grafo físico é um só; os perfis o projetam. Restrições de veículo (altura, peso, eixos, carga perigosa) mudam **quais arestas existem** para aquele veículo e variam por requisição. Por isso só podem ser aplicadas onde a estrutura de busca as conhece: num perfil pré-processado com a restrição, numa métrica customizada por classe de veículo ou numa busca sem aceleração, que testa cada aresta. Existe também pré-processamento adaptado, que guarda a restrição no próprio atalho. Não podem ser filtro sobre uma hierarquia construída sem elas: o atalho (u,w) resume u→v→w sem dizer que v→w tem limite de altura, e a busca de testemunha já descartou os caminhos que só seriam ótimos com a restrição.
 
 **Dijkstra.** Mantém uma fila de prioridade ordenada pela distância acumulada, extrai o vértice mais próximo, fixa sua distância (propriedade de fixação de rótulo) e relaxa as arestas que saem dele. Exige pesos não negativos. Com fila binária custa O((V+A) log V); para ponto a ponto, para ao extrair o destino. Na rede da Europa Ocidental (18 milhões de vértices, 42 milhões de arcos) a busca unidirecional varre cerca de 9,3 milhões de vértices e leva da ordem de 2 segundos; a bidirecional varre cerca de metade. Isso é inviável para serviço interativo em escala de país. Bellman-Ford (rótulos corrigíveis) aceita pesos negativos, mas não há pesos negativos em estradas.
 
@@ -46,7 +46,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 
 **Roteamento multimodal e com horários.** Transporte público é dependente do tempo e multicritério (tempo de chegada, número de baldeações, custo). Os modelos básicos são: **grafo expandido no tempo** (um vértice por evento de partida e de chegada; arestas de viagem e de espera; resolve-se com Dijkstra, ou em tempo linear em ordem topológica); **grafo dependente do tempo** (vértices são paradas; o custo da aresta é função do horário de entrada, com propriedade FIFO; Dijkstra continua válido avaliando o custo no instante de chegada ao vértice); e **modelo por frequência**. O formato aberto de horários descreve paradas, linhas, viagens, horários por parada, calendário e exceções, transferências com tempo mínimo e frequências. Há algoritmos que varrem um vetor de conexões ordenado por horário de partida, sem grafo explícito. O multimodal combina esse grafo com caminhada e carro; é o problema mais difícil e frequentemente usa soluções aproximadas.
 
-**Geometria da rota.** A resposta carrega a sequência de pontos percorridos. Para reduzir banda: simplificar sem alterar a topologia visível e **codificar a polilinha**: guardar o primeiro ponto absoluto e os demais como diferença em relação ao anterior, em inteiros com precisão fixa (5 ou 6 casas decimais), com mapeamento zigue-zague para o sinal e emissão em blocos de 5 bits com bit de continuação, convertidos em caracteres imprimíveis. Perde a precisão além da casa escolhida; é comum 6 casas para evitar deslocamentos visíveis em zoom alto.
+**Geometria da rota.** A resposta carrega a sequência de pontos percorridos. Para reduzir banda: simplificar sem alterar a topologia visível e **codificar a polilinha**: guardar o primeiro ponto absoluto e os demais como diferença em relação ao anterior, em inteiros com precisão fixa (5 ou 6 casas decimais), com mapeamento zigue-zague para o sinal e emissão em blocos de 5 bits com bit de continuação, convertidos em caracteres imprimíveis. O formato de uso corrente grava **latitude antes de longitude**, exceção à regra de longitude primeiro nos formatos de intercâmbio. Perde a precisão além da casa escolhida; é comum 6 casas para evitar deslocamentos visíveis em zoom alto.
 
 ## Regras
 
@@ -64,9 +64,9 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 12. **DEVERIA** usar hierarquias de contração quando os pesos são estáveis e o número de perfis é pequeno e conhecido. Porque: consulta de décimos de milissegundo com memória baixa e pré-processamento de minutos.
 13. **DEVERIA** usar partição com sobreposições customizáveis (ou hierarquia customizável) quando os pesos mudam com frequência (trânsito, bloqueios) ou há muitos perfis. Porque: separa a fase pesada (topologia, uma vez) da fase leve (pesos, segundos).
 14. **DEVERIA** usar A* com marcos como acelerador simples quando há atualização frequente de pesos e memória disponível, ou quando o requisito é o menor custo operacional. Porque: re-cálculo só de distâncias aos marcos; ganho menor, mas sem estrutura complexa.
-15. **DEVERIA** resolver o caso "pesos por requisição" por filtros pós-consulta e rota de fallback sem aceleração, e não por pré-processamento por usuário. Porque: pré-processar por usuário é caro e raramente compensa fora de personalização leve.
+15. **DEVE** aplicar restrição de veículo (altura, peso, carga perigosa) **durante** a busca e só em estrutura que a suporte: (a) perfil pré-processado por classe de restrição; (b) aceleração customizável, com uma métrica por classe em que aresta vedada tem custo infinito; (c) busca sem aceleração, com teste em cada aresta, para combinação que nenhuma classe cobre. A classe é arredondada para o lado restritivo (3,9 m usa a classe de 4,0 m). **NÃO** filtrar atalho nem só conferir a rota depois de pronta. Porque: o atalho esconde a aresta proibida e a conferência posterior recusa a rota sem ter alternativa; é erro que põe caminhão sob viaduto baixo. Preferência leve por requisição (evitar pedágio) pode reordenar alternativas depois da consulta, porque errar nela não é inseguro.
 16. **DEVERIA** gerar alternativas por via única com filtros de compartilhamento, otimalidade local e estiramento, e devolver no máximo 2 ou 3. Porque: mais que isso, as alternativas são variações triviais e o usuário não consegue distingui-las.
-17. **DEVERIA** devolver a geometria codificada em diferenças com precisão explícita no contrato da API. Porque: o cliente decodifica com a precisão errada e a rota aparece deslocada.
+17. **DEVERIA** devolver a geometria codificada em diferenças com precisão **e ordem dos eixos** explícitas no contrato da API. Porque: o cliente decodifica com a precisão ou a ordem errada e a rota aparece deslocada ou espelhada.
 18. **DEVERIA** carregar o grafo em memória, em estruturas contíguas e somente leitura, e trocar de versão por troca atômica de ponteiro. Porque: busca em grafo é limitada por latência de memória e atualização parcial no meio de consultas gera resultados inconsistentes.
 19. **EVITAR** usar distância em linha reta como estimativa de rota. Porque: rios, rodovias sem acesso e mão única fazem a razão entre rota e linha reta variar de 1 a mais de 5 vezes.
 20. **EVITAR** resolver restrições de conversão adicionando penalidades enormes no peso do vértice. Porque: o custo alto distorce rotas e não impede a conversão em rotas longas.
@@ -80,7 +80,8 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 | Rede local pequena (cidade, até alguns milhões de arestas), poucas consultas por segundo | Dijkstra bidirecional ou A* com potencial simples, sem pré-processamento | Escolha uma aceleração conforme as linhas abaixo |
 | Escala de país ou continente, pesos estáveis, perfis fixos e poucos | Hierarquias de contração por perfil | Linha seguinte |
 | Pesos mudam por trânsito ou bloqueio em intervalos de minutos, ou há muitos perfis | Partição com sobreposições customizáveis (customização em segundos) | Hierarquia customizável |
-| Pesos mudam por usuário ou por requisição (preferências, dimensões do veículo) | Perfil base acelerado + filtros pós-consulta; se necessário, busca com marcos sobre o perfil base | Reconstrução por perfil de usuário apenas se o volume justificar |
+| Restrição de veículo por requisição (altura, peso, carga perigosa) | Classes de restrição, cada uma com perfil pré-processado (poucas classes, pesos estáveis) ou métrica customizada (muitas classes, pesos mutáveis) | Combinação fora das classes: busca sem aceleração com teste por aresta |
+| Preferência leve por usuário ou requisição (menos pedágio, via mais larga) | Perfil base acelerado e reordenação das alternativas | Busca com marcos com os pesos da requisição, se eles só aumentam; reconstrução por usuário só se o volume justificar |
 | Memória é restrição forte e o requisito é só "mais rápido que o básico" | A* com marcos | Hierarquias de contração |
 | Consultas de distância em volume (muitos pares) | Hierarquias de contração com busca por baldes | Ver [Tempo de deslocamento, matrizes e isócronas](./15-tempo-de-deslocamento-matrizes-e-isocronas.md) |
 | Há custo de conversão e proibições | Grafo expandido por arestas; aceitar o aumento de memória | Tabelas de conversão compartilhadas, se a técnica de aceleração suportar |
@@ -98,14 +99,15 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 
 **Ao planejar**
 - [ ] Definir modos de deslocamento e perfis suportados; cada perfil com filtro de acesso, velocidades, penalidades e conversões.
-- [ ] Decidir se há restrições de veículo (altura, peso) e se vêm na requisição.
+- [ ] Decidir se há restrições de veículo (altura, peso) e se vêm na requisição; definir as classes de restrição e a estrutura de cada uma.
 - [ ] Definir fonte do grafo, formato de importação, licença e cadência de atualização ([Dados geográficos de referência](./13-dados-geograficos-de-referencia.md)).
 - [ ] Definir escala: tamanho da malha, consultas por segundo, latência alvo (p95), memória por réplica.
 - [ ] Definir frequência de mudança de pesos (estáticos, trânsito por minutos, por usuário) e escolher a técnica de aceleração de acordo.
 - [ ] Decidir representação de conversões (grafo expandido ou tabelas).
 - [ ] Definir política de ligação do ponto à via: raio máximo, candidatos múltiplos, filtro por modo e direção.
-- [ ] Definir contrato de resposta: geometria codificada e precisão, instruções, duração, distância, avisos, versão do grafo.
+- [ ] Definir contrato de resposta: geometria codificada, precisão e ordem dos eixos, instruções, duração, distância, avisos, versão do grafo.
 - [ ] Definir se há alternativas e quantas; definir parâmetros de admissibilidade.
+- [ ] Se o motor de rotas é contratado, tratar origem e destino de pessoa como dado entregue a fornecedor ([24](./24-privacidade-de-dados-de-localizacao.md), regra 24).
 - [ ] Decidir se há transporte público e de onde vêm os horários.
 - [ ] Planejar atualização de versão do grafo com troca atômica e a política de réplicas.
 
@@ -114,6 +116,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 - [ ] Conversões proibidas testadas com casos reais (retorno, conversão à esquerda, via com sequência).
 - [ ] Pesos não negativos; potencial de A* viável; testes de consistência entre o resultado acelerado e Dijkstra simples em amostra aleatória de pares.
 - [ ] Pré-processamento associado à versão do grafo e do perfil; consulta recusada se discordar.
+- [ ] Restrição de veículo testada contra Dijkstra com filtro por aresta: a rota acelerada da classe não passa por aresta vedada e existe sempre que a de referência existe.
 - [ ] Ligação ao segmento por projeção e com vértice virtual; casos de borda: ponto sobre a aresta, ponto no extremo, ponto fora do raio.
 - [ ] Origem e destino na mesma aresta (mesmo sentido e sentido contrário) tratados.
 - [ ] Rota entre componentes desconexos devolve erro explícito, não rota vazia.
@@ -138,9 +141,10 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 | Alternativa é a rota ótima com um quarteirão de desvio | Usar via única com limite de compartilhamento e otimalidade local |
 | Alternativas mais lentas que 1,5 vez a ótima | Impor estiramento máximo |
 | A rota "muda" entre duas requisições idênticas | Desempate determinístico entre caminhos de mesmo custo e versionamento do grafo |
-| Geometria da rota "pula" ou fica deslocada no mapa | Precisão de codificação e decodificação divergentes; documentar no contrato e testar |
+| Geometria da rota "pula" ou fica deslocada no mapa | Precisão ou ordem dos eixos divergentes entre codificação e decodificação; documentar no contrato e testar |
 | Duração calculada por distância ÷ velocidade média fixa | Custo por aresta com velocidade da classe e penalidades de conversão; estimativa em [outro tópico](./15-tempo-de-deslocamento-matrizes-e-isocronas.md) |
-| Restrições de caminhão (altura, peso) ignoradas ou aplicadas por filtro depois da rota | Filtro de acesso por aresta durante a busca, com fallback documentado |
+| Restrições de caminhão (altura, peso) ignoradas ou aplicadas por filtro depois da rota | Aplicar a restrição durante a busca, em estrutura construída ou customizada para a classe do veículo, ou em busca sem aceleração (regra 15) |
+| Filtro de veículo passado à consulta de uma hierarquia construída sem a restrição | O atalho não carrega os limites das arestas que resume; usar a estrutura da classe |
 | Mesmo tamanho de resposta para clientes diferentes, com passo a passo que ninguém lê | Instruções sob demanda e geometria simplificada para visão geral |
 | Motor de rotas implementado do zero para um único país | Reutilizar componente maduro; focar em perfis, dados e integração |
 | Rotas calculadas com distância euclidiana em graus | Projeção adequada ou fórmula esférica ([Distância e geometria](./04-distancia-e-geometria-na-esfera-e-no-plano.md)) |
@@ -165,20 +169,27 @@ para cada cruzamento X:
 
 # Consulta
 função rota(origem, destino, perfil, restrições_veículo):
-    a = ligar(origem,  perfil, raio_max=R, k=3)     # candidatos por projeção
-    b = ligar(destino, perfil, raio_max=R, k=3)
+    a = ligar(origem,  perfil, restrições_veículo, raio_max=R, k=3)     # candidatos por projeção em aresta permitida
+    b = ligar(destino, perfil, restrições_veículo, raio_max=R, k=3)
     se a vazio ou b vazio: retornar ERRO(sem_via_transitavel)
 
     para cada candidato c em a ∪ b:
         criar vértice virtual v_c dividindo a aresta de c em duas partes
         com custo proporcional à posição de projeção (fração f_c)
 
-    estrutura = índice_pré_processado(grafo.versão, perfil.id, métrica.versão)
-    se estrutura ausente ou de versão diferente: retornar ERRO(preprocessamento_incompatível)
-
-    resultado = busca_acelerada(estrutura, fontes=virtuais(a), alvos=virtuais(b),
-                                filtro_aresta = aresta_aceita(restrições_veículo))
-    caminho = desfazer_atalhos(resultado.caminho)
+    classe = classe_que_cobre(restrições_veículo)    # arredonda para o lado restritivo; nulo se nenhuma cobre
+    se classe existe:
+        # perfil pré-processado ou métrica customizada em que as arestas vedadas à classe já não existem
+        estrutura = índice_pré_processado(grafo.versão, perfil.id, classe, métrica.versão)
+        se estrutura ausente ou de versão diferente: retornar ERRO(preprocessamento_incompatível)
+        resultado = busca_acelerada(estrutura, fontes=virtuais(a), alvos=virtuais(b))   # sem filtro
+        caminho = desfazer_atalhos(resultado.caminho)
+    senão:
+        resultado = busca_sem_aceleração(grafo, perfil, fontes=virtuais(a), alvos=virtuais(b),
+                                         aceita_aresta = respeita(restrições_veículo))
+        caminho = resultado.caminho
+    se resultado vazio: retornar ERRO(sem_rota_para_o_veículo)
+    garantir que nenhuma aresta de caminho viola restrições_veículo   # defesa: violação é defeito da estrutura, alarma e não responde
     geometria = concatenar_geometrias(caminho)  # com trechos parciais nas pontas
     retornar { custo, duração, distância, geometria_codificada(geometria, precisão=6),
                versão_grafo }
@@ -200,7 +211,7 @@ função alternativas(s, t, γ=0.8, α=0.25, ε=0.25, máx=2):
     retornar até 'máx' caminhos
 
 # Codificação de polilinha
-função codificar(pontos, precisão):
+função codificar(pontos, precisão):                      # cada ponto na ordem (lat, lon) do formato
     anterior = (0, 0);  saída = ""
     para p em pontos:
         d = inteiro(arredondar(p * 10^precisão)) - anterior
@@ -219,7 +230,7 @@ função codificar(pontos, precisão):
 - Cormen, Leiserson, Rivest e Stein, *Introduction to Algorithms*, capítulos de caminhos mínimos de fonte única (não aberto: citado por conhecimento consolidado) — embasa: corretude de Dijkstra e propriedade de subestrutura ótima; a regra vem confirmada pela fonte aberta acima e pelo survey de 2016.
 
 **Artigos/papers**
-- Bast, Delling, Goldberg, Müller-Hannemann, Pajor, Sanders, Wagner e Werneck, *Route Planning in Transportation Networks* (2016) — https://arxiv.org/pdf/1504.05140 (resumo em https://arxiv.org/abs/1504.05140) — embasa: Dijkstra e bidirecional, A*, ALT, CH, CRP, tabela comparativa de compromissos, grafo expandido por arestas versus tabelas de conversão, alternativas, modelos de horários (expandido no tempo, dependente do tempo, frequência), varredura de conexões, atualização de pesos.
+- Bast, Delling, Goldberg, Müller-Hannemann, Pajor, Sanders, Wagner e Werneck, *Route Planning in Transportation Networks* (2016) — https://arxiv.org/pdf/1504.05140 (resumo em https://arxiv.org/abs/1504.05140) — embasa: Dijkstra e bidirecional, A*, ALT, CH, CRP, tabela comparativa de compromissos, grafo expandido por arestas versus tabelas de conversão, alternativas, modelos de horários (expandido no tempo, dependente do tempo, frequência), varredura de conexões, atualização de pesos; restrição por tipo de veículo aplicada por pré-processamento adaptado ou por atualização de métrica (seção 2.7.5).
 - Geisberger, Sanders, Schultes e Delling, *Contraction Hierarchies: Faster and Simpler Hierarchical Routing in Road Networks* (2008) — https://ae.iti.kit.edu/1536.php (PDF aberto a partir desta página) — embasa: contração de vértices, atalhos, busca de testemunha com limites, ordem por diferença de arestas e uniformidade, consulta bidirecional ascendente, stall-on-demand, reaproveitamento da ordem com novos pesos.
 - Goldberg e Harrelson, *Computing the Shortest Path: A\* Search Meets Graph Theory* (2005) — https://www.cs.princeton.edu/courses/archive/spring06/cos423/Handouts/GH05.pdf — embasa: ALT, desigualdade triangular, potencial viável, escolha de marcos, A* bidirecional consistente.
 - Abraham, Delling, Goldberg e Werneck, *Alternative Routes in Road Networks* (2010) — https://microsoft.com/en-us/research/wp-content/uploads/2010/01/alternativeSea2010.pdf — embasa: rotas admissíveis (compartilhamento γ, otimalidade local α, estiramento ε), caminhos de via única, parâmetros típicos.
@@ -233,5 +244,5 @@ função codificar(pontos, precisão):
 - Project OSRM, documentação da API de rotas — https://project-osrm.org/docs/v5.24.0/api/ — embasa: parâmetros de ligação (raio, direção, tipo de ligação), alternativas não garantidas, exclusão de classes, geometria em polilinha com precisão 5 ou 6, dicas de ligação reaproveitáveis.
 - OpenStreetMap Wiki, "Relation:restriction" — https://wiki.openstreetmap.org/wiki/Relation:restriction — embasa: proibições e obrigações, membros origem/via/destino, via com mais de um trecho, restrições por modo e condicionais, restrições implícitas.
 - GraphHopper, documentação de perfis — https://github.com/graphhopper/graphhopper/blob/master/docs/core/profiles.md — embasa: perfis com custos de conversão, modo rápido com CH com perfis fixos, modo híbrido com marcos e condições de reaproveitamento, modo flexível por requisição.
-- Google, "Encoded Polyline Algorithm Format" — https://developers.google.com/maps/documentation/utilities/polylinealgorithm — embasa: codificação por diferenças, precisão 1e5, zigue-zague, blocos de 5 bits, soma de 63.
+- Google, "Encoded Polyline Algorithm Format" — https://developers.google.com/maps/documentation/utilities/polylinealgorithm — embasa: codificação por diferenças, latitude antes de longitude, precisão 1e5, zigue-zague, blocos de 5 bits, soma de 63.
 - Referência GTFS (gtfs.org) e documentação do Valhalla — consultados e não abertos com sucesso (acesso negado ou página de redirecionamento); a descrição do formato de horários e dos parâmetros de custo por modo veio do survey acima e da documentação de perfis do GraphHopper.

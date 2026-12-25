@@ -62,7 +62,7 @@ Há duas formas de organizar esses papéis. Na centralizada, uma equipe de dados
 2. **DEVE** nunca fazer o plano analítico ler diretamente as tabelas internas da aplicação como interface permanente. Porque: qualquer refatoração do esquema operacional quebra os consumidores sem aviso. Ingestão e contrato existem para isso.
 3. **DEVE** modelar cada etapa do ciclo de vida (geração, ingestão, armazenamento, transformação, serviço) com dono e com saída verificável. Porque: sem dono por etapa a falha some entre equipes.
 4. **DEVE** tornar cada tarefa do pipeline idempotente, de preferência substituindo por inteiro a partição de saída do intervalo processado. Porque: novas tentativas e reexecuções são rotina, e acrescentar linhas duplica dado.
-5. **DEVE** manter o dado bruto de origem imutável e preservado pelo tempo que o reprocessamento exigir, e derivar tudo a partir dele. Porque: sem a entrada original não há recomputação nem reprodutibilidade.
+5. **DEVE** manter o dado bruto de origem imutável e preservado pelo tempo que o reprocessamento exigir, salvo eliminação obrigatória ([camadas](./04-camadas-de-refinamento-de-dados.md), regra 2), e derivar tudo a partir dele. Porque: sem a entrada original não há recomputação nem reprodutibilidade.
 6. **DEVE** versionar a lógica de transformação como código. Porque: reproduzir um resultado exige saber qual lógica o gerou.
 7. **DEVE** definir, para cada conjunto de dados publicado, o que é o corte temporal (tempo do evento ou do processamento), a frequência e o atraso tolerado. Porque: lote e fluxo são escolhas de latência e custo e dependem desse requisito.
 8. **DEVE** incluir desde o primeiro pipeline: alerta de falha, medida de frescor e verificação mínima de qualidade. Porque: pipeline mudo entrega dado errado sem que ninguém perceba.
@@ -137,32 +137,37 @@ Há duas formas de organizar esses papéis. Na centralizada, uma equipe de dados
 
 ## Exemplo agnóstico
 
-Pipeline diário idempotente, em pseudocódigo. A tarefa recebe um intervalo e substitui inteira a partição de saída desse intervalo.
+Pipeline diário idempotente, em pseudocódigo. A tarefa recebe o dia do evento e o corte de chegada, e substitui inteira a partição de saída desse dia.
 
 ```
 # Esquema neutro
 # bruto.pedidos          partições por dia de ingestão, imutáveis
 # tratado.pedidos_dia    partição por dia do evento, substituída por inteiro
 
-tarefa transformar_pedidos(dia):
-    entrada = ler(bruto.pedidos, partição_de_ingestão IN janela_de_leitura(dia))
-    #   janela_de_leitura inclui dias seguintes para cobrir chegada tardia
+tarefa transformar_pedidos(dia, corte):                 # corte = último dia de ingestão completo
+    entrada = ler(bruto.pedidos, partição_de_ingestão DE dia ATÉ corte)
+              |> aplicar(registro_de_eliminações)         # reprocessar não ressuscita o eliminado
     limpo   = entrada
-              |> descartar(linhas sem chave_pedido)       # regra de qualidade
+              |> desviar_para_quarentena(linhas sem chave_pedido)   # contadas, com motivo e limiar
               |> deduplicar(por chave_pedido, manter versão mais recente)
               |> filtrar(data_do_evento == dia)           # corte por tempo do evento
-    verificar(contagem(limpo) > 0 E sem_nulos(limpo.valor_total))
-    substituir_partição(tratado.pedidos_dia, dia, limpo)  # atômico; reexecução é inofensiva
+    bloquear_se(existe nulo em limpo.valor_total)
+    bloquear_se(contagem(limpo) == 0 E o calendário espera movimento)   # dia sem venda é legítimo
+    avisar_se(contagem(limpo) fora da faixa histórica do mesmo dia da semana)
+    substituir_partição(tratado.pedidos_dia, dia, limpo, somente_se = corte >= corte já publicado)
+    #   atômico; a condição impede que reexecução com corte antigo apague chegada mais nova
     publicar_métricas(dia, linhas=contagem(limpo), frescor=agora - max(limpo.hora_evento))
 
 orquestrador:
-    para cada dia em calendário:
-        agendar(transformar_pedidos, dia, depende_de = ingestão_concluída(dia))
+    a cada ingestão concluída do dia X:                   # k = atraso tolerado (regra 7)
+        para cada dia em [X - k .. X]:
+            agendar(transformar_pedidos, dia, corte = X)
+        dia com chegada mais atrasada que k: contar, alertar e reprocessar sob demanda
         em falha: tentar de novo (idempotente); após N falhas, alertar o dono
-    reprocessar(intervalo): executar transformar_pedidos para cada dia do intervalo
+    reprocessar(intervalo): executar transformar_pedidos para cada dia do intervalo, com o último corte
 ```
 
-Propriedades demonstradas: entrada imutável; saída substituída por partição (idempotência); corte pelo tempo do evento com janela de leitura que absorve chegada tardia; verificação antes de publicar; métrica de frescor; reprocessamento é só reexecução em intervalo.
+Propriedades demonstradas: entrada imutável; saída substituída por partição (idempotência); corte pelo tempo do evento, com o dia refeito a cada nova chegada dentro do atraso tolerado; linha ruim contada, nunca descartada em silêncio; verificação antes de publicar; métrica de frescor; reprocessamento é só reexecução em intervalo.
 
 ## Referências
 

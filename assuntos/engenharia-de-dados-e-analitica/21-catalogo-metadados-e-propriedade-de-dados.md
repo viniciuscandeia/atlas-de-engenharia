@@ -29,8 +29,8 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 
 **Dono, responsável e custódio** (distinguir):
 
-- **Dono (owner)**: responde pelo dado perante o negócio: decide acesso, qualidade esperada, depreciação. Uma unidade organizacional ou papel, com um indivíduo nomeado.
-- **Responsável técnico (steward/custodian)**: mantém metadados, definições e qualidade no dia a dia.
+- **Dono (owner)**: responde pelo dado perante o negócio: decide acesso, qualidade esperada, depreciação. Uma unidade (time) com papel resolvível para uma pessoa no diretório.
+- **Responsável técnico (steward/custodian)**: mantém metadados, definições e qualidade no dia a dia. Este texto funde dois papéis que organizações maiores separam: quem cuida do significado e quem opera o armazenamento.
 - **Plataforma**: provê infraestrutura e automação, não é dona do conteúdo.
 
 **Dados como produto.** Um conjunto de dados publicado para consumo por outros é tratado como produto: tem dono (o "dono do produto de dados"), consumidores tratados como clientes, metas de qualidade e frescor declaradas, interface estável e documentação. O produto de dados engloba código (pipelines, APIs de acesso, regras de política), dados e metadados, e a infraestrutura em que roda. A responsabilidade pela qualidade sobe para perto da origem, onde o contexto existe.
@@ -50,7 +50,7 @@ relacionados: [engenharia-de-dados-e-analitica/16-qualidade-de-dados, engenharia
 3. **DEVE** alimentar o catálogo por extração automática (crawl agendado de armazenamentos, orquestrador, motor de consulta, ferramentas de BI) e por emissão de eventos pelos próprios pipelines, mantendo preenchimento humano só para o que máquinas não inferem (definição de negócio, dono, certificação). Porque: catálogo mantido só à mão desatualiza em semanas.
 4. **DEVE** tratar metadado técnico e operacional como derivado: nunca editável à mão no catálogo, sempre sobrescrito pela fonte. Porque: edição manual de fato derivado cria divergência silenciosa.
 5. **DEVE** guardar metadados de negócio (descrições, termos, dono, classificação) em arquivos versionados junto ao código que define o conjunto de dados, revisados por pull request, e sincronizá-los ao catálogo. Porque: documentação que viaja com o código muda quando o código muda e tem histórico e revisão.
-6. **DEVE** atribuir um dono nomeado a todo ativo publicado e rejeitar donos que sejam "equipe de dados" genérica sem pessoa ou papel resolvível. Porque: propriedade difusa é ausência de propriedade.
+6. **DEVE** atribuir a todo ativo publicado um dono que seja uma unidade (time) com papel resolvível para uma pessoa no diretório; nunca só uma pessoa, nunca só um nome de equipe. Porque: propriedade difusa é ausência de propriedade, e pessoa sozinha sai.
 7. **DEVE** cobrar propriedade por mecanismos, não por apelo: verificar periodicamente que o dono ainda existe no diretório de pessoas, reatribuir automaticamente ou escalar quando o dono sai, e incluir o dono nos alertas de qualidade e frescor do ativo. Porque: donos saem, times são reorganizados, e o campo "dono" apodrece.
 8. **DEVE** definir níveis de certificação explícitos e critérios verificáveis para cada nível (por exemplo: bruto/sem garantia, publicado, certificado), e exibir o nível na busca. Porque: o consumidor precisa distinguir o que é confiável do que é experimento.
 9. **DEVE** conceder certificação só quando os critérios forem atendidos por evidência (dono, descrição completa, verificações de qualidade passando, contrato declarado, SLO de frescor medido) e revogá-la automaticamente quando a evidência falhar. Porque: selo estático vira mentira.

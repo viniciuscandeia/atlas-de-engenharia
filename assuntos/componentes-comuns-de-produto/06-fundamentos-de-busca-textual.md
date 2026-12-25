@@ -189,7 +189,7 @@ d2: "O pagamento foi aprovado"
 d3: "Banco de dados de clientes"
 ```
 
-Cadeia de análise do campo `texto_pt` (idêntica na indexação e na consulta): tokenizar → minúsculas → remover acentos → stopwords {o, de, pelo, foi} → raiz.
+Cadeia de análise do campo `texto_pt` (idêntica na indexação e na consulta): tokenizar → minúsculas → remover acentos → stopwords {o, de, do, pelo, foi} → raiz.
 
 ```
 d1 -> [pagament, recus, banc]
@@ -197,14 +197,14 @@ d2 -> [pagament, aprov]
 d3 -> [banc, dad, client]
 ```
 
-Índice invertido (termo -> postings com posição):
+Índice invertido (termo -> postings com posição; a contagem começa em 0 e inclui o lugar das stopwords):
 
 ```
-aprov     -> d2:[2]
+aprov     -> d2:[3]
 banc      -> d1:[3], d3:[0]
-client    -> d3:[3]
-dad       -> d3:[1]
-pagament  -> d1:[0], d2:[0]
+client    -> d3:[4]
+dad       -> d3:[2]
+pagament  -> d1:[0], d2:[1]
 recus     -> d1:[1]
 ```
 

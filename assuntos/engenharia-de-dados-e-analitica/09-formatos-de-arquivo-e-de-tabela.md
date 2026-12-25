@@ -70,7 +70,7 @@ Em ambas: arquivos de dados são imutáveis; uma escrita grava arquivos novos e 
 17. **DEVE** tratar arquivos de dados como imutáveis e publicar mudanças só por commit de metadados. Porque: é o que dá atomicidade e permite leitores em snapshots antigos.
 18. **DEVE** gravar os arquivos de dados antes do commit e nunca tornar visível arquivo parcial. Porque: falha entre gravação e commit deixa apenas órfãos, que a manutenção remove.
 19. **DEVE** garantir que o armazenamento ou o catálogo ofereça a primitiva de "criar se não existir" ou "trocar ponteiro condicionalmente". Porque: sem ela, dois escritores sobrescrevem versões um do outro; quando o armazenamento não a oferece, use catálogo externo coordenador.
-20. **DEVE** tornar escritores idempotentes e prever nova tentativa após conflito de commit (revalidar contra a versão nova). Porque: controle otimista implica conflitos legítimos, e a nova tentativa reaplica a operação.
+20. **DEVE** tornar escritores idempotentes e prever nova tentativa após conflito de commit (revalidar contra a versão nova). Gravar o identificador do lote nos metadados do snapshot e procurá-lo no histórico antes de cada tentativa e após resultado incerto (tempo esgotado, conexão caída); manter o histórico por mais tempo que a maior retentativa. Resultado desconhecido nunca autoriza apagar os arquivos gravados. Porque: controle otimista implica conflitos legítimos, e a nova tentativa reaplica a operação; sem o identificador, o commit que deu certo e perdeu a resposta é repetido e duplica o lote.
 21. **DEVERIA** particionar escritas concorrentes de modo que operações em partições distintas não conflitem (por exemplo, cada pipeline grava em uma partição própria). Porque: a detecção de conflito é por arquivo ou partição tocados; sobreposição eleva falhas e reprocessamento.
 22. **DEVE** fixar um snapshot por consulta ou por job (e, para jobs multi-passos, fixar o mesmo identificador de snapshot em todos). Porque: garante leitura consistente e reprodutível.
 23. **DEVE** tratar viagem no tempo como recurso limitado pela retenção de snapshots, não como backup. Porque: expiração e limpeza removem arquivos antigos; backup exige cópia independente.
@@ -91,7 +91,7 @@ Em ambas: arquivos de dados são imutáveis; uma escrita grava arquivos novos e 
 
 31. **DEVERIA** preferir vetor de exclusão (bitmap de posições por arquivo) a exclusão por igualdade quando o formato oferecer. Porque: exclusão por igualdade obriga o leitor a comparar chaves contra todos os arquivos da partição mais antigos que o arquivo de exclusão; vetor de exclusão é aplicado por arquivo.
 32. **EVITAR** atualizações linha a linha em lote pequeno sobre copiar na escrita. Porque: cada commit reescreve arquivos inteiros (amplificação de escrita) por poucas linhas alteradas.
-33. **DEVE** tratar exclusão lógica como não definitiva: dados excluídos continuam nos arquivos antigos e em snapshots retidos. Eliminação definitiva para direitos do titular depende de expirar snapshots e remover arquivos; o processo é detalhado em [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/).
+33. **DEVE** tratar exclusão lógica como não definitiva: dados excluídos continuam nos arquivos antigos e em snapshots retidos. Eliminação definitiva exige, nesta ordem: (1) excluir as linhas; (2) reescrever todo arquivo de dados que as contém, em partições de qualquer idade, porque na mesclagem na leitura o arquivo original continua vigente; (3) expirar todo snapshot anterior à reescrita, inclusive os retidos por ramo, etiqueta ou número mínimo; (4) remover os arquivos sem referência. O prazo do pedido limita a retenção de snapshots, e não o contrário. O processo é detalhado em [eliminação definitiva](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md). Porque: expirar snapshot não apaga arquivo que o snapshot atual ainda usa.
 
 ### Manutenção
 
@@ -121,7 +121,7 @@ Em ambas: arquivos de dados são imutáveis; uma escrita grava arquivos novos e 
 | Muitos arquivos pequenos recorrentes | Repartir antes de gravar mais compactar | Compactação sozinha apenas mascara |
 | Padrão de consulta mudou, partição ruim | Evoluir especificação de partição | Reescrita completa só se o histórico for muito consultado |
 | Várias colunas filtradas em combinação | Ordenação multi-coluna por curva de preenchimento | Ordenação lexicográfica por uma coluna |
-| Requisito de eliminação definitiva de dados | Expirar snapshots e remover arquivos físicos | Exclusão lógica não basta |
+| Requisito de eliminação definitiva de dados | Excluir, reescrever os arquivos afetados, expirar snapshots, ramos e etiquetas anteriores e remover arquivos (regra 33) | Exclusão lógica não basta |
 | Escritor concorrente em mesma partição conflita com frequência | Separar partições por escritor ou serializar o commit | Aceitar nova tentativa se raro |
 
 > Nota (posição minoritária): parte da literatura de mercado descreve a compactação em tempo de escrita (preencher arquivos pequenos existentes com novos registros) como alternativa a compactar depois. A posição dominante é separar: escrever rápido e compactar de forma assíncrona. A escrita que expande arquivos existentes reduz o problema na origem, mas aumenta latência e acopla a escrita ao tamanho de arquivos prévios.
@@ -163,7 +163,7 @@ Em ambas: arquivos de dados são imutáveis; uma escrita grava arquivos novos e 
 | Milhares de arquivos de poucos KB por partição | Repartir antes da escrita, aumentar o intervalo de micro-lotes, compactar e agendar compactação |
 | Partição por identificador de usuário ou por minuto | Partição por dia; buckets por hash ou ordenação para o identificador |
 | Consulta lenta no planejamento, não na leitura | Reescrever manifestos, criar checkpoint, expirar snapshots, reduzir número de arquivos |
-| Armazenamento cresce apesar de exclusões | Expirar snapshots e remover órfãos; sem isso exclusões ficam em arquivos retidos |
+| Armazenamento cresce apesar de exclusões | Reescrever arquivos com exclusões pendentes, expirar snapshots e remover órfãos; sem isso o dado excluído fica em arquivos retidos |
 | Remoção de órfãos apaga arquivo de escrita em curso | Margem de idade maior que a maior escrita |
 | Leitores falham com arquivo não encontrado | Retenção de limpeza menor que a duração do leitor; ampliar retenção |
 | Leitura de tabela com mesclagem na leitura piora a cada dia | Compactar aplicando exclusões; reduzir intervalo |
@@ -173,7 +173,7 @@ Em ambas: arquivos de dados são imutáveis; uma escrita grava arquivos novos e 
 | Colunas renomeadas retornam dados antigos ou nulos | Usar formato que rastreia coluna por identificador |
 | Esquema inferido muda entre cargas | Declarar esquema explícito e validar na entrada |
 | Viagem no tempo tratada como backup | Cópia independente e política de recuperação própria |
-| Eliminação por direito do titular só via exclusão lógica | Expirar snapshots e reescrever; ver ciclo de vida dos dados |
+| Eliminação por direito do titular só via exclusão lógica | Reescrever os arquivos afetados e só então expirar snapshots e remover arquivos (regra 33) |
 | Pasta de arquivos soltos com leitores durante escrita | Migrar para formato de tabela com commit atômico |
 | Compactação nunca termina por conflito com escrita | Escalonar fora do pico ou compactar partições fechadas |
 
@@ -195,17 +195,18 @@ TABELA eventos
      compressão                = rápida
      estratégia_exclusão       = mesclar_na_leitura   -- captura de mudanças frequente
 
-ESCRITA (idempotente, otimista)
+ESCRITA (idempotente, otimista; lote_id estável entre tentativas)
   base  = snapshot_atual()
   dados = repartir_por(dia(ocorrido_em)) -> ordenar(conta_id, ocorrido_em)
   novos = gravar_arquivos_colunares(dados, alvo=256MB)      -- ainda invisíveis
   repetir até N vezes:
-     se commit_condicional(base -> base + adiciona(novos)):  -- criar-se-não-existir
-        retornar OK
-     senão:
-        base = snapshot_atual()
-        validar_conflito(novos, base)  -- falha se outro commit tocou os mesmos arquivos/partições
-  falhar (arquivos gravados viram órfãos)
+     se historico_contem(lote_id): retornar OK               -- tentativa anterior confirmou
+     r = commit_condicional(base -> base + adiciona(novos), metadados = {lote_id})
+     se r == OK: retornar OK
+     base = snapshot_atual()                                 -- conflito ou resultado desconhecido
+     validar_conflito(novos, base)  -- falha se outro commit tocou os mesmos arquivos/partições
+  se historico_contem(lote_id): retornar OK
+  falhar                            -- os arquivos só são órfãos se o commit comprovadamente não ocorreu
 
 MANUTENÇÃO (agendada)
   diária, partições dos últimos 3 dias:
@@ -215,6 +216,11 @@ MANUTENÇÃO (agendada)
      expirar_snapshots(mais_antigos_que = 7 dias, manter_mínimo = 5)
      remover_órfãos(mais_antigos_que = 3 dias)   -- > escrita mais longa
      limpar_metadados_antigos()
+  a cada pedido de eliminação, dentro do prazo do pedido:
+     excluir(linhas do titular)
+     reescrever(arquivos que as contêm, partições de qualquer idade, aplicar_exclusões=sim)
+     expirar_snapshots(anteriores à reescrita, incluindo ramos e etiquetas, sem manter_mínimo)
+     remover arquivos que nenhum snapshot referencia
 
 EVOLUÇÃO
   adicionar_coluna(id_coluna=5, canal STRING NULL DEFAULT null)   -- sem reescrita
@@ -248,6 +254,8 @@ LEITURA
 - Apache Iceberg, *Evolution* — https://iceberg.apache.org/docs/latest/evolution/ — embasa: evolução de schema só de metadados, correção por identificador de coluna, evolução de partição sem reescrever dados, partição oculta.
 - Apache Iceberg, *Maintenance* — https://iceberg.apache.org/docs/latest/maintenance/ — embasa: expiração de snapshots, remoção de arquivos antigos de metadados, lista de rotinas (órfãos, compactação, reescrita de manifestos, arquivos de exclusão). Apenas a seção de expiração e o início da de metadados foram lidos em texto.
 - Apache Parquet, *File Format* — https://parquet.apache.org/docs/file-format/ — embasa: grupos de linhas, blocos por coluna, rodapé após os dados, escrita em uma passagem, leitura por rodapé.
+- Apache Iceberg, *Branching and Tagging* — https://iceberg.apache.org/docs/latest/branching/ — embasa: ramos e etiquetas retêm snapshots por prazo próprio, e o ramo por número mínimo de snapshots.
+- Delta Lake, *Deletion vectors* — https://docs.delta.io/latest/delta-deletion-vectors.html — embasa: a linha marcada como excluída permanece no arquivo de dados até a reescrita, e só depois dela a limpeza dos arquivos antigos a remove fisicamente.
 - Delta Lake, *Delta Transaction Log Protocol* — https://raw.githubusercontent.com/delta-io/delta/master/PROTOCOL.md — embasa: log como unidade de atomicidade, ações de adicionar e remover, checkpoints, vetores de exclusão, retenção de limpeza (padrão de 7 dias), ratificação sequencial de versões por catálogo. Leitura apenas dos primeiros 100000 caracteres de cerca de 215000.
 - Apache Hudi, *Table & Query Types* — https://hudi.apache.org/docs/table_types — embasa: trade-off copiar na escrita versus mesclar na leitura, compactação necessária só para mesclagem, usos recomendados.
 - Apache Hudi, *File Sizing* — https://hudi.apache.org/docs/file_sizing — embasa: custos de arquivos pequenos (consultas, pipelines, armazenamento), tamanho-alvo e limite de arquivo pequeno (padrões de cerca de 120 MB e 100 MB), dimensionamento na escrita, clustering.

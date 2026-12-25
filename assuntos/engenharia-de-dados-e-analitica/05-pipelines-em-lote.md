@@ -28,7 +28,7 @@ relacionados: [engenharia-de-dados-e-analitica/03-etl-versus-elt-e-transformacao
 
 - *Sobrescrita de partição*: substitui toda a partição pelo resultado recomputado. Idempotente por construção.
 - *Anexação (append)*: adiciona linhas. Barata, mas reexecutar duplica, a menos que a entrada seja estritamente nova e a execução nunca repita.
-- *Mesclagem (merge/upsert) por chave*: para cada chave, atualiza se existe, insere se não. Idempotente se a chave for única e a lógica determinística. Custo proporcional ao tamanho do destino lido para casar chaves.
+- *Mesclagem (merge/upsert) por chave*: para cada chave, atualiza se existe, insere se não. Idempotente em reexecução sequencial, se a chave for única e a lógica determinística. Sob concorrência, exige um só escritor por destino, ou por faixa de chaves, ou conflito detectado na confirmação: duas mesclagens simultâneas podem inserir a mesma chave nova. Custo proporcional ao tamanho do destino lido para casar chaves.
 - *Apagar e inserir por chave ou por intervalo*: equivale a uma mesclagem em duas etapas; só é seguro se as duas etapas forem atômicas (senão há janela com linhas ausentes).
 
 **Publicação atômica (escrever, validar, publicar).** O consumidor nunca lê resultado parcial nem não validado. O job escreve em local invisível aos consumidores (área de preparo, partição temporária, ramo de tabela), valida e então publica com uma única operação de troca (renomear, trocar ponteiro de metadados, mesclar ramo, trocar versão de uma visão). Esse padrão é conhecido como *write-audit-publish* e é análogo a implantação azul-verde para dados. A operação de publicação deve ser atômica: ou o consumidor vê a versão antiga completa, ou a nova completa.
@@ -56,7 +56,7 @@ relacionados: [engenharia-de-dados-e-analitica/03-etl-versus-elt-e-transformacao
 11. **DEVE** limpar ou isolar o estado intermediário de cada tentativa (diretório temporário por tentativa) e nunca depender de arquivo local de uma tentativa anterior. Porque: tentativas podem rodar em máquinas diferentes e tentativas concorrentes não podem se corromper.
 12. **DEVERIA** preferir sobrescrita de partição a anexação sempre que o destino for particionado por tempo e a partição puder ser recomputada por inteiro. Porque: elimina a classe inteira de duplicidade por reexecução, sem exigir chave única.
 13. **DEVERIA** preferir dependências "rasas" entre partições: cada partição de saída depende de poucas partições de entrada, e não da partição anterior da própria saída. Porque: dependência de si mesma ou do passado força execução sequencial e inviabiliza backfill paralelo.
-14. **DEVERIA** manter uma área de entrada persistente e imutável (dados brutos append-only) e derivar todo o resto dela. Porque: toda saída pode ser reconstruída aplicando as tarefas puras de novo; ver [camadas de refinamento](./04-camadas-de-refinamento-de-dados.md).
+14. **DEVERIA** manter uma área de entrada persistente e imutável (dados brutos append-only, salvo eliminação obrigatória: [camadas](./04-camadas-de-refinamento-de-dados.md), regra 2) e derivar todo o resto dela. Porque: toda saída pode ser reconstruída aplicando as tarefas puras de novo; ver [camadas de refinamento](./04-camadas-de-refinamento-de-dados.md).
 15. **DEVERIA** versionar o código da transformação e registrar, junto à partição publicada, a versão do código, o intervalo e a quantidade de linhas. Porque: permite explicar e comparar saídas entre execuções.
 16. **DEVERIA** usar carga incremental por marca-d'água de linha somente com janela de releitura (reprocessar os últimos N intervalos) e mesclagem por chave. Porque: sem a janela, dados que chegam atrasados com tempo antigo são perdidos.
 17. **DEVERIA** evitar intervalos muito curtos (minutos) em armazenamento de objetos, ou compactar partições pequenas depois. Porque: milhares de arquivos pequenos degradam leitura e metadados.
@@ -148,20 +148,22 @@ relacionados: [engenharia-de-dados-e-analitica/03-etl-versus-elt-e-transformacao
 
 ## Exemplo agnóstico
 
-Agregação diária de pedidos, sobrescrevendo a partição do dia e publicando de forma atômica.
+Agregação diária de pedidos, sobrescrevendo a partição do dia e publicando de forma atômica. A entrada é particionada pelo dia de chegada; a saída, pelo dia do pedido. A cada dia de chegada X completo, o orquestrador chama o job uma vez para cada dia de pedido de X − k a X (k = atraso tolerado), com `corte_chegada = X`.
 
 ```
 # Parâmetros vêm do orquestrador; nada vem do relógio.
-job agregar_pedidos_diarios(intervalo_inicio, intervalo_fim, versao_codigo):
+job agregar_pedidos_diarios(dia_pedido, corte_chegada, versao_codigo):
 
-    particao = formatar_data(intervalo_inicio)               # ex.: "2026-03-14"
+    particao = formatar_data(dia_pedido)                     # ex.: "2026-03-14"
     tentativa = novo_id_unico()
     local_preparo = "preparo/pedidos_diarios/" + particao + "/" + tentativa
 
     # 1) ESCREVER: leitura de entrada imutável e fechada; saída em local invisível
-    entrada = ler_particoes("bruto/pedidos", de = intervalo_inicio, ate = intervalo_fim)  # [inicio, fim)
+    #    o pedido do dia D pode chegar em D, D+1, ...: lê todas as chegadas de D até o corte
+    entrada = ler_particoes("bruto/pedidos", chegada_de = dia_pedido, chegada_ate = corte_chegada)
     deduplicado = deduplicar(entrada, chave = id_pedido,
                              desempate = ordenar_por(versao_registro DESC, id_origem ASC))
+                  |> filtrar(data_pedido == dia_pedido)      # só depois de escolher a versão
     saida = agrupar(deduplicado, por = [data_pedido, id_loja],
                     agregar = [soma(valor) AS total, contar() AS qtd])
     gravar(saida, destino = local_preparo)
@@ -172,7 +174,8 @@ job agregar_pedidos_diarios(intervalo_inicio, intervalo_fim, versao_codigo):
         sem_nulos([id_loja, total]),
         faixa(total, minimo = 0),
         variacao_contagem_vs_media_7d(limite = 0.5),
-        contagem_igual(soma(qtd), contar(deduplicado))
+        contagem_igual(soma(qtd), contar(versão mais recente de cada id_pedido da entrada, com data_pedido == dia_pedido))
+            # recalculada à parte, direto da entrada, e não a partir de `deduplicado`
     ])
     se resultado.reprovado:
         reter(local_preparo)            # para diagnóstico, nunca visível ao consumidor
@@ -182,12 +185,13 @@ job agregar_pedidos_diarios(intervalo_inicio, intervalo_fim, versao_codigo):
     publicar_atomicamente(
         particao_publica = "curado/pedidos_diarios/dt=" + particao,
         origem = local_preparo,
-        metadados = { intervalo: [intervalo_inicio, intervalo_fim),
-                      codigo: versao_codigo, linhas: contar(saida) }
+        metadados = { dia: dia_pedido, corte: corte_chegada,
+                      codigo: versao_codigo, linhas: contar(saida) },
+        somente_se = corte_chegada >= corte publicado        # reexecução antiga não apaga chegada nova
     )
-    # Reexecutar o mesmo intervalo repete 1-3 e termina com o mesmo conteúdo.
+    # Reexecutar o mesmo dia com o mesmo corte repete 1-3 e termina com o mesmo conteúdo.
     # Falha antes do passo 3: o consumidor continua vendo a versão anterior.
-    # Intervalo vazio: saida vazia é validada e publicada como partição vazia.
+    # Dia sem pedidos: saida vazia é validada e publicada como partição vazia.
 ```
 
 Variante com mesclagem por chave (destino sem partição por tempo):
@@ -200,7 +204,7 @@ Variante com mesclagem por chave (destino sem partição por tempo):
                 chave = id_cliente,
                 quando_casa  = atualizar_se(origem.versao > destino.versao),
                 quando_novo  = inserir)
-        registrar_publicacao(intervalo, versao_codigo)
+        registrar_publicacao(particao, versao_codigo)
 ```
 
 Junção grande com chave quente:
@@ -232,4 +236,4 @@ Junção grande com chave quente:
 - Documentação do Apache Airflow, *Best Practices* — https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html — embasa: tarefas devem produzir o mesmo resultado a cada reexecução, evitar INSERT simples em reexecução, nunca produzir resultado incompleto, ler e gravar por partição do intervalo de dados, evitar data-hora atual em cálculo crítico, não depender de arquivos locais entre tarefas.
 - Documentação do Apache Airflow, *Timetables* — https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html — embasa: diferença entre intervalo de dados, data lógica (início do intervalo) e instante de execução.
 - Documentação do Apache Spark, *Performance Tuning* (SQL) — https://spark.apache.org/docs/latest/sql-performance-tuning.html — embasa: tratamento adaptativo de junções com distorção, coalescência de partições após embaralhamento, junção por difusão por limiar de tamanho, dicas de estratégia de junção.
-- Documentação do dbt, *Incremental models* — https://docs.getdbt.com/docs/build/incremental-models — embasa: sem chave única o comportamento é de anexação, com chave única atualiza e insere, chave sem nulos, filtro incremental, janela de releitura para dados atrasados (padrão derivado do exemplo da página). As estratégias append, merge, delete+insert e insert_overwrite e seus custos vêm de conhecimento consolidado sobre a página de estratégias, que não foi aberta.
+- Documentação do dbt, *Incremental models* — https://docs.getdbt.com/docs/build/incremental-models — embasa: sem chave única o comportamento é de anexação, com chave única atualiza e insere, chave sem nulos, filtro incremental, filtro dos últimos dias para limitar a leitura. A janela de releitura para dado atrasado não está na página; vem de conhecimento consolidado. As estratégias append, merge, delete+insert e insert_overwrite e seus custos vêm de conhecimento consolidado sobre a página de estratégias, que não foi aberta.

@@ -35,7 +35,7 @@ relacionados: [geoespacial-e-localizacao/04-distancia-e-geometria-na-esfera-e-no
 1. **DEVE** usar índice espacial com ordenação nativa por distância ou travessia incremental própria para "os k mais próximos"; nunca calcular a distância para todos os registros e ordenar. Porque: o custo passa de O(N) por consulta para aproximadamente O(log N + k).
 2. **DEVE** separar filtro (índice, falsos positivos permitidos) de refinamento (distância exata), e limitar o refinamento a um conjunto de candidatos de tamanho conhecido. Porque: caixa envolvente e célula só delimitam; a ordem final tem de vir da distância real.
 3. **DEVE** ordenar por chave total (distância, identificador estável) e fixar uma precisão de comparação (por exemplo, arredondar a distância em metros inteiros antes de comparar). Porque: empates e diferenças de ponto flutuante tornam a ordem instável entre execuções e réplicas.
-4. **DEVE** paginar ordenação por distância com cursor que carrega (distância, identificador) do último item e o ponto de consulta, e filtrar por "chave maior que o cursor". Porque: offset reexecuta a travessia, custa O(offset) e duplica ou perde itens quando os dados mudam.
+4. **DEVE** paginar ordenação por distância com cursor que carrega (distância, identificador) do último item **visitado** (não do último entregue) e o ponto de consulta, e filtrar por "chave maior que o cursor". Porque: offset reexecuta a travessia, custa O(offset) e duplica ou perde itens quando os dados mudam.
 5. **DEVE** documentar a garantia de consistência da paginação: sem repetição dentro da sequência, mas um item inserido antes do cursor não aparece na sequência já iniciada e um item que se moveu pode aparecer duas vezes ou nenhuma. Porque: sem snapshot, essas duas anomalias são inevitáveis e o consumidor precisa saber.
 6. **DEVE** ter critério de parada correto na busca por anéis: parar somente quando o k-ésimo candidato estiver a uma distância não maior que o limite garantido já coberto. Porque: o primeiro anel que enche k vagas não contém necessariamente os k mais próximos.
 7. **DEVE** impor teto de resultados por página, teto de raio ou de anéis, e teto de nós visitados por consulta. Porque: região densa devolve milhões de linhas e região vazia varre o planeta; ambos derrubam o serviço.
@@ -97,7 +97,7 @@ relacionados: [geoespacial-e-localizacao/04-distancia-e-geometria-na-esfera-e-no
 - [ ] Há desempate determinístico por identificador.
 - [ ] Filtro de atributo não é aplicado depois de truncar em k.
 - [ ] Há testes com ponto de consulta no canto da célula, em latitude alta, no antimeridiano, no ermo e em cluster denso.
-- [ ] Teste comparando o resultado do índice com o resultado por força bruta em amostra.
+- [ ] Teste comparando o resultado do índice com o resultado por força bruta em amostra, e a concatenação de todas as páginas com a lista completa, com empates de distância e filtro que esvazia páginas.
 - [ ] Teto de resultados e de raio são impostos no servidor e visíveis ao cliente.
 - [ ] O tipo de distância devolvido é o mesmo da ordenação.
 - [ ] Objetos móveis expiram quando a posição fica velha.
@@ -145,23 +145,27 @@ função porRaio(centro, raio_m, limite):
 
 ```
 função proximos(centro, filtro, k, maxVisitas, cursor):
-    fila = FilaDePrioridade()
-    fila.add(chave=(0, tipoRegiao), indice.raiz)
-    achados = []; visitas = 0
-    enquanto fila nao vazia e len(achados) < k e visitas < maxVisitas:
-        (dist, tipo, elem) = fila.removeMenor()         # regiões saem antes de objetos em empate
-        se tipo == regiao:
+    # arred() é a mesma função na fila e no cursor: piso em metros, para que o limite inferior continue limite
+    fila = FilaDePrioridade()                           # ordem: (dist, tipo, id); tipoRegiao < tipoCaixa < tipoObjeto
+    fila.add(chave=(0, tipoRegiao, 0), indice.raiz)
+    achados = []; visitas = 0; ultimoVisto = cursor; truncado = falso
+    enquanto fila nao vazia:
+        (dist, tipo, elem) = fila.removeMenor()         # em empate, tudo que ainda pode conter objeto sai antes
+        se tipo == tipoRegiao:
+            se cursor e arred(maiorDistancia(centro, elem.caixa)) < cursor.dist: continua   # tudo ali já foi visto
             para f em filhos(elem):
-                fila.add(chave=(menorDistancia(centro, f.caixa), tipoRegiao), f)
-        senão se tipo == objetoPorCaixa:
-            d = distanciaExata(centro, elem)            # objeto com extensão
-            fila.add(chave=(d, tipoObjeto), elem)       # reenfileira com a distância exata
-        senão:                                          # objeto com distância exata
-            visitas += 1
-            se (dist, elem.id) <= cursor: continua      # já entregue em página anterior
-            se filtro(elem): achados.add(elem)
-    proximoCursor = (achados.ultimo.dist, achados.ultimo.id)
-    retorna achados, proximoCursor, truncado = (visitas >= maxVisitas)
+                t = tipoRegiao se f é nó, senão tipoCaixa
+                fila.add(chave=(arred(menorDistancia(centro, f.caixa)), t, f.id), f)
+        senão se tipo == tipoCaixa:
+            fila.add(chave=(arred(distanciaExata(centro, elem)), tipoObjeto, elem.id), elem)
+        senão:                                          # objeto com distância definitiva
+            se cursor e (dist, elem.id) <= cursor: continua      # página anterior; não conta como visita
+            visitas += 1; ultimoVisto = (dist, elem.id)
+            se filtro(elem): achados.add((dist, elem))
+            se len(achados) == k: para
+            se visitas == maxVisitas: truncado = verdadeiro; para
+    acabou = nao truncado e len(achados) < k
+    retorna achados, proximoCursor = (nulo se acabou, senão ultimoVisto), truncado
 ```
 
 **3. k-NN por anéis em grade, com parada correta.**
@@ -184,13 +188,14 @@ função knnPorAneis(centro, k, maxAneis):
 
 ```
 função maisPertoPorDeslocamento(origem, k, m, vMax):
-    cand = proximos(origem, filtro=Verdadeiro, k=m)      # m candidatos por distância geométrica
-    reais = []
-    para c em cand em ordem de distância geométrica:
-        limiteInferiorTempo = c.dist / vMax              # nenhum caminho real é mais rápido
-        se len(reais) == k e limiteInferiorTempo >= reais.maiorTempo(): para
-        reais.add(tempoDeslocamento(origem, c), c)       # chamada cara; usar matriz em lote
-    retorna k menores de reais por (tempo, id)
+    cand, resto, _ = proximos(origem, filtro=Verdadeiro, k=m, cursor=nulo)   # m candidatos por distância geométrica
+    melhores = heapMax(k)                                # guarda só os k menores (tempo, id)
+    provado = (resto é nulo)                             # nulo = não há objeto além dos candidatos
+    para (dist, c) em cand:                              # em ordem de distância geométrica
+        limiteInferiorTempo = dist / vMax                # vMax = maior velocidade de QUALQUER aresta do perfil
+        se melhores.cheio() e limiteInferiorTempo >= melhores.maiorTempo(): provado = verdadeiro; para
+        melhores.add(tempoDeslocamento(origem, c), c.id, c)   # chamada cara; usar matriz em lote; descarta o pior ao passar de k
+    retorna melhores por (tempo, id), provado            # provado = falso: pode haver opção mais rápida além de m
 ```
 
 **5. Ranqueamento combinado com limite superior.**

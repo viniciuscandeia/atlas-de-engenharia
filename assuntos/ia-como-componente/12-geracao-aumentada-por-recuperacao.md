@@ -139,8 +139,8 @@ Diagnóstico: caminhe de trás para frente com o caso-ouro. Se a resposta está 
 
 | Se | Faça | Senão |
 |---|---|---|
-| Base pequena (da ordem de 200 mil tokens ou menos), estável e todo o conteúdo pode ir a cada pedido | Colocar tudo no contexto, com cache de prefixo, sem recuperação | Recuperação |
-| Base grande, que muda, ou com permissões por documento | RAG | Contexto longo só se o custo e a latência por pedido couberem e o controle de acesso for trivial |
+| A base inteira cabe com folga na janela do modelo (por exemplo, até metade), o custo e a latência por pedido com cache cabem no orçamento e não há permissão por documento | Colocar tudo no contexto, com cache de prefixo, sem recuperação | Recuperação |
+| Base que não cabe com folga, muda muito ou tem permissões por documento | RAG | Contexto longo só se o custo e a latência por pedido couberem e o controle de acesso for trivial |
 | Pergunta exige estilo, formato ou comportamento fixo, não conhecimento | Ajuste fino ou prompt (ver [06-escolha-e-adaptacao-de-modelos](./06-escolha-e-adaptacao-de-modelos.md)) | RAG |
 | Conhecimento novo ou mutável | RAG (atualizar índice é mais barato que retreinar) | Ajuste fino só para forma, não para fatos |
 | Precisa de forma e de fatos | RAG mais ajuste fino do gerador ou do recuperador, combinados | Um só |
@@ -158,6 +158,8 @@ Diagnóstico: caminhe de trás para frente com o caso-ouro. Se a resposta está 
 | Falha de qualidade persiste após ajustes por etapa | Conjunto de avaliação maior e análise de erros manual | Trocar de arquitetura por intuição |
 
 > Nota (posição minoritária): parte da literatura de estudos de caso e testes iniciais indica que contexto maior melhora as respostas (testes com 8 mil contra 4 mil tokens) e que passar 20 trechos supera 5 ou 10; outra linha mostra que o desempenho cai com ruído e com a informação no meio do contexto. Posição dominante adotada: usar o maior contexto que a reordenação e a compressão mantenham limpo, e medir no seu corpus em vez de fixar k por regra.
+
+> Nota: uma fonte de setembro de 2024 punha o corte em cerca de 200 mil tokens, a janela da época. O número envelhece; use o critério da primeira linha da tabela.
 
 > Nota (posição minoritária): alguns autores sustentam que, com janelas de contexto muito longas e cache de prefixo, RAG perde razão de ser para a maioria dos casos. Posição dominante adotada: contexto longo substitui RAG apenas para bases pequenas e estáveis; para bases grandes, mutáveis, com permissões por usuário ou com exigência de citação, RAG segue necessário.
 

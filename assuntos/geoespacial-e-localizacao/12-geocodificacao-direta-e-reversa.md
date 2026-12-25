@@ -99,7 +99,7 @@ relacionados: [geoespacial-e-localizacao/11-modelagem-e-normalizacao-de-endereco
 - [ ] Conjunto de referência (ouro) planejado, com amostra estratificada e coordenadas verdadeiras de boa qualidade.
 - [ ] Estratégia de armazenamento, cache, expiração e recálculo definida, incluindo restrições de licença.
 - [ ] Fluxo de correção manual (ajuste de pino) e precedência de fontes definidos.
-- [ ] Alinhamento com o tópico de endereços (normalização) e com privacidade: ver [privacidade de dados de localização](./24-privacidade-de-dados-de-localizacao.md).
+- [ ] Alinhamento com o tópico de endereços (normalização) e com privacidade; geocodificador contratado recebe posição de pessoa: ver [24](./24-privacidade-de-dados-de-localizacao.md), regra 24.
 
 **Ao revisar**
 - [ ] Nenhum consumidor usa a coordenada sem checar a resolução.

@@ -230,7 +230,7 @@ export const modeloDeLinguagemComoPeca = {
         {
           id: 'versao-fixa-do-modelo',
           termo: 'Versão fixa do modelo',
-          texto: 'Chamar o modelo pelo nome datado, e não pelo "mais recente", que o fornecedor troca sem aviso. A versão só muda quando o sistema muda, depois de testar.',
+          texto: 'Chamar o modelo pelo nome datado, e não pelo "mais recente", que o fornecedor troca sem aviso. A versão só muda quando o sistema muda, depois de testar, ou quando o fornecedor a aposenta, com data anunciada.',
           formas: ['versão fixa', 'versões fixas'],
         },
       ],
@@ -1997,7 +1997,7 @@ export const avaliarRespostasDaIa = {
         {
           id: 'rodar',
           label: 'Rodar as 200 com perguntas de sim ou não, e barrar se piorar',
-          consequence: 'Fiel ao trecho? Responde à pergunta? Recusa quando não há base? A versão no ar dá 98%; a curta, 92%. A regra, escrita antes: cair até 1 ponto passa, 3 ou mais barra, no meio roda mais 3 vezes. Barrada no mesmo dia.',
+          consequence: 'Fiel ao trecho? Responde à pergunta? Recusa quando não há base? A versão no ar dá 98%; a curta, 92%. A regra, escrita antes: só passa se a pior queda que os dados ainda permitem for menor que 3 pontos; na dúvida, junta mais perguntas, porque repetir as mesmas não tira a dúvida. Barrada no mesmo dia.',
           hud: { fidelidade: 98, 'sem-base': 2, 'piora-chega': 0, 'dias-perceber': 0 },
         },
       ],
@@ -2008,7 +2008,7 @@ export const avaliarRespostasDaIa = {
       ],
       diff: [
         { op: '+', text: 'Rodada: 400 respostas a 12 centavos + 400 correções a 7 ≈ R$ 76' },
-        { op: '+', text: 'Critérios de sim ou não; barra a partir de 3 pontos' },
+        { op: '+', text: 'Critérios de sim ou não; só passa se 3 pontos de queda estão descartados' },
         { op: '~', text: 'Prompt curto barrado: 98% → 92%' },
       ],
       hud: { fidelidade: 98, 'sem-base': 2, 'piora-chega': 0, 'dias-perceber': 0 },
@@ -2335,7 +2335,7 @@ export const custoEEsperaPorToken = {
       recommended: 'fixo',
       explanation: [
         'O **começo igual reaproveitado (cache de prefixo)** cobra R$ 1,50 por milhão no que se repete; por isso a instrução vem primeiro, e nada que muda (data, nome) vai antes: ≈ R$ 369 por dia.',
-        'O **tempo até o primeiro token**, a espera que a pessoa sente, cai de 9,2 para ≈ 1,6 s. O modelo barato erra a conta que importa, por pergunta bem respondida. Com 3 trechos, a fidelidade perde 1 ponto, dentro da regra da lição 7.',
+        'O **tempo até o primeiro token**, a espera que a pessoa sente, cai de 9,2 para ≈ 1,6 s. O modelo barato erra a conta que importa, por pergunta bem respondida. Com 3 trechos, a fidelidade perde 1 ponto e, com mais perguntas na rodada, passa na regra da lição 7.',
       ],
       diff: [
         { op: '+', text: 'Instrução fixa primeiro: 12 milhões × R$ 1,50 + 16,8 milhões × R$ 15 + 1,32 milhão × R$ 75 = R$ 369 por dia' },

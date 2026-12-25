@@ -228,7 +228,9 @@ Instante canônico e dedup no coletor:
 
 ```
 t_canonico = t_recebimento - (t_envio - t_ocorrencia)
-se abs(t_canonico - t_recebimento) > JANELA_MAX: marcar "relogio_suspeito"
+se t_envio < t_ocorrencia: marcar "relogio_suspeito"            // daria instante no futuro
+se t_recebimento - t_canonico > IDADE_MAX: marcar "muito_antigo"   // IDADE_MAX = idade máxima da fila local
+// intervalo grande dentro de IDADE_MAX é uso offline normal
 
 se existe(evento com mesmo id_evento): descartar como duplicata
 senao:
@@ -244,14 +246,16 @@ ao abrir:        id_anonimo = ler_ou_criar_id_local()
 ao entrar/cadastrar:
                  definir id_usuario = chave_interna
                  emitir evento "login_concluido"      // leva id_anonimo + id_usuario: gera a ligação
-ao sair:         limpar id_usuario; id_anonimo = novo_id(); limpar fila e estado
+ao sair:         limpar id_usuario; id_anonimo = novo_id(); limpar estado de identidade
+                 // a fila fica: cada evento já leva os ids de quando ocorreu
 ```
 
 Fusão em leitura (SQL padrão, esquema neutro):
 
 ```sql
--- ligacoes(id_anonimo, id_usuario, primeiro_visto) construída de eventos que trazem os dois ids
-SELECT COALESCE(l.id_usuario, e.id_anonimo) AS pessoa,
+-- ligacoes(id_anonimo UNIQUE, id_usuario, primeiro_visto): uma linha por id_anonimo, senão o JOIN duplica eventos
+-- o id do próprio evento vence: evento de servidor pode não ter id_anonimo
+SELECT COALESCE(e.id_usuario, l.id_usuario, e.id_anonimo) AS pessoa,
        e.nome, e.t_canonico
 FROM eventos e
 LEFT JOIN ligacoes l ON l.id_anonimo = e.id_anonimo;

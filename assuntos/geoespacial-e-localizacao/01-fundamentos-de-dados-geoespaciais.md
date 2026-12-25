@@ -69,7 +69,7 @@ Transversais: [modelos](./02-modelos-de-dados-geograficos.md), [referência espa
 6. **DEVE** medir distância e área com método coerente com a escala e a referência (esfera ou elipsoide para áreas grandes, plano projetado para áreas locais). Porque: distância em graus não é distância em metros e o erro cresce com a extensão e a latitude.
 7. **DEVE** comparar posições por tolerância, nunca por igualdade exata de ponto flutuante. Porque: duas medições do mesmo lugar nunca coincidem e conversões entre referências introduzem erro.
 8. **DEVE** manter o endereço como estrutura própria, separada das coordenadas obtidas dele. Porque: o endereço é a fonte; a coordenada é derivada, reversível e pode ser recalculada quando a base de referência melhora.
-9. **DEVE** classificar dado de posição de pessoa como pessoal sensível desde o desenho (finalidade, retenção, granularidade, acesso). Porque: trajetória permite inferir residência, rotina e vínculos mesmo sem identificador direto.
+9. **DEVE** classificar posição de pessoa como dado pessoal de alto risco desde o desenho (finalidade, retenção, granularidade, acesso, avaliação de impacto quando a coleta é contínua). Não é categoria especial por definição, mas permite inferir dado dessa categoria (saúde, religião, filiação) pelos lugares visitados; ver [24](./24-privacidade-de-dados-de-localizacao.md) e [privacidade por design](../seguranca-por-design/19-privacidade-por-design.md). Porque: trajetória permite inferir residência, rotina e vínculos mesmo sem identificador direto.
 10. **DEVERIA** arredondar coordenadas na saída para a casa decimal compatível com a exatidão real. Porque: casas excedentes sugerem exatidão que não existe e vazam mais informação do que o necessário.
 11. **DEVERIA** registrar a resolução e a escala do dado de origem junto à camada. Porque: operações entre camadas de escalas diferentes dão resultados sem sentido (borda de município comparada com ponto de GPS).
 12. **DEVERIA** modelar a feição pela sua forma real (ponto, linha ou polígono) quando o requisito envolver contenção ou cobertura. Porque: reduzir uma área a seu centroide perde a resposta a "está dentro?".
@@ -202,10 +202,13 @@ precisa_espacial(requisito):
   se requisito.apenas_exibe_ponto                    -> "ponto com referência, sem índice"
   retorna verdadeiro
 
-# Comparação por tolerância, nunca por igualdade
+# Comparação por tolerância, nunca por igualdade; três saídas: SIM | NAO | INDETERMINADO
 mesmo_lugar(a, b):
+  se a.fonte ou b.fonte é CENTROIDE_REGIAO  -> retorna INDETERMINADO   # representa a região, não o lugar
+  se a.erro_m é nulo ou b.erro_m é nulo     -> retorna INDETERMINADO
   d = distancia_geodesica(a, b)
-  retorna d <= max(a.erro_m, b.erro_m, tolerancia_minima)
+  se d <= max(a.erro_m, b.erro_m, tolerancia_minima) -> retorna SIM
+  retorna NAO
 ```
 
 ## Referências

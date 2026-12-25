@@ -55,16 +55,16 @@ Níveis de supervisão resultantes:
 4. **DEVE** tornar proibida ao agente toda ação que reduza a própria supervisão (desligar registro, ampliar permissões, remover limite, pular verificação). Porque: o agente nunca deve poder desfazer o controle que o limita.
 5. **DEVE** expor ao agente apenas as ferramentas que a tarefa exige e, dentro de cada uma, só as operações necessárias; remover ferramentas de experimentos antigos. Porque: funcionalidade excessiva é causa-raiz de agência excessiva e cada ferramenta extra também piora a escolha do modelo.
 6. **DEVE** preferir ferramentas granulares e tipadas a ferramentas abertas (execução arbitrária de comandos, busca de endereço livre, consulta livre ao banco). Porque: ferramenta aberta não permite política por ação; a granular permite validar parâmetros e classificar risco.
-7. **DEVE** executar ferramentas com a identidade e o escopo mínimo do usuário em nome de quem o agente age, com credenciais de curta duração e escopo restrito, e impor o limite no sistema a jusante. Porque: um agente que usa conta privilegiada compartilhada transforma qualquer erro em acesso a dados de todos.
+7. **DEVE** executar ferramentas com credencial de **delegação**: sujeito é o usuário, ator é a identidade própria do agente, e o escopo é a interseção entre o que o usuário pode e o que a ação exige. A credencial é curta, emitida só depois da aprovação, e o sistema a jusante autoriza e registra os dois. Porque: conta privilegiada compartilhada transforma erro em acesso a dados de todos; credencial só com o usuário impede limitar ou revogar o agente e atribui à pessoa o que o agente fez. Ver [propagação de identidade](../identidade-e-acesso/23-propagacao-de-identidade-entre-servicos.md).
 8. **DEVE** manter credenciais fora do contexto do modelo: o agente pede a ação, a camada de execução injeta a credencial. Porque: segredo no contexto vaza por saída, por log e por injeção.
 9. **DEVE** impedir a combinação, no mesmo agente e na mesma sessão, de acesso a dado privado, exposição a conteúdo não confiável e canal de saída para fora; quando inevitável, a ação de saída exige aprovação. Porque: a combinação dos três é o caminho padrão de exfiltração (detalhes em [18-prompt-injection-e-seguranca-de-aplicacoes-com-modelos](./18-prompt-injection-e-seguranca-de-aplicacoes-com-modelos.md)).
 10. **DEVE** executar código gerado e ações de risco em ambiente isolado, com isolamento de sistema de arquivos e de rede em conjunto. Porque: só rede sem arquivos permite fuga do isolamento; só arquivos sem rede permite exfiltração.
 11. **DEVE** definir condições de parada: número máximo de iterações, de chamadas, de custo e de tempo, e parada por negações repetidas. Porque: loops de agente sem teto acumulam erro e gasto.
-12. **DEVE** registrar cada ação do agente (ferramenta, parâmetros efetivos, resultado, identidade, aprovador, plano de origem, versão de modelo e prompt) em trilha imutável e consultável. Porque: sem isso não há como investigar, reverter ou provar quem autorizou.
+12. **DEVE** registrar cada ação proposta, **inclusive as negadas, vencidas, divergentes e canceladas** (ferramenta, parâmetros efetivos, resultado, usuário, agente, aprovador, plano de origem, versão de modelo e prompt), em trilha imutável e consultável. Porque: sem isso não há como investigar, reverter ou provar quem autorizou, e a taxa de aprovação fica em 100% por construção. Campos e proteção em [trilha de auditoria](../seguranca-por-design/16-trilha-de-auditoria-e-deteccao.md).
 13. **DEVE** prever, para cada ação de escrita autônoma, o mecanismo de desfazer (compensação, versão anterior, quarentena) ou classificá-la como irreversível e, portanto, sujeita a aprovação. Porque: autonomia sem reversão converte erro em incidente.
 14. **DEVE** prover interrupção imediata (parada geral e por sessão) que invalide credenciais temporárias e cancele ações pendentes. Porque: o humano só supervisiona o que consegue parar.
 15. **DEVE** apresentar no pedido de aprovação o efeito concreto e o alcance (o que muda, em quantos itens, reversível ou não, destino, valores), com diferença ou simulação do resultado, e não a descrição que o próprio agente escreveu da intenção. Porque: aprovar texto genérico não é supervisão.
-16. **DEVE** exibir o que o agente vai fazer sobre entidades reais com os parâmetros efetivos, e a aprovação ser vinculada àquela ação exata (parâmetros e alvo), não a uma permissão aberta. Porque: aprovação vaga ou antiga é interpretada como cobertura de ações maiores.
+16. **DEVE** vincular a aprovação à ação exata: parâmetros efetivos, lista de itens e versão de cada item mostrados na prévia, identificados por resumo criptográfico. O critério de seleção ("registros com status X") não basta. Porque: entre a prévia e a execução o critério pode alcançar outros itens, e aprovação vaga ou antiga é lida como cobertura de ações maiores.
 17. **DEVERIA** rotear por exceção: a maioria das ações nunca chega ao humano, e as que chegam merecem leitura. Porque: fila indiferenciada é limite de atenção humana, e o limite se esgota.
 18. **DEVERIA** reduzir o número de pedidos com isolamento e política prévia (ações dentro de uma área isolada rodam sem pergunta; fora dela, pergunta) em vez de pedir aprovação por comando. Porque: relatos operacionais mostram queda grande de pedidos com isolamento, o que preserva atenção para os pedidos críticos.
 19. **DEVERIA** tratar linguagem de urgência, rotina ou aprovação em bloco como sinal de risco, e nunca aprovar lote que misture ações de classes diferentes. Porque: é a forma de ataque e de erro que mais explora a fadiga.
@@ -79,6 +79,8 @@ Níveis de supervisão resultantes:
 28. **DEVE** escalar ao humano quando houver negações repetidas, falha de confiança, ambiguidade de objetivo ou ação fora do escopo declarado. Porque: o agente deve devolver o controle quando não sabe, não adivinhar parâmetros.
 29. **DEVE** tratar decisões automatizadas de modelos preditivos pelas mesmas dimensões: automatizar só a faixa de alta confiança e baixo impacto, enviar a faixa intermediária para revisão humana com a evidência que o modelo usou, e permitir contestação e reversão pelo afetado. Porque: o risco é o mesmo, e a revisão posterior é o único controle quando o erro afeta pessoas.
 30. **DEVE** garantir que o revisor humano tenha informação, tempo, autoridade e incentivo para discordar do sistema. Porque: revisão sem capacidade real de divergir é automação disfarçada, e a taxa de concordância sozinha não prova supervisão.
+31. **DEVE** persistir o pedido de aprovação como pendente, com prazo definido por classe, antes de avisar o revisor; falta de resposta até o prazo é negação. Porque: espera em memória se perde numa queda, e a retomada pede de novo ou executa sem pedir.
+32. **DEVE** reconferir, na hora de executar, decisão, prazo, sessão ativa e resumo, e enviar as versões aprovadas como pré-condição que o sistema de destino confere na mesma operação da escrita. Se algo mudou, nada é aplicado e nasce um novo pedido. Em envio externo, sai exatamente o conteúdo congelado que foi aprovado. Porque: conferir antes e escrever depois deixa uma janela em que o alvo muda.
 
 ## Decisões
 
@@ -86,8 +88,8 @@ Níveis de supervisão resultantes:
 |---|---|---|
 | Ação só lê dado não sensível | Autônoma, com registro | Classifique por sensibilidade e trate como escrita se o dado sair do sistema |
 | Escrita reversível em área isolada do agente | Autônoma, registro e desfazer | Suba uma classe |
-| Escrita reversível mas em muitos itens ou recurso compartilhado | Simulação (dry-run), depois aprovação do resultado calculado | Autônoma só após rebaixar o alcance (lotes pequenos) |
-| Ação irreversível, externa, financeira ou sobre terceiros | Aprovação antes do efeito, vinculada à ação exata | Se o volume for alto demais para aprovar, reduza a ação a um formato de menor alcance (rascunho para o humano enviar) |
+| Escrita reversível mas em muitos itens ou recurso compartilhado | Simulação (dry-run), aprovação da lista de itens calculada, execução só se as versões não mudaram | Autônoma só após rebaixar o alcance (lotes pequenos) |
+| Ação irreversível, externa, financeira ou sobre terceiros | Aprovação antes do efeito, vinculada à ação exata, com prazo e reconferência na execução | Se o volume for alto demais para aprovar, reduza a ação a um formato de menor alcance (rascunho para o humano enviar) |
 | Ação altera permissões, registros ou limites do próprio agente | Proibir ao agente; só humano | Nunca delegue |
 | Muitos pedidos de aprovação de baixo risco | Mover para política prévia, isolamento ou lista de permitidos por escopo | Revisar a classificação; não pedir ao humano para "prestar mais atenção" |
 | Pedido de aprovação chega em rajada ou com linguagem de urgência | Pausar, agrupar por classe, escalar | Tratar como possível ataque ou erro de fluxo |
@@ -110,7 +112,7 @@ Níveis de supervisão resultantes:
 - [ ] Inventário de ações (não só de ferramentas) com efeito, reversibilidade e alcance.
 - [ ] Nível de autonomia definido por classe, por estágio (informar, analisar, decidir, executar).
 - [ ] Ferramentas mínimas, granulares e tipadas; ferramentas antigas removidas.
-- [ ] Credenciais por usuário e por tarefa, curtas e restritas, impostas a jusante.
+- [ ] Credencial de delegação (usuário e agente) por tarefa, curta e restrita, imposta a jusante e emitida só depois da aprovação.
 - [ ] Verificação de que dado privado, conteúdo não confiável e saída externa não coexistem sem aprovação.
 - [ ] Ambiente isolado (arquivos e rede) para código e ações de risco.
 - [ ] Mecanismo de desfazer por ação, ou marcação como irreversível.
@@ -125,9 +127,10 @@ Níveis de supervisão resultantes:
 
 - [ ] A política vive em código fora do modelo; negar pelo prompt não conta.
 - [ ] Nenhuma ação consegue reduzir a supervisão do agente.
-- [ ] A aprovação vale para uma ação exata e expira.
+- [ ] A aprovação vale para uma ação exata e expira; sem resposta no prazo, a ação é negada.
+- [ ] Testado: alvo alterado depois da aprovação, aprovação fora do prazo e queda do processo durante a espera.
 - [ ] Rajadas e lotes mistos são tratados.
-- [ ] Trilha completa: ferramenta, parâmetros efetivos, aprovador, resultado, versões.
+- [ ] Trilha completa, com negações e vencimentos: ferramenta, parâmetros efetivos, usuário, agente, aprovador, resultado, versões.
 - [ ] Teste de reversão e de interrupção executados em ambiente real de homologação.
 - [ ] Métricas de supervisão acompanhadas: volume, tempo para aprovar, taxa de aprovação e de edição, reversões.
 - [ ] Canários de erro injetados nos fluxos de aprovação e detectados.
@@ -143,7 +146,7 @@ Níveis de supervisão resultantes:
 | Pedido de aprovação mostra a explicação do agente, não o efeito | Mostrar efeito, alcance e diferença calculados pelo sistema |
 | Permissão "sempre permitir" aberta e permanente | Aprovação por ação, escopo e prazo |
 | Ferramenta geral de execução de comandos ou de requisições livres | Ferramentas granulares por operação |
-| Agente usa uma conta de serviço com acesso total | Credencial do usuário, restrita e temporária |
+| Agente usa uma conta de serviço com acesso total | Credencial de delegação, restrita e temporária |
 | Segredos no prompt, no contexto ou nos logs | Injeção da credencial na camada de execução |
 | Política de segurança descrita apenas no prompt | Mediação completa em código |
 | Modo de aprovar tudo ligado em ambiente com dados reais | Ambiente descartável sem segredos, ou política por classe |
@@ -173,34 +176,64 @@ catalogo_acoes = {
 }
 
 funcao executar(proposta, sessao):
+  sessao.passos += 1
   acao = catalogo_acoes[proposta.nome]
-  se acao == nulo:                      negar("ação fora do inventário")
-  se acao.classe == E:                  negar("reservada a humano"); alertar()
-  se sessao.passos >= LIMITE_PASSOS ou sessao.custo >= LIMITE_CUSTO:
-                                        parar_e_escalar()
-  se sessao.negacoes_seguidas >= 3 ou sessao.negacoes_total >= 20:
-                                        parar_e_escalar()
-  se !validar_parametros(proposta):     negar("parâmetros inválidos")
-  se sessao.tem(DADO_PRIVADO) e sessao.tem(CONTEUDO_NAO_CONFIAVEL)
-     e acao.efeito == EXTERNO:          exigir_aprovacao(proposta)
+  se sessao.passos > LIMITE_PASSOS ou sessao.custo >= LIMITE_CUSTO
+     ou sessao.negacoes_seguidas >= 3 ou sessao.negacoes_total >= 20:
+                                        retornar encerrar(proposta, sessao, PARADO, "limite")
+  se acao == nulo:                      retornar encerrar(proposta, sessao, NEGADO, "fora do inventário")
+  se acao.classe == E:                  retornar encerrar(proposta, sessao, NEGADO, "reservada a humano")
+  se !validar_parametros(proposta):     retornar encerrar(proposta, sessao, NEGADO, "parâmetros inválidos")
 
-  credencial = emitir_credencial(sessao.usuario, escopo_minimo(acao), validade=curta)
+  efeito = congelar(proposta)           # parâmetros efetivos, lista de itens e versão de cada um; nada é gravado
+  se acao.efeito != LEITURA:            # a mesma ação já pedida nesta tarefa cai no registro existente
+      # impressão com a ocorrência (tópico 13, regra 40); negados, vencidos e conflitos não contam
+      pedido = pedidos.localizar(sessao.tarefa, impressao(proposta))
+      se pedido != nulo:                retornar retomar(pedido)
+  tres_pernas = sessao.tem(DADO_PRIVADO) e sessao.tem(CONTEUDO_NAO_CONFIAVEL) e acao.efeito == EXTERNO
+  dispensa = acao.classe em {A, B} e !tres_pernas
+  pedido = pedidos.criar(sessao, efeito, resumo = hash(efeito),       # persistido; o id aleatório é a chave de idempotência
+                         estado = DISPENSADO se dispensa senão PENDENTE,
+                         expira_em = agora() + PRAZO[acao.classe])
+  se dispensa:                          retornar retomar(pedido)
+  mostrar_ao_revisor(pedido, diferenca(efeito), acao.reversivel)      # calculado do efeito, não do texto do agente
+  retornar suspender(sessao, pedido)    # a espera não ocupa processo nem credencial; sobrevive a queda
 
-  escolher acao.classe:
-    A: resultado = rodar(proposta, credencial, area_isolada)
-    B: resultado = rodar(proposta, credencial, area_isolada)  # com versão anterior guardada
-    C: previa = simular(proposta, credencial)               # dry-run, nada é gravado
-       aprovado = pedir_aprovacao(efeito=previa.diferenca, itens=previa.total, reversivel=true)
-       se !aprovado: devolver_ao_agente("negado")
-       resultado = rodar(proposta, credencial)
-    D: aprovado = pedir_aprovacao(efeito=proposta.parametros_efetivos,
-                                  alvo=proposta.alvo, reversivel=false, validade=curta)
-       se !aprovado: devolver_ao_agente("negado")
-       resultado = rodar(proposta, credencial)
+# Disparada pela decisão, pelo vencimento ou pela retomada após queda
+funcao retomar(pedido):
+  sessao = pedido.sessao
+  se pedido.estado == FEITO:            retornar devolver_ao_agente(FEITO, pedido.resultado)   # repetição: nada é refeito
+  se intencao_gravada(pedido.id):       # caiu durante a execução: primeiro saber o que houve
+      r = consultar_destino(chave = pedido.id)
+      se r.ocorreu:                     retornar encerrar(pedido, sessao, FEITO, r, pedido.aprovador)
+      se r.desconhecido:                retornar encerrar(pedido, sessao, DESCONHECIDO, r)
+  se sessao.parada:                     retornar encerrar(pedido, sessao, CANCELADO, "sessão interrompida")
+  se pedido.estado == NEGADO:           retornar encerrar(pedido, sessao, NEGADO, pedido.motivo)
+  se agora() > pedido.expira_em:        retornar encerrar(pedido, sessao, VENCIDO, "sem decisão ou decisão antiga")
+  se pedido.estado == PENDENTE:         retornar suspender(sessao, pedido)
+  se hash(pedido.efeito) != pedido.resumo:
+                                        retornar encerrar(pedido, sessao, DIVERGENTE, "pedido alterado")
+  retornar aplicar(pedido, sessao)
 
-  registrar_trilha(sessao, proposta, aprovador, resultado, versao_modelo, versao_prompt)
+funcao aplicar(pedido, sessao):
+  efeito = pedido.efeito
+  gravar_intencao(pedido.id)            # antes do efeito (tópico 13, regra 40)
+  credencial = emitir_credencial(sujeito = sessao.usuario, ator = sessao.agente,
+                                 escopo = permissoes(sessao.usuario) ∩ escopo_minimo(efeito), validade = curta)
+  # o sistema de destino confere a chave primeiro (repetição devolve o resultado já produzido);
+  # depois compara as versões e grava na mesma operação atômica:
+  # se qualquer item mudou, nada é aplicado, e a ação volta como novo pedido
+  resultado = rodar(efeito, credencial, chave = pedido.id, somente_se_versoes = efeito.versoes)
   revogar(credencial)
-  retornar resultado
+  retornar encerrar(pedido, sessao, resultado.estado, resultado, pedido.aprovador)   # FEITO, CONFLITO ou DESCONHECIDO
+
+funcao encerrar(alvo, sessao, estado, detalhe, aprovador = nulo):    # único ponto de saída
+  registrar_trilha(sujeito = sessao.usuario, ator = sessao.agente, alvo, estado, detalhe,
+                   aprovador, versao_modelo, versao_prompt)
+  se alvo é pedido: pedidos.gravar(alvo, estado, resultado = detalhe)
+  atualizar_negacoes(sessao, estado)
+  se estado em {PARADO, DESCONHECIDO}: escalar(sessao)
+  retornar devolver_ao_agente(estado, detalhe)
 
 funcao promover_autonomia(classe):
   janela = metricas(classe, ultimos=N_ACOES, dias=D)
@@ -209,7 +242,7 @@ funcao promover_autonomia(classe):
   se janela.reversoes > LIMITE_REVERSOES: rebaixar_nivel(classe)
 ```
 
-Métrica de saúde da supervisão (consulta sobre a trilha, em esquema neutro):
+Métrica de saúde da supervisão (consulta sobre os pedidos encerrados, com negados e vencidos, em esquema neutro):
 
 ```sql
 SELECT classe,

@@ -288,6 +288,11 @@ Sinais: nó de acesso por índice espacial; estimativa próxima do real; ausênc
 a cada posição recebida do veículo v:
     se v mudou menos de D_min metros desde a última posição indexada: não atualizar o índice
     senão: atualizar posição na estrutura em memória (remoção + inserção)
+    sempre: atualizar a tabela de última posição (chave v, sem índice espacial)
+consulta por raio R: filtrar no índice com R + D_min; refinar com a última posição, não com a indexada
+k mais próximos: percorrer o índice em ordem e reordenar pela última posição; parar só quando
+                 distância_indexada - D_min >= k-ésima distância real      -- pedir "k + folga" fixo não garante
+D_min: fração declarada do menor raio de consulta (o custo é ler candidatos a mais, nunca perder veículo)
 em lote, a cada T segundos: gravar o instantâneo e, se a qualidade caiu, reconstruir/reempacotar a árvore em memória
 histórico durável: tabela apenas de inserção (sem atualização), ordenada espacialmente e por tempo
 ```

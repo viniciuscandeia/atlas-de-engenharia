@@ -195,10 +195,11 @@ CREATE TABLE preco (
 
 CREATE TABLE preco_faixa (
   preco_id       TEXT REFERENCES preco,
-  ate_quantidade BIGINT,                   -- nulo = sem limite
+  ordem          INT NOT NULL,             -- 1, 2, 3...
+  ate_quantidade BIGINT,                   -- nulo = sem limite; só na última faixa
   valor_unitario BIGINT,                   -- unidade menor da moeda
   valor_fixo     BIGINT,                   -- opcional
-  PRIMARY KEY (preco_id, ate_quantidade)
+  PRIMARY KEY (preco_id, ordem)
 );
 
 -- Capacidades e mapeamento versionado
@@ -281,17 +282,20 @@ Resolução de entitlement (caminho quente):
 funcao pode_usar(cliente_id, chave, agora):
     linhas = projecao.ler(cliente_id, chave)           // local, sem rede para a cobrança
     validas = filtrar(linhas, valido_de <= agora e (valido_ate nulo ou > agora))
+    // antes de confiar nas linhas: a revogação pode ter se perdido
+    se projecao.idade(cliente_id) > LIMITE_OBSOLESCENCIA[chave]:   // idade = desde a última confirmação com a fonte
+        retorna politica_degradacao[chave](validas)    // 'ultimo_estado' usa as linhas; 'negar' as ignora;
+                                                       // 'conceder_e_registrar'
     se validas nao vazia:
         retorna combinar(validas)                      // ex.: booleano = OR; limite = maior valor
-    se projecao.idade(cliente_id) > LIMITE_OBSOLESCENCIA[chave]:
-        retorna politica_degradacao[chave](cliente_id, chave)   // 'ultimo_estado' | 'negar' | 'conceder_e_registrar'
     retorna NEGADO
 
 // atualização
 ao receber evento de contrato(cliente_id, estado, versao):
     se versao <= projecao.versao(cliente_id): descartar            // idempotência/ordem
     recalcular entitlements por fonte; gravar com a nova versao
-job reconciliacao(): para cada cliente alterado ou amostra, comparar com a fonte e corrigir
+job reconciliacao(): para cada cliente, em ciclo menor que o menor LIMITE_OBSOLESCENCIA:
+    comparar com a fonte, corrigir e renovar o instante de confirmação
 ```
 
 Migração de preço por regra na renovação:

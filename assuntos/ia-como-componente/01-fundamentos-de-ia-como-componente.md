@@ -222,14 +222,21 @@ Fronteira de componente de IA com política determinística, fallback e desligam
 tipo Pedido      = { id, entrada_tipada }
 tipo Resultado   = { rotulo, confianca: 0..1, origem: "modelo"|"regra"|"humano",
                      versao_modelo, versao_config, motivo_fallback? }
+tipo Decisao     = { acao, resultado: Resultado }
 
 interface Classificador:
-    classificar(pedido: Pedido, prazo_ms: int) -> Resultado   // nunca lança erro do fornecedor
+    classificar(pedido: Pedido, prazo_ms: int) -> Decisao     // nunca lança erro do fornecedor
 
 // Implementação com fronteira
-funcao classificar(pedido, prazo_ms):
+funcao classificar(pedido, prazo_ms):                         // um só ponto de saída
+    resultado = obter_resultado(pedido, prazo_ms)
+    decisao   = politica_negocio.aplicar(pedido, resultado)  // determinística: limites, permissões, bloqueios
+    registrar_auditoria(pedido.id, resultado, decisao)       // também em degradação e revisão humana
+    return decisao
+
+funcao obter_resultado(pedido, prazo_ms):
     se chave_desligada("classificador_modelo"):
-        return regra_reserva(pedido)                          // origem = "regra"
+        return regra_reserva(pedido, motivo_fallback = "desligado")   // origem = "regra"
 
     tente:
         bruto = adaptador_modelo.inferir(pedido, prazo = prazo_ms)   // único ponto que conhece o fornecedor
@@ -239,21 +246,19 @@ funcao classificar(pedido, prazo_ms):
         return regra_reserva(pedido, motivo_fallback = erro.tipo)
 
     se resultado.confianca < LIMIAR_CONFIGURADO:             // limiar versionado, recalibrado em validação
-        return encaminhar_revisao_humana(pedido, resultado)  // origem = "humano"
-
-    decisao = politica_negocio.aplicar(pedido, resultado)    // código determinístico: limites, permissões, bloqueios
-    registrar_auditoria(pedido.id, resultado, decisao)       // versões de modelo e configuração
-    return decisao
+        return encaminhar_revisao_humana(pedido, resultado)  // origem = "humano", rotulo = pendente
+    return resultado
 
 // Avaliação contínua (fora do caminho crítico)
 a cada mudança de modelo, instruções, dado ou configuração:
     para cada caso em conjunto_avaliacao:                    // amostras reais, com rótulos esperados
-        resultado = classificar(caso.pedido, prazo_ms = P)
+        decisao = classificar(caso.pedido, prazo_ms = P)
+    se fracao(decisao.resultado.origem == "regra") > TETO_FALLBACK: falhar("o modelo não foi medido")
     comparar acerto, custo e latência com a linha de base (regra) e com a versão anterior
     bloquear liberação se a métrica ficar abaixo da meta
 ```
 
-Pontos de projeto: um adaptador por modelo; o rótulo, a confiança e as versões são parte do contrato; a regra de reserva é a linha de base e o fallback; a política de negócio é determinística; há chave de desligamento; a liberação depende da avaliação.
+Pontos de projeto: um adaptador por modelo; o rótulo, a confiança e as versões são parte do contrato; a regra de reserva é a linha de base e o fallback; a política de negócio é determinística; toda saída passa pela política e pela auditoria, inclusive a degradada; há chave de desligamento; a liberação depende da avaliação.
 
 ## Referências
 

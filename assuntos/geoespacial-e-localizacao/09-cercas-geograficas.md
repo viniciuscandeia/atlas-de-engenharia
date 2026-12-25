@@ -61,11 +61,11 @@ Cercas se sobrepõem (zona de preço dentro de zona de atendimento dentro de cid
 4. **DEVE** tratar célula interior como acerto direto e célula de fronteira como candidata a teste exato, ou refinar a fronteira até a precisão exigida. Porque: a maioria dos pontos cai em área interior ou fora de qualquer cobertura e não paga teste geométrico.
 5. **DEVE** escolher a precisão do índice (ou o erro de aproximação) bem abaixo da margem de histerese. Porque: erro de aproximação do índice somado ao ruído da posição reabre a oscilação que a histerese fecha.
 6. **DEVE** aplicar histerese: critério de entrada e de saída diferentes (margem assimétrica) em torno da borda. Porque: a mesma fronteira não pode ser limiar de entrada e de saída ao mesmo tempo.
-7. **DEVE** dimensionar a margem com a exatidão informada pela amostra, com piso fixo: `margem = max(piso, k × exatidão)`. Porque: o erro real varia com ambiente; um valor fixo ou erra para cima (lento) ou para baixo (oscila). Trate `k` como ponto de partida a calibrar com dados reais, não como constante universal.
+7. **DEVE** dimensionar a margem com a exatidão informada pela amostra, com piso fixo: `margem = max(piso, k × exatidão)`. Porque: o erro real varia com ambiente; um valor fixo ou erra para cima (lento) ou para baixo (oscila). Trate `k` como ponto de partida a calibrar com dados reais, não como constante universal. Limite a margem de entrada a uma fração do raio inscrito da cerca (por exemplo, 1/3): amostra que exija margem maior é **inconclusiva** para aquela cerca, mantém o estado e soma em métrica, senão a cerca pequena nunca dispara e ninguém percebe.
 8. **DEVE** descartar para fins de transição amostras com exatidão pior que um teto (por exemplo, maior que o raio da cerca ou que um limite absoluto), mantendo-as só para trilha. Porque: exatidão informada é otimista (costuma valer para céu aberto e confiança de 95%) e amostras muito ruins criam eventos falsos.
-9. **DEVERIA** exigir tempo mínimo de permanência dentro antes de confirmar entrada e tempo mínimo fora antes de confirmar saída. Porque: filtra travessias e oscilações curtas; é debounce por estado.
+9. **DEVERIA** exigir tempo mínimo de permanência dentro antes de confirmar entrada e tempo mínimo fora antes de confirmar saída, com temporizador que confirme sem depender de nova amostra. Porque: filtra travessias e oscilações curtas; é debounce por estado.
 10. **DEVE** guardar, no evento confirmado, o instante da **primeira amostra** que sustentou a transição, além do instante da confirmação. Porque: a latência do debounce não pode apagar quando a mudança de fato ocorreu.
-11. **DEVE** ordenar a avaliação por objeto pelo **instante do evento da posição**, não pela chegada, e descartar (ou reprocessar a partir do registro) posição mais antiga que a última aplicada. Porque: posição atrasada aplicada por último inverte o estado.
+11. **DEVE** ordenar a avaliação por objeto por **(sessão, sequência)** da leitura (ver [19](./19-rastreamento-em-tempo-real-e-ingestao-de-posicoes.md)), não pela chegada, e medir durações pelo tempo de medição corrigido; posição mais antiga que a última aplicada não altera o estado (fica na trilha, ou é reprocessada a partir do registro). Porque: posição atrasada aplicada por último inverte o estado.
 12. **DEVE** particionar o processamento por identificador do objeto. Porque: a ordem que importa é por objeto; o estado de um objeto fica em um único trabalhador sem lock distribuído (ver [mensageria](../mensageria-e-processamento-assincrono/)).
 13. **DEVE** tornar a emissão de evento idempotente com chave determinística (objeto, cerca, número de sequência da transição). Porque: reentrega e reprocessamento são normais; consumidores não podem ver eventos duplicados.
 14. **DEVE** definir o estado `DESCONHECIDO` e a política de estado inicial (emitir entrada inicial, ou só registrar o estado sem evento). Porque: cerca nova e primeira posição de um objeto não são transições.
@@ -73,13 +73,13 @@ Cercas se sobrepõem (zona de preço dentro de zona de atendimento dentro de cid
 16. **DEVERIA** testar o **segmento** entre duas posições consecutivas contra cercas pequenas quando velocidade × intervalo de amostragem excede a largura da cerca. Porque: passagem relâmpago entre duas amostras nunca é vista por teste de ponto.
 17. **DEVE** versionar cercas de forma imutável (identificador estável + número de versão + vigência) e guardar no estado e no evento a versão avaliada. Porque: sem versão não se explica nem reproduz uma decisão passada.
 18. **DEVE** trocar o índice de forma atômica: construir a nova versão ao lado e substituir o ponteiro, sem editar o índice em uso. Porque: consultas concorrentes nunca podem ver índice meio atualizado.
-19. **DEVE** definir, por tipo de cerca, a política para objetos dentro quando ela é editada ou removida (ver Decisões). Porque: o silêncio padrão deixa estado órfão e consumidores achando que o objeto continua dentro.
+19. **DEVE** definir, por tipo de cerca, a política para objetos dentro quando ela é editada ou removida (ver Decisões), e aplicá-la como comando na partição de cada objeto, nunca emitindo evento de fora dela. Porque: o silêncio padrão deixa estado órfão e consumidores achando que o objeto continua dentro.
 20. **DEVE** definir regra de desempate determinística para cercas sobrepostas usadas como zona (prioridade explícita, depois a mais específica, depois identificador). Porque: duas zonas de preço para o mesmo ponto não pode ser resolvido por ordem de leitura.
 21. **DEVE**, para zona de preço ou restrição, gravar na transação o identificador e a versão da cerca decididos. Porque: a cotação precisa ser reproduzível mesmo depois de edição da zona.
 22. **DEVE**, no modelo híbrido, tratar o servidor como fonte de verdade e o evento do dispositivo como dica a confirmar. Porque: o dispositivo perde registro, atrasa e não explica a decisão.
 23. **DEVERIA**, quando o dispositivo limita a quantidade de cercas, registrar nele apenas as mais próximas (janela de cercas ativas que rola com a posição) e recadastrar após reinício, reinstalação e falha de disponibilidade. Porque: o limite local é rígido e o registro some em vários eventos do sistema.
 24. **DEVE** medir distâncias e larguras de corredor em unidade métrica (projeção local ou cálculo geodésico), nunca em graus (ver [03](./03-sistemas-de-referencia-de-coordenadas-e-projecoes.md)). Porque: margem e raio em graus variam com a latitude.
-25. **EVITAR** raio menor que a incerteza típica da posição. Porque: o sinal dentro/fora passa a ser dominado por ruído; sem exatidão melhor, aumente a cerca.
+25. **EVITAR** raio menor que a incerteza típica da posição. Porque: o sinal dentro/fora passa a ser dominado por ruído; sem exatidão melhor, aumente a cerca. O limite inclui a margem: entrada só é observável com folga quando o raio inscrito passa de cerca de 3 vezes a margem típica; avise no cadastro quando não passar.
 26. **EVITAR** testar todas as cercas de todos os clientes em cada posição sem atalho de "mesma célula". Porque: objetos parados ou em interior grande não mudam de estado; ver Exemplo.
 
 ## Decisões
@@ -134,6 +134,7 @@ Cercas se sobrepõem (zona de preço dentro de zona de atendimento dentro de cid
 - [ ] Cerca pequena e objeto rápido foram testados com teste de segmento ou raio mínimo.
 - [ ] Precisão do índice foi medida contra a margem de histerese.
 - [ ] Cercas sobrepostas retornam o mesmo vencedor em qualquer ordem de leitura.
+- [ ] Objeto que entra e para (enviando ou em silêncio) gera a entrada; objeto que some dentro e volta fora gera saída inferida; primeira posição e exatidão ausente não quebram.
 - [ ] Reinício do dispositivo e do serviço reconstrói estado sem eventos espúrios.
 - [ ] Carga testada com a taxa de posições e o número de cercas de pico.
 
@@ -144,7 +145,7 @@ Cercas se sobrepõem (zona de preço dentro de zona de atendimento dentro de cid
 | Pares de entrada e saída a cada poucos segundos com objeto parado | Histerese assimétrica, tempo mínimo de permanência e teto de exatidão |
 | Raio de 20 ou 30 m em cerca avaliada com posição por rede | Aumentar a cerca para acima da incerteza ou melhorar a fonte de posição |
 | Latência por posição cresce com o número de cercas | Pré-indexar (células ou árvore); hierarquia por região |
-| Evento de saída chega antes da entrada correspondente | Ordenar por instante do evento por objeto; descartar posição antiga |
+| Evento de saída chega antes da entrada correspondente | Ordenar por (sessão, sequência) do objeto, em série; descartar posição antiga |
 | Dois alertas de entrada para a mesma passagem | Chave idempotente (objeto, cerca, sequência) |
 | Objeto "preso dentro" de zona removida | Saída sintética ao remover ou editar; reavaliar objetos afetados |
 | Cobrança divergente após edição de zona de preço | Gravar identificador e versão da zona na transação |
@@ -165,18 +166,20 @@ Esquemas e fluxo neutros. Cobertura em duas faixas de nível: ancestrais da cél
 -- Esquema
 cerca(id, versao, tipo, geometria, vigencia_ini, vigencia_fim, prioridade)
 cobertura(celula_id, cerca_id, versao, interior BOOLEAN)   -- índice por celula_id
-estado_par(objeto_id, cerca_id, versao,
+estado_par(objeto_id, cerca_id,              -- par ausente = FORA (depois da 1a avaliação do objeto)
+           versao,            -- versão da cerca avaliada por último
            estado,            -- FORA | DENTRO | DESCONHECIDO
-           desde_ts,          -- início do estado atual (1a amostra que o sustentou)
-           candidato,         -- estado candidato em debounce, ou nulo
-           candidato_desde_ts,
-           ultimo_ts)         -- último instante de evento aplicado a este par
-estado_objeto(objeto_id, ultima_celula, ultimo_ts, ultimo_conjunto_cercas)
+           antes, antes_ts,   -- estado conhecido antes da lacuna; nulo = nunca avaliado
+           candidato, candidato_desde_ts,   -- transição em debounce, ou nulo
+           desde_ts, seq)     -- início do estado atual; número da última transição
+estado_objeto(objeto_id, ultima_chave, ultima_celula, ultimo_ts, ultima_posicao)   -- da última amostra útil
 
 -- Parâmetros por cerca
-margem_entrada = piso_e + k_e * exatidao
-margem_saida   = piso_s + k_s * exatidao       -- margem_saida > margem_entrada
-tempo_dentro, tempo_fora, teto_exatidao, lacuna_max
+margem_entrada = max(piso_e, k_e * exatidao)
+margem_saida   = max(piso_s, k_s * exatidao)   -- margem_saida >= margem_entrada
+margem_maxima  = maior margem possível com exatidao = teto_exatidao
+tempo_dentro, tempo_fora, teto_exatidao
+lacuna_max                                      -- maior que a batida de coração do objeto parado
 
 -- Consulta pontual (sem estado)
 funcao cercas_do_ponto(p, indice):
@@ -190,60 +193,88 @@ funcao cercas_do_ponto(p, indice):
         se cobre(geometria(id), p): acertos.add(id)     -- borda conta como dentro
     retornar ordenar(acertos, por prioridade desc, especificidade desc, id)
 
--- Monitoramento (por objeto, em ordem de instante do evento)
-funcao processar(objeto, p, ts, exatidao, indice):
-    s = ler(estado_objeto, objeto)
-    se ts <= s.ultimo_ts: retornar              -- atrasada ou repetida: descarta
-    se exatidao > teto_exatidao: gravar(ts); retornar   -- ruído demais: só trilha
+-- Monitoramento: tudo de um objeto (amostra, temporizador, edição de cerca) passa pela mesma partição, em série
+funcao processar(objeto, p, chave, ts, exatidao, indice):       -- chave = (sessao, seq); ts = medição corrigida (ver 19)
+    s = ler(estado_objeto, objeto)                              -- nulo na primeira posição
+    se s existe e chave <= s.ultima_chave: retornar             -- atrasada ou repetida: só trilha
+    ex = exatidao se presente, senão EXATIDAO_PADRAO_DA_FONTE   -- conservadora
+    se ex > teto_exatidao: retornar                             -- só trilha; não conta como amostra útil
 
-    lacuna = (ts - s.ultimo_ts) > lacuna_max
-    se lacuna: marcar_todos_pares(objeto, DESCONHECIDO)
+    lacuna = s existe e (ts - s.ultimo_ts) > lacuna_max
+    se lacuna:
+        para par em pares_gravados(objeto):
+            se par.estado != DESCONHECIDO:
+                par.antes = par.estado; par.antes_ts = s.ultimo_ts; par.estado = DESCONHECIDO
+            limpar_candidato(par)
 
     c = celula_mais_fina(p)
-    -- Atalho: mesma célula e nenhuma fronteira nela => conjunto não muda
-    se c == s.ultima_celula e nao tem_fronteira(c) e nao lacuna:
-        gravar(ts); retornar
+    -- Atalho: mesma célula, longe de toda borda e nada pendente => nenhum estado pode mudar
+    se s existe e c == s.ultima_celula e nao lacuna
+       e nao tem_fronteira_a_menos_de(c, margem_maxima)
+       e nao existe_par_pendente(objeto):                       -- com candidato ou DESCONHECIDO
+        gravar(estado_objeto, objeto, chave, c, ts, p); retornar
 
-    dentro_agora = cercas_do_ponto_com_margens(p, exatidao, indice)
-        -- ponto conta como DENTRO se distancia_assinada >= +margem_entrada
-        -- ponto conta como FORA   se distancia_assinada <= -margem_saida
-        -- entre os dois: mantém o estado atual (zona morta da histerese)
+    para cerca em (cercas_perto(p, margem_maxima, indice) ∪ cercas_com_par_gravado(objeto)):
+        d = distancia_assinada(p, cerca)                        -- positiva dentro
+        se d <= -margem_saida: classe = FORA
+        senão se d >= margem_entrada e margem_entrada <= raio_inscrito(cerca) / 3: classe = DENTRO
+        senão: classe = INCONCLUSIVA                            -- zona morta, ou exatidão ruim para esta cerca (métrica)
 
-    para cerca em (dentro_agora ∪ cercas_com_estado_dentro(objeto)):
         par = ler(estado_par, objeto, cerca)
-        alvo = (cerca em dentro_agora) ? DENTRO : FORA
-        se par.estado == DESCONHECIDO:
-            aplicar_politica_inicial(par, alvo)             -- evento só se a política exigir
-        senão se alvo == par.estado:
-            limpar_candidato(par)
-        senão se par.candidato != alvo:
-            par.candidato = alvo; par.candidato_desde_ts = ts
-        senão se ts - par.candidato_desde_ts >= tempo_para(alvo, cerca):
-            emitir(evento(alvo, objeto, cerca.id, cerca.versao,
-                          ts_transicao = par.candidato_desde_ts,
-                          ts_confirmacao = ts,
-                          inferido = lacuna),
-                   chave = (objeto, cerca.id, seq(par) + 1))   -- idempotente
-            par.estado = alvo; par.desde_ts = par.candidato_desde_ts; limpar_candidato(par)
-        par.ultimo_ts = ts
-    gravar(estado_objeto, objeto, c, ts)
+        se par ausente:
+            se classe == FORA: continuar
+            par = novo(estado = DESCONHECIDO, antes = nulo) se s é nulo
+                  novo(estado = DESCONHECIDO, antes = FORA, antes_ts = s.ultimo_ts) se lacuna
+                  novo(estado = FORA) nos demais casos
+        se classe == INCONCLUSIVA ou classe == par.estado:
+            limpar_candidato(par)                               -- mantém o estado (histerese)
+        senão se par.candidato != classe:
+            par.candidato = classe; par.candidato_desde_ts = ts
+            agendar(ao_vencer(objeto, cerca, ts), em = ts + tempo_para(classe, cerca) + tolerancia_atraso)
+        senão se ts - par.candidato_desde_ts >= tempo_para(classe, cerca):
+            confirmar(par, classe, ts)
+        gravar(par)
+    gravar(estado_objeto, objeto, chave, c, ts, p)              -- por último: queda no meio reprocessa com a mesma chave
 
--- Edição de cerca
-funcao publicar_versao(cerca_id, geometria_nova, politica):
+funcao confirmar(par, alvo, ts):
+    se par.estado != DESCONHECIDO:      emitir_transicao(alvo, inferido = falso, ts_transicao = par.candidato_desde_ts)
+    senão se par.antes é nulo:          aplicar_politica_inicial(par, alvo)       -- evento só se a política exigir
+    senão se alvo != par.antes:         emitir_transicao(alvo, inferido = verdadeiro,
+                                            ts_transicao = entre par.antes_ts e par.candidato_desde_ts)
+    -- lacuna que termina no mesmo estado: nenhum evento, continuidade marcada como não observada
+    par.estado = alvo; par.desde_ts = par.candidato_desde_ts; par.antes = nulo; limpar_candidato(par)
+    -- emitir_transicao: chave idempotente (objeto, cerca, par.seq + 1), versão da cerca, ts_confirmacao = ts
+
+-- Temporizador: confirma mesmo que o objeto pare de enviar. Permanência usa o mesmo mecanismo.
+funcao ao_vencer(objeto, cerca, desde):
+    par = ler(estado_par, objeto, cerca); s = ler(estado_objeto, objeto)
+    se par.candidato existe e par.candidato_desde_ts == desde e (agora - s.ultimo_ts) <= lacuna_max:
+        confirmar(par, par.candidato, agora); gravar(par)       -- a última posição útil ainda vale
+
+-- Edição de cerca: não emite nada aqui, só publica um comando por objeto
+funcao publicar_versao(cerca_id, geometria_nova, politica):     -- remoção = geometria vazia
     v = proxima_versao(cerca_id)
-    indice_novo = construir_ao_lado(indice_atual, cerca_id, v, geometria_nova)
-    trocar_atomicamente(indice_atual, indice_novo)
-    se politica == SINTETICA:
-        para objeto em objetos_dentro(cerca_id, versao_anterior):
-            se nao cobre(geometria_nova, ultima_posicao(objeto)):
-                emitir(saida, objeto, cerca_id, v, motivo = "cerca editada")
-    senão (SILENCIOSA):
-        para objeto em objetos_dentro(cerca_id, versao_anterior):
-            reavaliar_sem_evento(objeto, cerca_id, v)
-    -- Remoção: tratada como edição para geometria vazia, com saída sintética
+    trocar_atomicamente(indice_atual, construir_ao_lado(indice_atual, cerca_id, v, geometria_nova))
+    para objeto em objetos_afetados(cerca_id):                  -- com par gravado, ou perto da geometria nova
+        publicar_na_particao(objeto, cerca_alterada(cerca_id, v, politica))      -- repetível
+
+funcao ao_receber(objeto, cerca_alterada(cerca_id, v, politica)):
+    par = ler ou criar(estado_par, objeto, cerca_id)            -- criado: DESCONHECIDO se v é a 1a versão, senão FORA
+    se par.versao >= v: retornar                                -- comando repetido
+    s = ler(estado_objeto, objeto)
+    classe = classificar com margens, como em processar, se (agora - s.ultimo_ts) <= lacuna_max; senão INCONCLUSIVA
+    se geometria_vazia(v): classe = FORA
+    se classe != INCONCLUSIVA:
+        se par.estado == DESCONHECIDO e par.antes é nulo: aplicar_politica_inicial(par, classe)
+        senão se politica == SINTETICA e classe != estado conhecido (par.estado, ou par.antes se DESCONHECIDO):
+            emitir_transicao(classe, motivo = "cerca editada")  -- mesma chave (objeto, cerca, par.seq + 1)
+        par.estado = classe; par.antes = nulo
+    senão se par.estado != DESCONHECIDO:
+        par.antes = par.estado; par.antes_ts = s.ultimo_ts; par.estado = DESCONHECIDO    -- a próxima amostra útil decide
+    par.versao = v; limpar_candidato(par); gravar(par)
 ```
 
-Leitura do exemplo: o atalho "mesma célula" é válido porque célula sem fronteira é inteiramente interior ou inteiramente exterior a toda cerca; o conjunto de cercas não pode mudar sem sair da célula. Em escala, a maior parte das posições de objetos parados ou em áreas amplas encerra no atalho.
+Leitura do exemplo: o atalho "mesma célula" só é válido com as três condições. Célula mais longe de toda borda do que a maior margem é inteiramente interior ou exterior a toda cerca; e, se há candidato ou estado desconhecido, a amostra seguinte ainda precisa contar para o debounce. Em escala, a maior parte das posições de objetos parados ou em áreas amplas encerra no atalho.
 
 ## Referências
 

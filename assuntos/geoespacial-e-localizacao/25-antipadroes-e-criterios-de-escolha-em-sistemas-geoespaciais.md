@@ -162,7 +162,7 @@ Polos                     lat=±90 com qualquer lon                       lon ir
                           polígono que contém um polo                    área, pertinência e orientação corretas
 Equador e meridiano zero  lat=0, lon=0 como dado real e como "sem dado"  distinção explícita
 Hemisfério sul/oeste      sinais negativos em tudo                       sem valor absoluto indevido
-Latitude alta             lat=70 a 80                                    grau de lon ~ 10-40 km; "5 km" correto
+Latitude alta             lat=70 a 80                                    grau de lon ~ 19-38 km; "5 km" correto
 Pontos coincidentes       a == b                                         distância 0, sem NaN
 Antípodas                 a e oposto                                     distância ~ metade da circunferência
 Pontos na borda           ponto no limite de polígono; na borda da célula resultado definido e documentado

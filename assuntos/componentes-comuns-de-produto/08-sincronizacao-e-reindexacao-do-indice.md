@@ -34,7 +34,7 @@ relacionados: [componentes-comuns-de-produto/06-fundamentos-de-busca-textual, co
 1. **DEVE** tratar o índice como derivado e manter um procedimento testado de reconstrução completa a partir da fonte. Porque: sem ele, qualquer corrupção, bug de mapeamento ou perda de evento vira incidente sem saída.
 2. **DEVE** evitar escrita dupla direta (banco e índice na mesma requisição, sem mecanismo de reparo) em produção onde a busca importa. Porque: falha parcial e corrida de ordem produzem divergência silenciosa e permanente.
 3. **DEVE** propagar mudanças a partir de um registro ordenado e durável derivado do commit do banco (log de transações, outbox transacional ou log de eventos), com o consumidor lendo só dados confirmados. Porque: o commit passa a ser o único ponto de verdade, e a ordem vem do log.
-4. **DEVE** gravar no índice com versão externa monotônica vinda da fonte e rejeitar versão menor ou igual à armazenada. Porque: garante idempotência e impede que evento atrasado, reentrega ou backfill sobrescreva dado mais novo.
+4. **DEVE** gravar no índice com versão externa monotônica vinda da fonte e rejeitar versão menor ou igual à armazenada. A versão **DEVE** cobrir tudo o que entra no documento, inclusive campos de entidades pai. Porque: garante idempotência e impede que evento atrasado, reentrega ou backfill sobrescreva dado mais novo.
 5. **DEVE** indexar o estado atual lido da fonte (ou o evento completo com versão), não deltas parciais cuja ordem importe. Porque: estado completo com versão é idempotente; delta parcial reordenado corrompe o documento.
 6. **DEVE** propagar exclusões como evento próprio, com versão, e tratar a exclusão como lápide (marcador com versão) durante janelas de reconstrução. Porque: exclusão sem versão pode ser desfeita por um backfill ou evento antigo que recria o documento.
 7. **DEVE** fazer o consumidor do índice idempotente e tolerante a reentrega e a reordenação limitada. Porque: entrega ao-menos-uma-vez é o padrão realista.
@@ -123,11 +123,11 @@ relacionados: [componentes-comuns-de-produto/06-fundamentos-de-busca-textual, co
 
 ## Exemplo agnóstico
 
-**Documento e versão.** Para cada entidade da fonte, existe `versao` inteira que só cresce a cada commit.
+**Documento e versão.** O documento junta dados de várias entidades (item, autor, categoria), então a versão do item não basta: quando só a categoria muda, ela não sobe e a gravação seria recusada. A `versao` do documento é a posição, na ordem de commit da fonte, do evento que disparou a montagem, seja do item ou do pai. Ela vale desde que a leitura já enxergue essa posição.
 
 ```
 documento_busca {
-  id, versao, excluido(bool),
+  id, versao, conteudo_hash, excluido(bool),
   titulo, corpo, autor_nome, categoria_nome, visibilidade[]
 }
 ```
@@ -136,12 +136,14 @@ documento_busca {
 
 ```
 para cada evento do log, em ordem por partição(id):
-    estado = fonte.ler(evento.id)                 # estado atual confirmado
+    estado = fonte.ler(evento.id)                 # item, autor e categoria em um só snapshot
+    se a leitura ainda não alcançou evento.posicao (réplica atrasada):
+        reler do primário ou reenfileirar; não avançar a marca d'água
     se estado inexistente:
-        doc = { id, versao: evento.versao, excluido: true }   # lápide
+        doc = { id, versao: evento.posicao, excluido: true }   # lápide
     senão:
         doc = montar_documento(estado)            # inclui campos desnormalizados
-        doc.versao = estado.versao
+        doc.versao = evento.posicao               # evento do item ou da cascata
     indice.gravar(doc, regra = "aceitar se doc.versao > armazenada.versao")
     avancar_marca_dagua(min(evento.posicao, posicao_transacao_aberta_mais_antiga))
 ```
@@ -154,7 +156,8 @@ A lápide é removida fisicamente por rotina própria, depois de tempo maior que
 ao mudar categoria C:
     ids = fonte.listar_ids_por_categoria(C)
     para cada bloco de ids:
-        enfileirar(reindexar, bloco, deduplicar_por = id)   # usa o mesmo consumidor
+        enfileirar(reindexar, bloco, posicao = posicao do evento de C, deduplicar_por = id, mantendo a maior posicao)
+                                                            # usa o mesmo consumidor
 ```
 
 **Reconstrução sem parada.**
@@ -164,7 +167,8 @@ ao mudar categoria C:
 2. T0 = posicao_atual_do_log()
 3. # as escritas correntes passam a ir também para `nova` (consumidor grava nas duas gerações)
 4. para cada bloco de ids da fonte (com checkpoint):
-       docs = montar_documentos(bloco)
+       p = posicao_atual_do_log()                             # antes de ler
+       docs = montar_documentos(bloco, versao = p)
        nova.gravar(docs, regra = "criar só se ausente")      # nunca sobrescreve mais novo
 5. reprocessar_log(a_partir_de = T0 - folga) em `nova`        # com regra de versão
 6. validar(nova): contagem por faixa, amostra versão-a-versão, avaliação de busca
@@ -176,11 +180,12 @@ ao mudar categoria C:
 
 ```
 a cada ciclo, para cada faixa de ids:
-    h_fonte  = hash(ids_e_versoes_na_fonte(faixa))
-    h_indice = hash(ids_e_versoes_no_indice(faixa))
+    p = posicao_atual_do_log()               # antes de ler a fonte
+    h_fonte  = hash(ids e conteudo_hash dos documentos montados agora da fonte(faixa))
+    h_indice = hash(ids e conteudo_hash no índice(faixa))      # versão igual não prova conteúdo igual
     se h_fonte != h_indice:
         para cada id divergente:
-            enfileirar(reindexar, id)        # fonte é a autoridade
+            enfileirar(reindexar, id, posicao = p)   # fonte é a autoridade; p maior que a gravada, então é aceito
         registrar_metrica(divergencia, faixa)
 ```
 

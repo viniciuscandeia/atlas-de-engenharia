@@ -54,7 +54,7 @@ Propriedades relevantes:
 - Cada partição/fonte gera seu watermark local a partir dos eventos que vê (maior timestamp observado menos uma tolerância, ou menor pendente).
 - Em um operador com várias entradas, o watermark efetivo é o *mínimo* dos watermarks das entradas. Isso é o que torna uma entrada parada um problema.
 - Um operador só repassa o watermark adiante depois de processar tudo que ele libera (incluindo disparar janelas). Assim o watermark a jusante nunca ultrapassa dado ainda em trânsito.
-- Fonte *ociosa* (sem eventos) não avança seu watermark e segura o mínimo. O sistema precisa declará-la ociosa após um tempo, excluindo-a do mínimo até voltar a produzir.
+- Fonte *ociosa* (sem eventos) não avança seu watermark e segura o mínimo. O sistema precisa declará-la ociosa após um tempo, excluindo-a do mínimo até voltar a produzir. Se ela volta com eventos antigos, eles já chegam atrasados: a ociosidade troca a janela parada por dado tardio.
 - *Alinhamento de watermark*: fontes rápidas são pausadas quando ficam à frente das lentas além de um limite de deriva, para não acumular estado nem gerar dado "atrasado" artificial na reprodução histórica.
 
 **Gatilho.** Decide *quando* um painel (pane) da janela é emitido. Famílias:
@@ -87,7 +87,7 @@ Classificação de um evento em relação ao watermark e à janela:
 1. **DEVE** definir a janela a partir da pergunta de negócio e do tempo do evento, não do tipo de ferramenta. Porque: janela em tempo de processamento produz resultados que mudam a cada reprocessamento e não respondem a uma pergunta sobre o mundo.
 2. **DEVE** declarar explicitamente, por agregação, as quatro respostas: agregação, janela, gatilhos e modo de acumulação. Porque: os padrões implícitos (sem atraso permitido, só disparo no prazo) descartam dados em silêncio.
 3. **DEVE** tratar o watermark como estimativa e medir quanto dado chega atrás dele. Porque: um watermark heurístico errado só aparece como número divergente semanas depois.
-4. **DEVE** definir uma política para fonte ociosa (tempo limite de ociosidade) e monitorar o atraso do watermark. Porque: o mínimo entre entradas faz uma partição muda parar todas as janelas.
+4. **DEVE** definir uma política para fonte ociosa (tempo limite de ociosidade) e monitorar o atraso do watermark. A ociosidade só é segura quando o atraso permitido supera o maior silêncio típico da partição mais lenta somado à sua defasagem ao voltar; contar eventos tardios **por partição de origem**. Porque: o mínimo entre entradas faz uma partição muda parar todas as janelas, e excluí-la do mínimo faz os eventos dela chegarem depois do fechamento.
 5. **DEVE** escolher o atraso permitido a partir da distribuição observada de atraso (por exemplo, o percentil que cobre o requisito de completude), não de um valor arbitrário. Porque: cada unidade de atraso permitido retém estado de janela e adia a limpeza.
 6. **DEVE** rotear dado atrasado descartável para uma saída lateral contabilizada, com contador e alarme. Porque: perda silenciosa é indistinguível de dado correto.
 7. **DEVE** documentar para o consumidor se uma janela pode ser emitida mais de uma vez, com que modo de acumulação e como identificar o painel (janela, número do painel, indicador de primeiro/último, tipo antecipado/no prazo/tardio). Porque: o consumidor precisa saber se soma, sobrescreve ou aplica retração.
@@ -180,6 +180,8 @@ fonte: partições P0..P3 de eventos {loja, pedido_id, ts_evento, valor}
 watermark:
   por partição: wm_p = max(ts_evento visto em p) - tolerancia(2 min)
   ocioso(p) se sem eventos por 5 min  -> p sai do mínimo
+    loja offline volta horas depois: coberta pelo atraso_permitido de 6 h; além dele, saída lateral
+    métrica: tardios por partição de origem
   wm_global = min(wm_p de partições não ociosas)
 
 janela:   fixa 10 min sobre ts_evento, chave = loja

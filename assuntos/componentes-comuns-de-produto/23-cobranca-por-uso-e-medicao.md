@@ -232,7 +232,9 @@ CREATE TABLE usage_event (
   properties       TEXT,                        -- dimensões (documento estruturado)
   corrects_event_id VARCHAR(128),               -- preenchido só em correções
   correction_reason VARCHAR(255),
-  correlation_id   VARCHAR(128)
+  correlation_id   VARCHAR(128),
+  billed_period_id  VARCHAR(64) NOT NULL,       -- período que fatura o evento, decidido na ingestão
+  adjusts_period_id VARCHAR(64)                 -- período original, se ele já estava fechado
 );
 
 -- Baldes agregados: derivados e reconstruíveis a partir de usage_event
@@ -257,7 +259,7 @@ CREATE TABLE billing_period (
 
 -- Linhas rated: guardam as entradas do cálculo
 CREATE TABLE rated_line (
-  line_id       VARCHAR(64) PRIMARY KEY,
+  line_id       VARCHAR(64) PRIMARY KEY,        -- hash(período, medida, segmento, período ajustado)
   period_id     VARCHAR(64) NOT NULL REFERENCES billing_period(period_id),
   measure_code  VARCHAR(64) NOT NULL,
   quantity      DECIMAL(24,8) NOT NULL,
@@ -292,40 +294,48 @@ function ingest(event):
   validate(event)                       // campos, medida, cliente, occurred_at plausível
     or reject_with_reason(event)        // vai para fila de inválidos com alerta
   begin transaction
+    period = period_of(event.customer_id, event.occurred_at) with shared lock
+    if period.status == CLOSED:
+      event.adjusts_period_id = period.period_id
+      period = route_post_close(event)  // política: período aberto do ajuste ou da complementar
+        or reject_with_reason(event)    // também com trava compartilhada
+    event.billed_period_id = period.period_id
     inserted = insert_if_absent(usage_event, event)   // PK(event_id) deduplica
     if inserted:
       bucket = floor(event.occurred_at, 15min)
-      period = period_of(event.customer_id, event.occurred_at)
-      if period.status == CLOSED:
-        route_post_close(event)         // política: ajuste, complementar ou rejeição
-      else:
+      if event.adjusts_period_id is null:
         upsert_bucket(event.customer_id, event.measure_code, bucket, event.quantity)
         mark_balance_refresh(event.customer_id, event.received_at)
   commit
   return {status: inserted ? "accepted" : "duplicate"}
 
-// Fechamento: lote, determinístico, é a verdade
-function close_period(period):
-  require now() >= period.closes_at
-  events = select all usage_event for period order by event_id
-  totals = aggregate(events, by measure)               // independente de ordem de chegada
-  realtime = sum_buckets(period)
-  if abs(totals - realtime) > tolerance: block_and_alert(period)
-  price = price_version_for(period.customer_id, period)
-  for each (measure, qty) in totals:
-    line = rate(qty, price.schedule[measure])           // faixas, pacote, mínimo, arredondamento
-    line.credit_used = draw_credits(customer, line.amount, order = PRIORITY_THEN_EXPIRY)
-    insert rated_line(line, price_version = price.version)
-  period.snapshot_hash = hash(events.ids, price.version, rounding_rule)
-  period.status = CLOSED
+// Fechamento: lote, determinístico, é a verdade. Uma transação: queda no meio não deixa nada
+function close_period(period_id):
+  begin transaction
+    period = read period with exclusive lock            // espera ingestões em curso; as novas veem CLOSED
+    if period.status == CLOSED: return                  // reentrante
+    require now() >= period.closes_at
+    events = select usage_event where billed_period_id = period_id order by event_id
+    if abs(aggregate(events without adjustment) - sum_buckets(period)) > tolerance:
+      rollback; block_and_alert(period)
+    // segmento = assinatura e versão de preço vigentes no occurred_at de cada evento
+    totals = aggregate(events, by (measure, segment, adjusts_period_id))
+    for each (key, qty) in totals:
+      line = rate(qty, key.segment.price.schedule[key.measure])   // faixas recomeçam em cada segmento
+      line.line_id = hash(period_id, key)
+      line.credit_used = draw_credits(customer, line, order = PRIORITY_THEN_EXPIRY)  // draw_id por line_id
+      insert rated_line(line, price_version = key.segment.price.version)
+    period.snapshot_hash = hash(events.ids, price versions, rounding_rule)
+    period.status = CLOSED
+  commit
 
 // Correção: nunca edita o original
-function correct(original_id, delta_quantity, reason, author):
-  ingest(event{ event_id = hash("corr", original_id, reason),
+function correct(correction_id, original_id, delta_quantity, reason, author):   // id gerado uma vez pelo operador
+  r = ingest(event{ event_id = hash("corr", original_id, correction_id),
                 corrects_event_id = original_id,
                 quantity = delta_quantity,          // pode ser negativa
                 correction_reason = reason })
-  audit_log(author, original_id, reason)
+  if r.status == "accepted": audit_log(author, original_id, correction_id, delta_quantity, reason)
 ```
 
 ```text
@@ -340,7 +350,9 @@ function rate_graduated(qty, tiers):         // tiers: [(até, tarifa), ...]
   return round_to_minor_unit(amount, rule)       // regra explícita e única
 ```
 
-Explicação de um valor ao cliente (consulta de auditoria): `rated_line` → `price_version` e `tier_applied` → soma de `usage_bucket` do período → `usage_event` por `customer_id`, `measure_code` e `occurred_at` → `correlation_id` da requisição de origem.
+Recomeçar as faixas em cada segmento é uma escolha de contrato; a alternativa é aplicar a faixa ao total do período e ratear entre os segmentos. Declare qual vale. O replay de um período filtra por `billed_period_id`, não por `occurred_at`: assim o evento que chegou depois do fechamento não muda o valor já faturado.
+
+Explicação de um valor ao cliente (consulta de auditoria): `rated_line` → `price_version` e `tier_applied` → soma de `usage_bucket` do período → `usage_event` por `billed_period_id` e `measure_code` → `correlation_id` da requisição de origem.
 
 ## Referências
 

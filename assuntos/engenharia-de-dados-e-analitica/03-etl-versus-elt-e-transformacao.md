@@ -43,7 +43,7 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 
 1. **DEVE** definir o mínimo que precisa ocorrer antes da carga e deixar todo o restante para depois dela. Porque: cada transformação antes da carga é um ponto a mais fora do destino para operar, monitorar e reprocessar.
 2. **DEVE** tratar dado sensível que não pode residir no destino (identificadores diretos, dado regulado, segredo) antes da carga, ou garantir que a zona de aterrissagem tenha o mesmo nível de proteção que o dado de origem. Porque: carregar bruto copia o risco para um ambiente com mais leitores; apagar depois não remove cópias, backups e históricos já gerados.
-3. **DEVE** preservar o dado bruto, imutável, quando a transformação roda depois da carga. Porque: sem o bruto, corrigir uma regra errada exige nova extração da fonte, que pode já ter mudado ou perdido o histórico.
+3. **DEVE** preservar o dado bruto, imutável, quando a transformação roda depois da carga, salvo eliminação obrigatória ([camadas](./04-camadas-de-refinamento-de-dados.md), regra 2). Porque: sem o bruto, corrigir uma regra errada exige nova extração da fonte, que pode já ter mudado ou perdido o histórico.
 4. **DEVE** guardar também uma cópia reprocessável quando a transformação roda antes da carga e a fonte não retém histórico. Porque: ETL sem bruto guardado perde a capacidade de recalcular com lógica nova.
 5. **DEVERIA** preferir ELT quando o destino tem computação elástica, os dados não são sensíveis em estado bruto e a lógica muda com frequência. Porque: iterar sobre a lógica não exige nova extração nem novo motor.
 6. **DEVERIA** preferir ETL (ou o ETL leve do padrão híbrido) quando há dado sensível, restrição regulatória, fonte com formato rígido ou legado, destino local sem computação sobrando, ou borda de rede onde reduzir o volume antes do envio é obrigatório. Porque: nesses casos o custo ou o risco de carregar bruto supera a flexibilidade.
@@ -88,7 +88,7 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 33. **DEVE** materializar como tabela completa o modelo consultado por ferramenta de consumo ou que é pesado e reutilizado por muitos modelos posteriores. Porque: paga-se o cálculo uma vez em vez de a cada leitura.
 34. **DEVE** passar a incremental apenas quando a reconstrução completa ficar lenta ou cara demais. Porque: o incremental exige chave, regra de recorte, tratamento de atraso e rotina de reconstrução completa, ou seja, mais lógica a errar.
 35. **DEVE** em modelo incremental definir: a chave única de linha (sem nulos), a regra de seleção do dado novo, a estratégia de aplicação (acrescentar, mesclar por chave, substituir partições) e como reconstruir tudo. Porque: sem chave, o acréscimo duplica; sem reconstrução completa, correção de lógica não alcança o histórico.
-36. **DEVE** recalcular uma janela de segurança (recuar o limite de corte) em vez de selecionar só o que é estritamente posterior à última execução, quando houver dado que chega atrasado. Porque: o filtro "maior que o último valor" perde linha atrasada para sempre. Ver [backfill, reprocessamento e dados atrasados](./07-backfill-e-reprocessamento.md).
+36. **DEVE** recortar o incremental pela coluna de **chegada ou alteração**, com limite superior explícito, e recuar o limite inferior por uma janela de segurança. Recorte por data de criação só serve a fato que nunca muda. Porque: o filtro "maior que o último valor" perde linha atrasada, e o filtro por data de criação perde toda mudança em linha antiga (pedido cancelado dez dias depois). Ver [backfill, reprocessamento e dados atrasados](./07-backfill-e-reprocessamento.md).
 37. **DEVE** combinar a janela de recálculo com mesclagem por chave ou substituição de partição, nunca com acréscimo cego. Porque: a janela só é segura se reaplicar sobre as mesmas linhas não duplica.
 38. **DEVE** prever o que acontece quando o esquema do modelo muda (coluna nova, removida, tipo alterado): falhar, ignorar ou sincronizar, por decisão explícita. Porque: o padrão "ignorar" omite coluna nova em silêncio e quebra com coluna removida.
 39. **DEVERIA** usar modelo efêmero apenas para lógica leve, usada por um ou dois modelos e que ninguém consulta direto. Porque: não pode ser inspecionado isoladamente e o abuso torna a depuração difícil.
@@ -103,7 +103,7 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 45. **DEVE** tratar nulo explicitamente em chaves de junção, filtros de negação e agregações. Porque: comparação com nulo nunca é verdadeira, então linhas somem de junções e filtros sem erro.
 46. **DEVE** normalizar instantes para um fuso único (UTC) e converter para o fuso de negócio só na apresentação ou em coluna derivada explícita. Porque: misturar fusos produz dias partidos, somas duplicadas ou perdidas na troca de horário. Ver [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
 47. **DEVE** guardar valores monetários e quantidades exatas em tipo decimal de precisão fixa, ou em inteiro da menor unidade, nunca em ponto flutuante binário. Porque: o arredondamento de ponto flutuante acumula erro em somas.
-48. **DEVERIA** gerar chave substituta de forma determinística, derivada da chave natural (por exemplo, resumo criptográfico da concatenação dos campos com separador e tratamento de nulo), e não de sequência ou aleatório. Porque: a mesma entrada precisa render a mesma chave em qualquer reexecução, ambiente ou ordem de carga.
+48. **DEVERIA** gerar chave substituta de forma determinística, derivada da chave natural (por exemplo, resumo criptográfico da concatenação dos campos com separador e tratamento de nulo), e não de sequência ou aleatório. Usar resumo de 128 bits ou mais e testar a unicidade. Se a chave natural for dado pessoal ou enumerável (documento, telefone, e-mail), derivar do pseudônimo feito com segredo, nunca de resumo sem chave ([pseudonimização](../ciclo-de-vida-dos-dados/13-pseudonimizacao-tokenizacao-e-mascaramento.md)). Em dimensão com histórico, incluir o início de vigência na derivação. Porque: a mesma entrada precisa render a mesma chave em qualquer reexecução, ambiente ou ordem de carga, e resumo sem chave de documento se reverte testando todos os valores possíveis.
 49. **DEVE** garantir unicidade e ausência de nulo na chave de cada modelo, e verificá-las por teste. Porque: chave duplicada multiplica linhas em junções e invalida todas as métricas posteriores.
 50. **DEVERIA** padronizar texto (espaços, caixa, codificação) e códigos de domínio na preparação. Porque: variações triviais de grafia impedem junção e quebram contagem de distintos.
 51. **EVITAR** descartar linha inválida em silêncio. Porque: perda invisível é pior que erro. Direcione para quarentena e registre contagem. Ver [qualidade de dados](./16-qualidade-de-dados.md).
@@ -136,10 +136,10 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 | A reconstrução completa ficou lenta ou cara, e o dado é do tipo evento ou crescimento por acréscimo | Incremental com chave, janela de recálculo e reconstrução completa prevista | Mantenha tabela completa |
 | Um incremental resolveria e a plataforma gerencia visão materializada | Visão materializada gerenciada | Incremental próprio |
 | A lógica é leve, usada em 1 a 2 modelos, e ninguém a consulta direto | Efêmero | Visão |
-| Há dado que chega atrasado | Recálculo de janela recuada com mesclagem por chave ou substituição de partição | Filtro estrito por último valor (aceitável só se o atraso for impossível) |
+| Há dado que chega atrasado | Janela recuada sobre a coluna de chegada ou alteração, com mesclagem por chave ou substituição de partição | Filtro estrito por último valor (aceitável só se o atraso for impossível) |
 | A lógica do modelo incremental mudou | Reconstrução completa do modelo e dos dependentes | Nenhuma: incremental não corrige histórico |
 | A regra de transformação é repetida em vários modelos | Extrair para um modelo intermediário ou para a preparação | Manter só se o uso for realmente isolado |
-| Uma chave natural pode ser nula ou composta | Chave substituta determinística com tratamento explícito de nulo e separador | Usar a chave natural se ela é estável, única e não nula |
+| Uma chave natural pode ser nula ou composta | Chave substituta determinística com tratamento explícito de nulo e separador; se for dado pessoal, derivada do pseudônimo (regra 48) | Usar a chave natural se ela é estável, única e não nula |
 | A dimensão muda ao longo do tempo e o volume é pequeno | Instantâneo periódico (reprodutível) | Histórico de validade por linha, se o consumo exigir consulta temporal |
 
 > Nota (posição minoritária): parte das fontes de fornecedores trata ETL e ELT como dicotomia e atribui ao ELT menos infraestrutura e custo inicial menor. A posição adotada aqui é a dominante entre as fontes técnicas: o ELT é o padrão para analítica em destino elástico, mas o custo de computação por uso e a exposição de dado bruto exigem controle, e o padrão híbrido é o desfecho comum. A divergência é de ênfase, não de técnica.
@@ -192,7 +192,8 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 | Cadeia profunda de visões pesadas, consulta lenta | Materializar o ponto caro como tabela ou incremental |
 | Tudo começa incremental "por precaução" | Começar visão ou tabela e migrar sob dor medida |
 | Incremental com acréscimo sem chave; duplicatas após reexecução | Definir chave única e mesclar ou substituir partição |
-| Filtro "maior que o último valor" e linhas atrasadas desaparecem | Recalcular janela recuada com mesclagem por chave |
+| Filtro "maior que o último valor" e linhas atrasadas desaparecem | Recalcular janela recuada, por chegada ou alteração, com mesclagem por chave |
+| Incremental filtra pela data de criação; pedido cancelado depois da janela continua "pago" | Filtrar pela partição de carga ou pelo instante de alteração |
 | Lógica mudou e o histórico incremental ficou com a regra antiga | Reconstrução completa do modelo e dependentes |
 | Modelo lê o relógio do sistema; reprocesso dá resultado diferente | Passar a data lógica como parâmetro |
 | Chave substituta por sequência ou aleatória; recarga muda todas as chaves | Chave derivada deterministicamente da chave natural |
@@ -205,34 +206,37 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 
 ## Exemplo agnóstico
 
-Esquema neutro: fonte de pedidos e de itens, com atraso de até 3 dias, e dado pessoal (documento do cliente) que não pode residir bruto no destino.
+Esquema neutro: fonte de pedidos e de itens que mudam depois de criados, carga que pode falhar por até 3 dias, e dado pessoal (documento do cliente) que não pode residir bruto no destino.
 
 **Antes da carga (ETL leve, só o que precisa).**
 ```text
-extrair pedidos(periodo = data_logica)
+extrair pedidos(alterados_em = data_logica)     # criados ou modificados; o mesmo para itens
 para cada linha:
     documento_protegido = pseudonimo_deterministico(documento_cliente, segredo_do_cofre)
     remover documento_cliente
-gravar em zona_bruta/pedidos/particao = data_logica   # substitui a partição inteira
+gravar em zona_bruta/pedidos/particao_carga = data_logica   # substitui a partição inteira
 ```
 
 **Preparação (1 para 1 com a fonte, visão).**
 ```sql
--- stg_pedidos : sem junção, sem agregação
+-- stg_pedidos : sem junção, sem agregação; a versão mais recente de cada pedido
 select
     id                                     as pedido_id,
     cast(cliente_ref as varchar)           as cliente_ref,
     cast(criado_em as timestamp_utc)       as criado_em_utc,
     cast(valor_centavos as bigint)         as valor_centavos,
-    coalesce(status, 'desconhecido')       as status      -- regra documentada
-from fonte.pedidos
+    coalesce(status, 'desconhecido')       as status,     -- regra documentada
+    particao_carga
+from bruto.pedidos
+manter 1 linha por id, a de maior (modificado_em, particao_carga)
 ```
 
 **Intermediária (muda o grão, isola lógica, visão ou efêmero).**
 ```sql
 -- int_itens_somados_por_pedido : do grão item para o grão pedido
 select pedido_id, sum(quantidade * preco_centavos) as total_itens_centavos
-from stg_itens
+from stg_itens                   -- mesma regra de versão; item removido chega como exclusão lógica
+where not excluido
 group by pedido_id
 ```
 
@@ -250,7 +254,12 @@ select
 from stg_pedidos p
 left join int_itens_somados_por_pedido i using (pedido_id)
 if incremental:
-    where p.criado_em_utc >= (data_logica - interval '3 days')   -- janela > atraso máximo
+    -- pedidos que chegaram ou mudaram, ou cujos itens mudaram, nas últimas cargas
+    where p.pedido_id in (
+        select pedido_id from stg_pedidos where particao_carga between data_logica - 3 and data_logica
+        union
+        select pedido_id from stg_itens   where particao_carga between data_logica - 3 and data_logica)
+    -- parada maior que 3 dias: executar cada data_logica perdida
 ```
 
 **Propriedades verificadas por teste.**
@@ -262,7 +271,7 @@ reexecutar(pedidos, data_logica = D) duas vezes => mesmo estado final
 reconstrucao_completa(pedidos) == incremental acumulado (comparação periódica)
 ```
 
-Observe: nenhuma leitura de relógio; a janela recua 3 dias e a mesclagem por chave evita duplicata; a mudança de lógica exige reconstrução completa; o único passo anterior à carga é o que protege o dado pessoal.
+Observe: nenhuma leitura de relógio; o recorte é pela carga, e não pela criação, então o pedido antigo que mudou de status entra; a janela recua 3 dias e a mesclagem por chave evita duplicata; o modelo sempre grava a versão mais recente, então reexecutar uma data antiga não volta o estado; a mudança de lógica exige reconstrução completa; o único passo anterior à carga é o que protege o dado pessoal.
 
 ## Referências
 
@@ -287,6 +296,6 @@ Observe: nenhuma leitura de relógio; a janela recua 3 dias e a mesclagem por ch
 - Documentação do dbt, camada de staging — https://docs.getdbt.com/best-practices/how-we-structure/2-staging — embasa: o que cabe e o que não cabe na camada de preparação, relação 1 para 1 com a fonte, materialização como visão, leitura de fontes só nessa camada.
 - Documentação do dbt, camada intermediate — https://docs.getdbt.com/best-practices/how-we-structure/3-intermediate — embasa: simplificação estrutural, mudança de grão, isolamento de lógica, funil do DAG, não expor intermediários.
 - Documentação do dbt, Materializations — https://docs.getdbt.com/docs/build/materializations — embasa: visão, tabela, incremental, efêmera e visão materializada; regra de começar por visão.
-- Documentação do dbt, Incremental models — https://docs.getdbt.com/docs/build/incremental-models — embasa: filtro de dado novo, chave única, estratégias de aplicação, dado atrasado por janela recuada, reconstrução completa, mudança de esquema.
+- Documentação do dbt, Incremental models — https://docs.getdbt.com/docs/build/incremental-models — embasa: filtro de linhas criadas ou modificadas desde a última execução, chave única, estratégias de aplicação, reconstrução completa, mudança de esquema. (A página não trata de dado atrasado; a janela recuada vem de conhecimento consolidado.)
 - AWS, "The difference between ETL and ELT" — https://aws.amazon.com/compare/the-difference-between-etl-and-elt — embasa: ordem e local da transformação, dado bruto reutilizável, flexibilidade, conformidade e casos em que ETL ainda se aplica (legado, experimentação, borda).
 - Kimball Group, "ETL Architecture: 34 Subsystems" — https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/etl-architecture-34-subsystems/ — embasa: agrupamento em extração, limpeza e conformidade, entrega e gerenciamento; monitoramento de erros de qualidade. (A página não detalha chaves substitutas nem auditoria; essas regras vêm do livro citado e de conhecimento consolidado.)

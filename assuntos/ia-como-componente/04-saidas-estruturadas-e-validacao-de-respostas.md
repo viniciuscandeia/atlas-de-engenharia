@@ -26,7 +26,7 @@ relacionados: [ia-como-componente/01-fundamentos-de-ia-como-componente, ia-como-
 **O que a restrição garante e o que não garante.**
 
 - Garante: a saída é sintaticamente válida e respeita os tipos, enumerações e campos obrigatórios que o mecanismo suporta.
-- Não garante: que o conteúdo esteja correto, que seja coerente com a entrada, que não seja inventado, que valores respeitem regras de negócio, nem que a geração termine (corte por limite de tokens deixa a estrutura incompleta). "Formato válido" e "resposta correta" são propriedades independentes: um modelo que não sabe a resposta produz uma resposta errada e perfeitamente formatada.
+- Não garante: que o conteúdo esteja correto, que seja coerente com a entrada, que não seja inventado, que valores respeitem regras de negócio, nem que a geração termine: a garantia de forma não vale quando a geração é cortada por limite de tokens nem quando o modelo recusa. Por isso o motivo de parada é lido antes de interpretar a saída. "Formato válido" e "resposta correta" são propriedades independentes: um modelo que não sabe a resposta produz uma resposta errada e perfeitamente formatada.
 - Recursos de esquema suportados variam entre mecanismos. Restrições numéricas, padrões, composição condicional e recursão profunda costumam ter suporte parcial. Esquema aceito pelo validador pode ser recusado ou ignorado pelo mecanismo de geração.
 
 **Efeito da restrição sobre a qualidade.** A evidência é dividida (ver nota abaixo). O consenso prático: o efeito depende de modelo, tarefa e qualidade do prompt. Em classificação com rótulos fixos, restringir o espaço de respostas tende a ajudar. Em raciocínio de vários passos, forçar a estrutura desde o primeiro token e esquemas rígidos tendem a prejudicar, sobretudo quando o campo de resposta vem antes do campo de raciocínio. Por isso o desenho do esquema (ordem dos campos, espaço para raciocínio livre) é parte da qualidade.
@@ -46,7 +46,7 @@ relacionados: [ia-como-componente/01-fundamentos-de-ia-como-componente, ia-como-
 9. **DEVE** registrar cada falha de validação com tipo, campo, tentativa e saída bruta (respeitando privacidade). Porque: a taxa de falha por tipo é o indicador de saúde do contrato e orienta ajustes de esquema e prompt.
 10. **DEVE** medir, com conjunto de avaliação próprio, o efeito do formato sobre a qualidade para o par modelo e tarefa em uso (estruturado contra livre, com o mesmo prompt). Porque: a literatura mostra efeitos positivos, nulos e negativos conforme modelo e tarefa. Ver [avaliação de sistemas de IA](./08-avaliacao-de-sistemas-de-ia.md).
 11. **DEVERIA** usar geração restrita quando o mecanismo está disponível e o esquema é suportado, mantendo a validação posterior. Porque: elimina a maior parte das falhas sintáticas e reduz o custo de nova tentativa.
-12. **DEVERIA** colocar o campo de raciocínio antes do campo de resposta quando o esquema inclui raciocínio, ou deixar o modelo raciocinar em texto livre e só então converter para o esquema. Porque: a ordem inversa leva a respostas sem passos intermediários e piora tarefas de raciocínio.
+12. **DEVERIA** colocar o campo de raciocínio antes do campo de resposta em modelo **sem** raciocínio nativo, ou deixar o modelo raciocinar em texto livre e só então converter para o esquema. Com raciocínio nativo, não peça esse campo: peça evidência ou justificativa curta. Porque: resposta antes do raciocínio piora tarefas de vários passos, e pedir de novo o que o modelo já fez internamente só gasta tokens.
 13. **DEVERIA** descrever o esquema também no prompt (campos, significado, um exemplo completo que siga exatamente a estrutura) mesmo com geração restrita. Porque: a máscara não ensina o significado dos campos; sem descrição o modelo preenche a estrutura com conteúdo pior.
 14. **DEVERIA** preferir espaços de resposta fechados (enumerações, intervalos, identificadores de uma lista fornecida) a texto livre sempre que o consumidor for código. Porque: reduz o espaço de erro e torna a validação exata.
 15. **DEVERIA** manter o esquema pequeno e plano: poucos campos, pouco aninhamento, nomes autoexplicativos, descrições curtas. Porque: esquemas grandes aumentam erros de preenchimento, custo de compilação e incompatibilidade com o mecanismo de geração.
@@ -135,7 +135,7 @@ Extração de dados de um texto de contrato com contrato de saída, validação 
 ```
 # 1. Contrato de saída (esquema neutro)
 SCHEMA ExtracaoContrato v2:
-  raciocinio:       texto curto            # antes da conclusão
+  raciocinio:       texto curto            # só em modelo sem raciocínio nativo; antes da conclusão
   evidencias:       lista de { campo, trecho_literal }
   valor_total:      número >= 0 | nulo     # nulo = não consta no texto
   moeda:            enum { BRL, USD, EUR, outra, indeterminada }
@@ -145,20 +145,25 @@ SCHEMA ExtracaoContrato v2:
 # 2. Chamada, com geração restrita se o mecanismo suportar o esquema
 funcao extrair(texto, tentativas_max = 2, orcamento_tokens = 6000):
     mensagens = [instrucao(SCHEMA, descricao_dos_campos, exemplo_completo), texto]
-    gasto = 0
+    gasto = 0; teto_saida = 1200
     para t em 1..(tentativas_max + 1):
-        resp = modelo.gerar(mensagens, esquema = SCHEMA, limite_saida = 1200)
+        resp = modelo.gerar(mensagens, esquema = SCHEMA, limite_saida = teto_saida)
         gasto += resp.tokens
-        se resp.motivo_parada == "limite":            # objeto possivelmente truncado
-            erro = erro("TRUNCADO", "saída cortada; reduzir raciocínio")
+        se resp.motivo_parada == "recusa":            # fora do esquema; repetir igual não muda nada
+            registrar(tipo = "RECUSA", tentativa = t, versao = SCHEMA.versao)
+            retornar falha(erro("RECUSA", recuperavel = falso))
+        se resp.motivo_parada == "limite":            # objeto truncado: não validar nem reaproveitar
+            problema = erro("TRUNCADO", "saída cortada", recuperavel = (teto_saida == 1200))
+            teto_saida = 2400                         # uma única ampliação
         senão:
             r = validar(resp.texto, texto)
             se r.ok: retornar sucesso(r.objeto)
-            erro = r.erro
-        registrar(tipo = erro.tipo, campo = erro.campo, tentativa = t, versao = SCHEMA.versao)
-        se erro.recuperavel == falso ou gasto >= orcamento_tokens: parar
-        mensagens += [resp.texto, "Resposta rejeitada: " + erro.descricao + ". Corrija só isso."]
-    retornar falha(erro)            # chamador decide: revisão humana, fallback, erro
+            problema = r.erro
+        registrar(tipo = problema.tipo, campo = problema.campo, tentativa = t, versao = SCHEMA.versao)
+        se problema.recuperavel == falso ou gasto >= orcamento_tokens: parar
+        se problema.tipo != "TRUNCADO":
+            mensagens += [resp.texto, "Resposta rejeitada: " + problema.descricao + ". Corrija só isso."]
+    retornar falha(problema)            # chamador decide: revisão humana, fallback, erro
 
 # 3. Validação em níveis
 funcao validar(bruto, texto_origem):
@@ -169,14 +174,15 @@ funcao validar(bruto, texto_origem):
     para ev em obj.evidencias:                            # nível 3: semântica
         se ev.trecho_literal nao_em texto_origem:
             retornar erro("VALOR_INVENTADO", ev.campo, recuperavel = verdadeiro)
-    se obj.valor_total != nulo e numero_nao_aparece(obj.valor_total, texto_origem):
-        retornar erro("VALOR_NAO_ENCONTRADO", "valor_total", recuperavel = verdadeiro)
-    se obj.data_assinatura > hoje():
+    para campo em [valor_total, data_assinatura]:         # o valor precisa estar na evidência do próprio campo
+        se obj[campo] != nulo e nenhuma_evidencia(obj.evidencias, campo, contem = obj[campo]):
+            retornar erro("VALOR_SEM_EVIDENCIA", campo, recuperavel = verdadeiro)
+    se obj.data_assinatura != nulo e obj.data_assinatura > hoje():
         retornar erro("REGRA_NEGOCIO", "data_assinatura", recuperavel = falso)
     retornar ok(obj)
 ```
 
-Pontos do exemplo: ausência tem representação (`nulo`, `indeterminada`); a enumeração tem escape; raciocínio e evidências vêm antes da conclusão; cada valor numérico é conferido na fonte; o erro específico volta ao modelo; o laço tem limite de tentativas e de custo; a falha final é devolvida ao chamador em vez de virar valor padrão.
+Pontos do exemplo: ausência tem representação (`nulo`, `indeterminada`); a enumeração tem escape; raciocínio e evidências vêm antes da conclusão; cada valor é conferido no trecho citado para aquele campo, e o trecho, na fonte; recusa não é retentada; truncamento amplia o teto uma vez, sem anexar o parcial; o erro específico volta ao modelo; o laço tem limite de tentativas e de custo; a falha final é devolvida ao chamador em vez de virar valor padrão.
 
 ## Referências
 
@@ -200,6 +206,7 @@ Pontos do exemplo: ausência tem representação (`nulo`, `indeterminada`); a en
 
 **Sites/guias de referência**
 
+- Documentação de API de provedor (saídas estruturadas) — https://platform.claude.com/docs/en/build-with-claude/structured-outputs — embasa: recusa ou corte por limite podem quebrar a forma; conferir o motivo de parada antes de interpretar (consulta em 25 de dezembro de 2026).
 - JSON Schema, *Understanding JSON Schema*, seção de objetos — https://json-schema.org/understanding-json-schema/reference/object — embasa: obrigatoriedade, propriedades extras, o que o esquema não valida (presença opcional, objeto vazio válido).
 - JSON Schema, *Understanding JSON Schema*, validação condicional — https://json-schema.org/understanding-json-schema/reference/conditionals — embasa: dependências entre campos, condicional, dependência de versão do rascunho do padrão.
 - JSON Schema, *Understanding JSON Schema* (índice) — https://json-schema.org/understanding-json-schema/ — embasa: tipos, enumerações, composição, anotações que não alteram a validação.

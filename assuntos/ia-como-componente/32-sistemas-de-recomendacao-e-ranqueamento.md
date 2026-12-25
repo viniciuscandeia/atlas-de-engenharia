@@ -67,7 +67,7 @@ relacionados: [ia-como-componente/08-avaliacao-de-sistemas-de-ia, ia-como-compon
 19. **DEVE** tratar não-interação como sinal fraco e dependente da exposição. Porque: itens nunca exibidos entram no treino como negativos falsos e a política corrente se auto-confirma.
 20. **DEVERIA** corrigir viés de posição (peso inverso pela probabilidade de exame da posição, ou posição como atributo de treino, removida no serviço). Porque: itens no topo recebem mais cliques por estarem no topo.
 21. **DEVERIA** manter uma parcela pequena de tráfego com exibição aleatória ou aleatorizada, usada para treino de correção e para avaliação não enviesada. Porque: é a única fonte de dados livre do viés da política corrente.
-22. **DEVERIA** usar ponderação pelo inverso da propensão (com versão normalizada e truncamento de pesos) em treino e avaliação contrafactual. Porque: corrige o viés de exposição; o estimador puro tem variância alta quando propensões são pequenas, e a normalização troca um pouco de viés por estabilidade.
+22. **DEVERIA** usar ponderação pelo inverso da propensão (com versão normalizada e truncamento de pesos) em treino e avaliação contrafactual, **só** em eventos de política com sorteio registrado, em que todo item avaliado tinha probabilidade positiva de aparecer. Porque: corrige o viés de exposição; em ordem determinística a propensão é 0 ou 1 e o peso não corrige nada. O estimador puro tem variância alta quando propensões são pequenas, e a normalização e o truncamento a reduzem ao custo de algum viés.
 23. **DEVE** monitorar concentração: distribuição de consumo entre itens, cobertura do catálogo, similaridade média entre usuários, diversidade por usuário. Porque: o laço fechado homogeneíza o comportamento e não aumenta a utilidade, e isso não aparece em métrica de acurácia média.
 24. **EVITAR** retreinar continuamente só com dados gerados pelo sistema corrente, sem exploração nem correção. Porque: cada ciclo aumenta a homogeneização e a perda de utilidade, distribuída de forma desigual (usuários de nicho perdem mais).
 
@@ -180,7 +180,7 @@ func recomendar(usuario, contexto, n):
     c1 = indice_vizinhos.buscar(vetor_usuario(atributos_consulta), k=500)
     c2 = populares_segmentados(contexto, k=200)
     c3 = recentes_do_contexto(contexto, k=100)
-    c4 = itens_novos_com_cota(k=50, propensao=registrar)            # exploração controlada
+    c4 = itens_novos_com_cota(k=50)                                 # exploração; entrar aqui não é ser exibido
     candidatos = deduplicar(c1 + c2 + c3 + c4)
     candidatos = filtros_rigidos(candidatos, usuario)               # indisponível, bloqueado, já visto
 
@@ -193,14 +193,29 @@ func recomendar(usuario, contexto, n):
 
     # 3. reordenação
     lista = []
-    enquanto len(lista) < n:
-        melhor = argmax_item( item.pontuacao - lambda * semelhanca_max(item, lista) )  # relevância x diversidade
+    restantes = cópia(candidatos)
+    enquanto len(lista) < n e restantes nao vazio:                   # cada volta remove um item: sempre termina
+        melhor = argmax(restantes, item.pontuacao - lambda * semelhanca_max(item, lista))  # relevância x diversidade
+        restantes.remover(melhor)
         se respeita_cotas(lista, melhor): lista.adicionar(melhor)
-    lista = aplicar_slots_reservados(lista)                          # regras de negócio rotuladas
-    registrar_exibicao(usuario, lista, posicoes, pontuacoes, versao_modelo, propensoes)
+    propensoes = nulo                                                # ordem determinística: sem propensão utilizável
+
+    # fatia pequena e estável de usuários recebe ordem aleatória entre os melhores
+    se hash(usuario, id_do_experimento) em fatia_aleatorizada (1%):
+        base = primeiros K itens elegíveis, por pontuação; K > n
+        lista = sortear_sem_reposicao(base, n)                       # todo item de base: n/K de ser exibido
+        propensoes = n / K                                           # e 1/K por posição; com menos de K elegíveis, K = len(base)
+
+    retornar finalizar(usuario, lista, propensoes)
+
+# única saída, também para a lista degradada
+func finalizar(usuario, lista, propensoes):
+    lista = filtros_rigidos(aplicar_slots_reservados(lista), usuario)   # filtro depois dos slots; pode sair menor que n
+                                                                        # slot entra em posição extra: não tira item sorteado nem muda a propensão
+    registrar_exibicao(usuario, lista, posicoes, pontuacoes, versao_modelo, propensoes, origem_de_cada_item)
     retornar lista
 
-    # em estouro de tempo de qualquer estágio: retornar lista_pre_computada(segmento)
+# em estouro de tempo de qualquer estágio: finalizar(usuario, lista_pre_computada(segmento), nulo)
 
 # --- ciclo offline ---
 func treinar_e_publicar():
@@ -208,7 +223,9 @@ func treinar_e_publicar():
     para cada evento:
         x = atributos_no_instante(evento.t)                 # consulta pontual no tempo; sem vazamento
         x.idade_do_exemplo = agora - evento.t               # zerado no serviço
-        peso = 1 / max(propensao(evento), piso)             # correção de exposição, com truncamento
+        peso = 1                                            # log determinístico: não há propensão a inverter
+        se evento.propensao != nulo:                        # só a fatia aleatorizada, sem itens de slot
+            peso = 1 / max(evento.propensao, piso)          # com truncamento; também estima o efeito da posição
         rotulo = proxima_interacao_apos(evento.t)           # prever o futuro, não evento do meio
     modelo = treinar(amostras, limite_por_usuario)
     avaliar_offline(modelo, teste_posterior_no_tempo)        # topo-N, cobertura, concentração

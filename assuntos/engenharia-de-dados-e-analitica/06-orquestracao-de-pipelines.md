@@ -66,6 +66,8 @@ Diferença prática: na visão por tarefa, "o job das 02h terminou" não diz se 
 25. **EVITAR** sensor com intervalo de verificação mais curto do que a granularidade em que a fonte muda. Porque: consome capacidade sem ganho de latência.
 26. **EVITAR** apagar tarefas do grafo que já tiveram execuções que precisam de auditoria sem preservar o histórico. Porque: tarefas removidas somem das visões e seus registros ficam inacessíveis.
 27. **EVITAR** retentativas nas camadas de orquestrador e de motor de computação ao mesmo tempo sem contabilizar o produto. Porque: três tentativas em cada camada viram nove e podem duplicar efeitos.
+28. **DEVE**, ao expirar ou abandonar uma tentativa, cancelar o trabalho que ela submeteu ao motor externo e confirmar o cancelamento antes de retentar. Porque: o tempo limite encerra só a espera do orquestrador; a consulta abandonada continua rodando e grava depois da tentativa nova.
+29. **DEVE** manter no máximo uma execução ativa por (ativo, partição), incluindo reprocesso manual e backfill, e levar o número da tentativa até a publicação, que rejeita tentativa mais antiga que a última aceita. Porque: o cancelamento pode falhar, e a exclusão mútua do orquestrador não alcança um processo que ele já deu por morto.
 
 ## Decisões
 
@@ -106,7 +108,7 @@ Diferença prática: na visão por tarefa, "o job das 02h terminou" não diz se 
 - **Política por tipo de erro:** erros transitórios retentam; erro de validação e contrato falham direto; algumas esperas (limite de taxa) reagendam sem consumir tentativa, com teto de reagendamentos.
 - **Alerta de atraso:** definido contra o prazo do pipeline, não contra a duração da tarefa, e disparado enquanto a execução ainda roda ("não vai dar tempo").
 - **Alerta de falha:** só após esgotar as retentativas, para não gerar ruído a cada tentativa.
-- **Tarefa presa:** detecção de ausência de sinal de vida (processo morto sem reportar) com marcação automática como falha e retentativa se houver.
+- **Tarefa presa:** detecção de ausência de sinal de vida (processo morto sem reportar) com marcação automática como falha e, depois de cancelar o trabalho externo, retentativa se houver (regras 28 e 29).
 
 ### Promoção e teste entre ambientes
 
@@ -184,18 +186,23 @@ Dois pipelines de times diferentes; o consumidor depende do ativo, não do horá
 ativo vendas_dia_limpa:
   particionado_por: dia
   depende_de: [vendas_dia_bruta]
-  computar(intervalo):
-    submeter_ao_motor(
-      sql = "INSERT OVERWRITE vendas_limpa PARTITION (dia = :intervalo.inicio)
+  computar(intervalo, tentativa):         # tentativa: número crescente por partição
+    trabalho = submeter_ao_motor(
+      sql = "grava em vendas_limpa_preparo/:tentativa
              SELECT ... FROM vendas_bruta WHERE dia = :intervalo.inicio",
-      params = {intervalo})
-    esperar_conclusao(timeout_tentativa = 45min)
-  verificacoes:
-    - contagem_linhas(intervalo) > 0
-    - frescor <= 2h
+      params = {intervalo, tentativa})
+    esperar_conclusao(trabalho, timeout_tentativa = 45min)
+      ao expirar: cancelar(trabalho); confirmar_cancelamento(trabalho); falhar
+  verificacoes_no_preparo:                # reprovou: a partição publicada continua a anterior
+    - contagem_linhas na faixa esperada para o dia
+    - frescor <= 2h                       # só na execução agendada; reprocesso de dia antigo não avalia
+  publicar(intervalo, tentativa):
+    trocar_particao(vendas_limpa, dia = intervalo.inicio, origem = preparo/tentativa)
+      somente_se tentativa > ultima_publicada(dia)
   politica_execucao:
     retentativas: 3, espera: exponencial(2min, teto 20min)
     falha_imediata_em: [ErroDeContrato, ErroDeValidacao]
+    concorrencia: 1 por (ativo, dia), inclusive reprocesso manual
     pool: "motor_batch", vagas: 4
   prazo_entrega: dia + 1 as 06:00   # alerta de atraso enquanto roda
 

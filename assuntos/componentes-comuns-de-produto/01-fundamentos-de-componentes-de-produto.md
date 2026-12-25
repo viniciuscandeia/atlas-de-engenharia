@@ -145,7 +145,9 @@ documento(id, tenant_id, titulo, corpo, versao, atualizado_em)
 -- Estado visível do trabalho assíncrono
 tarefa_derivacao(
   id, tenant_id, tipo,             -- 'indexar_documento'
-  chave_idempotencia,              -- hash(tipo, documento.id, documento.versao)
+  documento_id, versao, geracao,   -- geracao = índice de destino
+  chave_idempotencia,              -- hash(tipo, documento_id, versao, geracao)
+  reservada_ate,                   -- reserva vencida volta a ser elegível
   estado,                          -- pendente | em_andamento | concluida | falhou
   tentativas, proxima_tentativa_em, erro_legivel,
   UNIQUE(chave_idempotencia)
@@ -153,10 +155,11 @@ tarefa_derivacao(
 
 -- Interface do produto (a fronteira)
 interface IndiceDeBusca:
-  gravar(tenant_id, doc_id, versao, campos) -> resultado   -- idempotente por (doc_id, versao)
-  remover(tenant_id, doc_id, versao)
+  gravar(geracao, tenant_id, doc_id, versao, campos) -> resultado   -- recusa versão menor ou igual
+  remover(geracao, tenant_id, doc_id, versao)
   consultar(tenant_id, consulta_do_produto) -> lista de (doc_id, pontuacao)
-  recriar(tenant_id) -> desfaz e reprocessa a partir da fonte
+  criar_geracao(tenant_id) -> geracao    -- índice vazio ao lado; a consulta segue na atual
+  ativar(tenant_id, geracao)             -- troca o apontador de leitura
 
 -- Adaptador A (fornecedor atual) e adaptador B (simulado em memória) implementam a interface.
 -- Erros do fornecedor são traduzidos para: Transitorio | Permanente | LimiteExcedido.
@@ -164,29 +167,36 @@ interface IndiceDeBusca:
 -- 1. Escrita do usuário: uma única transação na fonte da verdade
 transacao:
   atualizar documento ...; versao = versao + 1
-  inserir tarefa_derivacao(chave = hash('indexar', id, versao), estado = 'pendente')
-    ignorando conflito na chave_idempotencia
+  para cada geracao em uso (a ativa e a que está em construção):
+    inserir tarefa_derivacao(chave = hash('indexar', id, versao, geracao), estado = 'pendente')
+      ignorando conflito na chave_idempotencia
+  -- excluir documento também sobe a versão e insere tarefa
 
 -- 2. Trabalhador assíncrono
 loop:
-  t = reservar_proxima_tarefa(estado = 'pendente', proxima_tentativa_em <= agora)
+  t = reservar_proxima_tarefa(estado = 'pendente' ou reserva vencida, proxima_tentativa_em <= agora)
   doc = ler documento(t.documento_id)
-  se doc.versao > t.versao: marcar t 'concluida' (há tarefa mais nova); continuar
   tentar:
-    indice.gravar(doc.tenant_id, doc.id, doc.versao, campos(doc))
+    se doc ausente: indice.remover(t.geracao, t.tenant_id, t.documento_id, t.versao)
+    senao: indice.gravar(t.geracao, doc.tenant_id, doc.id, doc.versao, campos(doc))   # sempre o estado atual
     marcar t 'concluida'
   capturar Transitorio:
-    t.tentativas += 1; t.proxima_tentativa_em = agora + espera_exponencial(t.tentativas)
+    t.tentativas += 1
     se t.tentativas > LIMITE: marcar 'falhou' e alertar
+    senao: devolver a 'pendente', proxima_tentativa_em = agora + espera_exponencial(t.tentativas)
   capturar Permanente:
     marcar 'falhou' com erro_legivel; alertar
 
 -- 3. Reconstrução (procedimento documentado e ensaiado)
 recriar_indice(tenant):
-  indice.recriar(tenant)
-  para cada documento em lotes ordenados por id: enfileirar tarefa de indexação
-  comparar contagem fonte x índice e amostra de conteúdo; registrar duração
+  g = indice.criar_geracao(tenant); registrar g como "em construção"    # as escritas passam a ir às duas
+  para cada documento em lotes ordenados por id: enfileirar tarefa de indexação na geracao g
+  esvaziar a fila de g; comparar ids e versões fonte x g e reenfileirar as diferenças, até zerar
+  comparar amostra de conteúdo; indice.ativar(tenant, g); repetir a comparação; registrar duração
+  descartar a geração anterior após a carência
 ```
+
+A geração faz parte da chave: sem ela, o documento que não mudou já tem tarefa concluída, a inserção é ignorada e ele nunca entra no índice novo. A `versao` do documento basta aqui porque todo o conteúdo vem de uma só entidade; se o índice junta dados de várias, a versão precisa cobrir todas. Isso e a reconstrução em detalhe estão em [08](./08-sincronizacao-e-reindexacao-do-indice.md).
 
 O domínio só vê `IndiceDeBusca`. Trocar o fornecedor significa escrever o adaptador B, executar a reconstrução e alternar a configuração, sem tocar em regras de negócio nem em telas.
 

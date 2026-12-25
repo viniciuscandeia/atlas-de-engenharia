@@ -47,7 +47,7 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 8. **DEVE** definir "obrigatória" como propriedade do catálogo, nunca como flag passada pelo chamador no momento do envio. Porque: um chamador que declara obrigatória uma campanha de marketing burla toda a política.
 9. **DEVE** restringir a classe obrigatória aos casos de segurança, verificação de identidade, aviso legal e mudança de condições do serviço, e revisar essa lista com responsável jurídico. Porque: abuso da classe obrigatória é violação regulatória e causa de reclamação em massa.
 10. **DEVE** mostrar categorias obrigatórias na tela de preferências com o controle desabilitado e a explicação, em vez de escondê-las. Porque: o usuário precisa saber por que continua recebendo.
-11. **DEVE** exigir pelo menos um canal alcançável para categoria obrigatória e usar o canal mais seguro disponível quando o preferido falhar, respeitando bloqueios técnicos (endereço inválido, número suprimido por reclamação). Porque: obrigatória não significa "ignorar supressão técnica".
+11. **DEVE** exigir pelo menos um canal alcançável para categoria obrigatória e usar o canal mais seguro disponível quando o preferido falhar, respeitando bloqueios técnicos (endereço inválido, canal suprimido por reclamação contra o próprio fluxo obrigatório). Porque: obrigatória não significa "ignorar supressão técnica".
 12. **EVITAR** misturar conteúdo promocional em mensagem transacional. Porque: a mensagem passa a ser tratada como comercial e deixa de ter a isenção de descadastro; além disso, remetentes e caixas postais recomendam separar os fluxos.
 
 ### Consentimento e sua prova
@@ -66,7 +66,7 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 21. **DEVE** assinar digitalmente a mensagem (DKIM) cobrindo os dois cabeçalhos de lista. Porque: sem assinatura válida que cubra esses cabeçalhos, o receptor não deve oferecer o um clique.
 22. **DEVE** implementar o endpoint de um clique como POST sem autenticação, sem cookie e sem redirecionamento, que identifica destinatário e lista exclusivamente pelo token na URI e conclui o descadastro sem confirmação adicional. Porque: o cliente de e-mail faz o POST em segundo plano; redirecionamento pode converter o POST em GET e falhar.
 23. **DEVE** gerar o token como valor opaco, não adivinhável, assinado ou armazenado em servidor, vinculado a (destinatário, escopo, mensagem) e verificado no servidor. Porque: sem isso qualquer pessoa forja descadastros contra terceiros.
-24. **DEVE** manter o mesmo manipulador para GET (clique do usuário) e POST (um clique), com semântica distinta: o GET mostra uma página que aplica o descadastro padrão e oferece alternativas (frequência, categoria, soneca) e o POST aplica sem interação. Porque: prefetch e verificadores de segurança de e-mail executam GET sem intenção do usuário; GET que muda estado de forma irreversível causa descadastros fantasma.
+24. **DEVE** separar GET (clique do usuário) e POST (um clique) na mesma URI: o GET só mostra a página, com o botão que confirma o descadastro padrão por POST e as alternativas (frequência, categoria, soneca), e **NÃO DEVE** alterar estado; o POST de um clique aplica sem interação. Porque: prefetch e verificadores de segurança de e-mail executam GET sem intenção do usuário e causariam descadastros fantasma.
 25. **DEVE** tornar o descadastro idempotente e responder sucesso mesmo se já descadastrado ou se o token estiver expirado para um destinatário já suprimido. Porque: repetições são normais; um erro leva o cliente a insistir ou o usuário a reclamar como spam.
 26. **DEVE** aplicar o descadastro imediatamente no estado de preferência e supressão (o prazo legal máximo é teto, não meta) e manter o link válido por pelo menos 30 dias após o envio (mínimo da norma norte-americana; algumas jurisdições exigem mais), preferindo indefinidamente. Porque: a norma citada exige processar em até 10 dias úteis e manter o mecanismo funcional por essa janela; usuários clicam em mensagens antigas.
 27. **DEVERIA** limitar o descadastro a uma página de no máximo um clique adicional, sem login e sem pedir informação além do endereço, e oferecer alternativas (menor frequência, outras categorias, soneca) como opções, nunca como obstáculo. Porque: cada clique extra empurra o usuário para o botão de spam, que é pior para a reputação do remetente.
@@ -77,9 +77,9 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 
 30. **DEVE** manter uma lista de supressão por canal e endereço (normalizado), separada das preferências, com motivo, origem, data e escopo (global, por remetente, por categoria). Porque: a trava de sistema não pode depender da correção de uma linha de preferência.
 31. **DEVE** inserir na supressão: descadastro global, reclamação de spam (feedback loop), rejeição permanente (endereço inexistente), número ou token de push invalidado, pedido de apagamento, e ordem judicial ou regulatória. Porque: enviar de novo para essas origens destrói reputação.
-32. **DEVE** distinguir supressão que impede **qualquer** envio (reclamação, apagamento) de supressão que impede apenas marketing (descadastro), e aplicar a mais restritiva por categoria obrigatória: a verificação de segurança ainda pode sair para um endereço descadastrado de marketing, mas não para um endereço inexistente. Porque: confundir os escopos ou bloqueia mensagens críticas ou viola o descadastro.
+32. **DEVE** dar escopo a cada supressão. `tudo`: endereço inexistente, apagamento e ordem legal. Reclamação de spam: o fluxo em que ocorreu mais todo o opcional e de marketing; mensagem obrigatória de segurança continua, por remetente transacional separado, salvo se a reclamação foi contra esse próprio fluxo, caso em que o canal fica suprimido e a mensagem sai por outro canal ou vira pendência visível na conta. Descadastro: só o escopo escolhido. Porque: confundir os escopos ou bloqueia redefinição de senha e alerta de acesso, ou viola o descadastro.
 33. **DEVE** remover da supressão só por ação explícita e comprovada do titular (novo opt-in), nunca por importação em lote ou por reativação automática. Porque: reimportações de planilhas antigas reabilitam endereços descadastrados.
-34. **DEVE** guardar a supressão como hash do endereço quando precisar manter o bloqueio após apagar dados pessoais. Porque: permite respeitar o apagamento sem perder a trava.
+34. **DEVE** guardar a supressão como hash **com chave** (HMAC, chave fora do banco) do endereço quando precisar manter o bloqueio após apagar dados pessoais. Porque: permite respeitar o apagamento sem perder a trava; hash simples de e-mail ou telefone é revertido por dicionário.
 
 ### Avaliação no momento do envio
 
@@ -118,7 +118,7 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 | Preferência mudada com mensagens na fila | Reavaliar na entrega e descartar as inelegíveis | Nunca confiar só no estado lido na geração |
 | Serviço de preferências separado | Consulta síncrona no envio ou cópia local com invalidação por evento | Módulo interno com a mesma interface se o sistema for único |
 | Usuário aciona descadastro de categoria obrigatória | Explicar que é obrigatória; oferecer trocar de canal | Nunca ignorar silenciosamente |
-| Endereço em supressão global e mensagem obrigatória de segurança | Aplicar a regra do escopo da supressão: reclamação e apagamento bloqueiam; descadastro de marketing não bloqueia | Não enviar e registrar o motivo |
+| Endereço em supressão global e mensagem obrigatória de segurança | Aplicar a regra do escopo: apagamento, endereço inexistente e ordem legal bloqueiam; descadastro e reclamação contra outro fluxo não bloqueiam | Reclamação contra o próprio fluxo obrigatório: não enviar por esse canal, registrar o motivo e usar outro canal ou pendência visível na conta |
 | Importação em lote de contatos | Importar sem consentimento: sem marketing, até haver prova; respeitar a supressão | Importar com registro de origem e prova do consentimento |
 
 > Nota (posição minoritária): parte dos guias de produto sugere que mensagens transacionais "geralmente não podem ser desligadas". A posição dominante em guias de entregabilidade e de regulação é mais fina: transacional isenta de descadastro de marketing, mas o usuário deve poder escolher canal e a mensagem não pode carregar publicidade. Adote a versão fina.
@@ -147,7 +147,7 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 - [ ] Nenhum envio ignora a avaliação de entrega (incluindo fallback, resumos e reenvios manuais).
 - [ ] Nenhum chamador consegue marcar mensagem como obrigatória.
 - [ ] Token de descadastro é opaco, verificado e não permite descadastrar terceiros.
-- [ ] GET não aplica mudança irreversível sem ação do usuário; POST de um clique funciona sem cookie e sem redirecionamento.
+- [ ] GET não altera estado; POST de um clique funciona sem cookie e sem redirecionamento.
 - [ ] Descadastro repetido retorna sucesso.
 - [ ] Eventos de consentimento nunca são sobrescritos nem apagados fora da política de retenção.
 - [ ] Reativação de endereço suprimido só ocorre por novo opt-in do titular.
@@ -176,7 +176,7 @@ Base legal e privacidade por design ficam em [segurança por design](../seguranc
 | Cache de preferência com TTL de horas na decisão de envio | Leitura atual ou defasagem máxima documentada e curta |
 | Fallback para SMS ignora que o usuário desligou SMS | Fallback passa pela mesma avaliação |
 | Descadastro de uma categoria cancela todas sem avisar | Escopo explícito na página e na confirmação |
-| Mesmo endereço suprimido por reclamação ainda recebe mensagem "obrigatória" | Supressão por reclamação ou apagamento bloqueia tudo |
+| Quem reclamou de uma newsletter deixa de receber redefinição de senha | Reclamação suprime o fluxo em que ocorreu e todo o opcional e marketing; escopo `tudo` só para endereço inexistente, apagamento e ordem legal, ou reclamação contra o próprio fluxo obrigatório |
 
 ## Exemplo agnóstico
 
@@ -220,7 +220,7 @@ CREATE TABLE evento_consentimento (
   id              TEXT PRIMARY KEY,
   usuario_id      TEXT NOT NULL,
   canal           TEXT NOT NULL,
-  endereco_hash   TEXT NOT NULL,          -- endereço normalizado, em hash
+  endereco_hash   TEXT NOT NULL,          -- HMAC do endereço normalizado; chave fora do banco
   categoria_id    TEXT NOT NULL,
   acao            TEXT NOT NULL CHECK (acao IN ('concedeu','confirmou','retirou')),
   ocorrido_em     TIMESTAMP NOT NULL,     -- UTC
@@ -235,7 +235,7 @@ CREATE TABLE evento_consentimento (
 CREATE TABLE supressao (
   canal           TEXT NOT NULL,
   endereco_hash   TEXT NOT NULL,
-  escopo          TEXT NOT NULL,          -- 'tudo' | 'marketing' | 'categoria:<id>'
+  escopo          TEXT NOT NULL,          -- 'tudo' | 'marketing' (inclui opcional) | 'categoria:<id>'
   motivo          TEXT NOT NULL,          -- 'descadastro'|'reclamacao'|'rejeicao_permanente'|'apagamento'|'ordem_legal'
   criado_em       TIMESTAMP NOT NULL,
   PRIMARY KEY (canal, endereco_hash, escopo)
@@ -248,12 +248,11 @@ Avaliação no momento da entrega (pseudocódigo):
 função avaliar(mensagem, agora):
     cat   = catalogo.obter(mensagem.categoria_id)
     canal = mensagem.canal
-    sup   = supressao.buscar(canal, hash(mensagem.endereco))
+    sups  = supressao.buscar(canal, hmac(chave, mensagem.endereco))   # pode haver mais de um escopo
 
-    se sup existe e sup.escopo == 'tudo':
-        retornar DESCARTA(motivo = sup.motivo)
-    se sup existe e cat.classe in ('opcional','marketing','transacional')
-         e sup.escopo cobre cat:
+    se algum de sups tem escopo 'tudo':
+        retornar DESCARTA(motivo = motivo dele)
+    se cat.classe in ('opcional','marketing','transacional') e algum de sups cobre cat:
         retornar DESCARTA(motivo = 'suprimido')
 
     se canal não está em cat.canais_validos:
@@ -269,7 +268,8 @@ função avaliar(mensagem, agora):
         plataforma = cat.padrao_ligado,
         # camada com travado=true vence as abaixo dela
     )
-    se cat.classe == 'marketing' e não existe consentimento vigente (último evento == 'concedeu'/'confirmou'):
+    se cat.classe == 'marketing' e o último evento de consentimento não é o exigido
+         ('confirmou', se a categoria ou o canal usa opt-in confirmado; senão 'concedeu' ou 'confirmou'):
         retornar DESCARTA(motivo = 'sem_consentimento')
 
     se estado == 'desligado' ou pausado_ate > agora:
@@ -286,7 +286,8 @@ Descadastro de um clique (pseudocódigo):
 
 ```text
 POST /descadastro/{token}        # sem cookie, sem autenticação, sem redirecionamento
-    corpo deve ser exatamente: List-Unsubscribe=One-Click
+    ler o formulário (multipart/form-data ou application/x-www-form-urlencoded)
+    exigir campo List-Unsubscribe com valor One-Click
     dados = verificar_token(token)         # opaco, assinado; devolve (destinatário, escopo, mensagem)
     se dados inválido: responder 400
     em transação:
@@ -296,10 +297,9 @@ POST /descadastro/{token}        # sem cookie, sem autenticação, sem redirecio
     responder 200
 
 GET /descadastro/{token}         # clique humano
-    mostrar página com: confirmação do descadastro padrão, alternativas
+    mostrar página com: botão que confirma o descadastro padrão (envia POST), alternativas
     (menor frequência, outras categorias, soneca, descadastrar de tudo opcional)
-    nenhuma mudança irreversível apenas por carregar a página, exceto se o produto
-    optar por aplicar o descadastro padrão no carregamento com opção "desfazer"
+    carregar a página nunca muda estado: verificadores de link também a abrem
 ```
 
 ## Referências

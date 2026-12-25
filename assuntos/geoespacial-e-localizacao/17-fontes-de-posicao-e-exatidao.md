@@ -22,7 +22,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 | Fusão de sensores no dispositivo | Combina as fontes acima com acelerômetro, giroscópio, magnetômetro e barômetro | melhor que cada fonte isolada; continua entre leituras de satélite | Transições (entrada em túnel, em garagem), movimento a pé | Deriva dos sensores inerciais cresce com o tempo sem correção |
 | Endereço de rede (IP) | Consulta a uma base que associa blocos de endereços a regiões | país: alta; cidade: baixa e muito variável; operadora móvel: erro mediano de centenas de km | Decisão por país, conteúdo regional, sinal fraco de fraude | Rede móvel com tradução de endereços compartilhada, VPN, proxy, retransmissores de privacidade |
 
-**Raio de exatidão informado.** Receptores e camadas de localização do sistema operacional devolvem, junto da coordenada, um número em metros: o raio de um círculo em torno do ponto. A interpretação estatística importa e **não é uniforme**: a especificação aberta de geolocalização para navegadores e a API de localização de um dos principais sistemas móveis definem o raio ao nível de confiança de 68% (um desvio padrão), isto é, há 68% de chance de a posição verdadeira estar dentro do círculo; há textos e materiais que o descrevem como 95%. Consequência prática: com 68%, um terço das leituras tem erro **maior** que o raio informado, e o raio de 95% é aproximadamente 2 vezes o informado (para erro bidimensional gaussiano isotrópico, 95% fica perto de 2,45 vezes o desvio padrão radial equivalente; a regra de 2 vezes é uma aproximação conservadora usada na prática). O raio também é uma **estimativa do receptor**, não uma medição: em reflexão forte (multicaminho) o receptor pode reportar raio pequeno e estar errado em dezenas de metros.
+**Raio de exatidão informado.** Receptores e camadas de localização do sistema operacional devolvem, junto da coordenada, um número em metros: o raio de um círculo em torno do ponto. A interpretação estatística importa e **não é uniforme**: a especificação aberta de geolocalização para navegadores e a API de localização de um dos principais sistemas móveis definem o raio ao nível de confiança de 68% (um desvio padrão), isto é, há 68% de chance de a posição verdadeira estar dentro do círculo; há textos e materiais que o descrevem como 95%. Consequência prática: com 68%, um terço das leituras tem erro **maior** que o raio informado, e o raio de 95% é cerca de 1,6 vez o informado (erro gaussiano bidimensional isotrópico: 68% cabem em 1,51 desvio padrão por eixo e 95% em 2,45; multiplicar por 2 cobre cerca de 99% e é conservador). Este tópico lê o raio como o círculo de 68%, não como desvio por eixo. O raio também é uma **estimativa do receptor**, não uma medição: em reflexão forte (multicaminho) o receptor pode reportar raio pequeno e estar errado em dezenas de metros.
 
 **Fontes de erro principais.**
 - **Multicaminho**: o sinal chega refletido em prédios e viaduto, o tempo de viagem parece maior e a posição desloca. Domina em área urbana; o estudo de campo citado em Referências associa o erro principalmente à proximidade de prédios, não à folhagem.
@@ -42,10 +42,10 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 
 ## Regras
 
-1. **DEVE** tratar toda posição como par (estimativa, incerteza) e armazenar o raio de exatidão, a fonte, o instante da medição pelo relógio do dispositivo e o instante de recebimento junto de cada ponto. Porque: sem a incerteza não se decide quando agir, quando pedir nova leitura nem como filtrar depois.
+1. **DEVE** tratar toda posição como par (estimativa, incerteza) e armazenar o raio de exatidão, a fonte, a sessão e a sequência, o instante da medição pelo relógio do dispositivo e o instante de recebimento junto de cada ponto (contrato em [19](./19-rastreamento-em-tempo-real-e-ingestao-de-posicoes.md), regras 9 e 13). Porque: sem a incerteza não se decide quando agir, quando pedir nova leitura nem como filtrar depois.
 2. **DEVE** conhecer a definição estatística do raio informado pela plataforma (68% ou 95%) e registrá-la no contrato dos dados. Porque: comparar limiares entre plataformas com semânticas diferentes gera taxas de erro desiguais sem que ninguém perceba.
-3. **DEVE** descartar leituras sem raio de exatidão válido, com raio negativo ou zero, com coordenadas fora do domínio (latitude fora de ±90, longitude fora de ±180), exatamente em (0, 0) sem fonte plausível, ou com carimbo de tempo no futuro ou mais antigo que a leitura anterior. Porque: são sinais de falha do receptor ou de dado forjado e contaminam todo cálculo posterior.
-4. **DEVE** usar o relógio monotônico do dispositivo para ordenar leituras e calcular idade, não o relógio de parede. Porque: o relógio de parede pode ser ajustado pelo usuário e saltar; ordenar por ele produz trajetórias fora de ordem. Ver [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
+3. **DEVE** descartar leituras sem raio de exatidão válido, com raio negativo ou zero, com coordenadas fora do domínio (latitude fora de ±90, longitude fora de ±180), ou exatamente em (0, 0) sem fonte plausível. Leitura mais antiga que a anterior **não é defeito**: não atualiza o estado atual nem o filtro em tempo real, mas entra no histórico; carimbo no futuro é corrigido e marcado, não descartado ([19](./19-rastreamento-em-tempo-real-e-ingestao-de-posicoes.md), regras 14 e 18). Porque: as primeiras são sinais de falha do receptor ou de dado forjado; a atrasada é o trecho do túnel, que só chega depois.
+4. **DEVE** ordenar leituras de um aparelho por (sessão, sequência), com sessão nova e maior a cada inicialização, e usar o relógio monotônico só para medir intervalo e idade **dentro de uma sessão**. Porque: o relógio de parede pode ser ajustado e saltar, e o monotônico conta desde a inicialização; quem ordena por ele rejeita tudo o que chega depois de um reinício. Ver [tempo, dinheiro e identificadores](../tempo-dinheiro-e-identificadores/).
 5. **DEVE** definir a exatidão mínima exigida por decisão, não por sistema: o que cabe em "mostrar no mapa" não cabe em "confirmar chegada ao endereço". Porque: o custo de erro varia entre decisões; exatidão exigida única sobrecarrega bateria ou dá falsos positivos.
 6. **DEVE** tolerar permissão em modo aproximado e ausência de permissão de segundo plano, oferecendo degradação funcional. Porque: o usuário pode recusar ou reduzir a qualquer momento, e o funcionamento não pode depender de precisão que o sistema operacional não entrega.
 7. **DEVE** usar o menor nível de exatidão e o maior intervalo de amostragem que satisfaçam o caso de uso, e relaxar ainda mais em segundo plano. Porque: exatidão, frequência e baixa latência custam bateria, e consumo excessivo leva o usuário a revogar a permissão ou o sistema a limitar o aplicativo.
@@ -86,7 +86,7 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 - [ ] Listar as decisões que dependem de posição e a exatidão mínima de cada uma.
 - [ ] Escolher fonte e nível de exatidão por decisão, com intervalo e atraso máximo de entrega.
 - [ ] Definir o comportamento em modo aproximado, sem permissão e sem permissão de segundo plano.
-- [ ] Fixar o contrato do ponto: coordenada, raio e sua definição estatística, fonte, hora monotônica, hora de recebimento.
+- [ ] Fixar o contrato do ponto: coordenada, raio e sua definição estatística, fonte, sessão, sequência, tempo de medição, tempo de recebimento.
 - [ ] Estimar custo de bateria e orçamento de dados por hora de uso, com medição em dispositivos reais.
 - [ ] Decidir o modelo de ameaça de localização falsificada e o incentivo do atacante.
 - [ ] Definir o que se faz com leitura rejeitada (guardar com marca para auditoria, nunca apagar sem registro).
@@ -117,7 +117,8 @@ relacionados: [geoespacial-e-localizacao/01-fundamentos-de-dados-geoespaciais, g
 | Aplicativo recusa funcionar sem localização precisa | Funcionar em modo aproximado com precisão reduzida e oferecer elevar a permissão quando necessário |
 | Primeira leitura após abrir o aplicativo tomada como definitiva | Aguardar a convergência do raio ou aceitar com marca de baixa confiança |
 | Média móvel de 10 pontos para "suavizar" | Filtro de estimação com predição; a média cria atraso de vários segundos |
-| Relógio de parede usado para ordenar pontos | Relógio monotônico do dispositivo; descartar pontos fora de ordem |
+| Relógio de parede usado para ordenar pontos | Ordenar por (sessão, sequência); ponto atrasado vai só para o histórico |
+| Aparelho "mudo" depois de reiniciar, com leituras rejeitadas como fora de ordem | Relógio monotônico comparado entre sessões; sessão nova começa ordem nova |
 | Rejeição automática e definitiva de qualquer usuário com simulação marcada | Pontuação de risco com revisão; usuário de teste e privacidade são legítimos |
 
 ## Exemplo agnóstico
@@ -129,14 +130,17 @@ estrutura Leitura:
     lat, lon              # graus
     raio_m                # raio de exatidão informado (semântica: 68%)
     fonte                 # satelite | rede_sem_fio | torre | fusao | rede_ip
-    t_mono_ms             # relógio monotônico do dispositivo
+    sessao, seq           # ordem: sessão cresce a cada inicialização, seq cresce dentro dela (ver 19)
+    t_medicao_ms          # relógio do dispositivo, como veio; nunca sobrescrito
+    t_medicao_corr_ms     # corrigido na ingestão pelo desvio do lote (ver 19)
     t_recebido_ms         # relógio do servidor
     simulada              # marca do sistema operacional
 
 constantes:
     RAIO_MAX_ACEITO_M  = 200      # por decisão, não global
     VEL_MAX_MS         = 70       # máximo físico do meio esperado
-    LIMIAR_MAHALANOBIS = 3.0      # ~99,7% de inovação normal em 1 eixo
+    LIMIAR_D2          = 11.6     # distância de Mahalanobis ao quadrado; cobre 99,7% com 2 eixos (9 cobriria 98,9%)
+    LACUNA_MAX_S       = 120      # acima disso a predição não vale: reiniciar o filtro
     IDADE_MAX_MS       = 10_000
 
 função validar(l, anterior):
@@ -144,22 +148,26 @@ função validar(l, anterior):
     se não (-90 <= l.lat <= 90 e -180 <= l.lon <= 180): retornar REJEITAR("dominio")
     se l.lat == 0 e l.lon == 0:                  retornar REJEITAR("ponto_nulo")
     se l.fonte == rede_ip:                       retornar USAR_SO_PAIS
-    se anterior existe e l.t_mono_ms <= anterior.t_mono_ms: retornar REJEITAR("fora_de_ordem")
-    se (l.t_recebido_ms - estimativa_servidor(l.t_mono_ms)) > IDADE_MAX_MS: retornar REJEITAR("velha")
+    # atrasada, repetida ou velha não é inválida: segue para o histórico, sem tocar no estado atual
+    se anterior existe e (l.sessao, l.seq) <= (anterior.sessao, anterior.seq): retornar SO_HISTORICO
+    se l.t_recebido_ms - l.t_medicao_corr_ms > IDADE_MAX_MS: retornar SO_HISTORICO
     retornar OK
 
 função atualizar(estado, l):
-    dt = (l.t_mono_ms - estado.t_mono_ms) / 1000
+    se estado vazio: retornar iniciar(l), OK
+    dt = (l.t_medicao_corr_ms - estado.t_medicao_corr_ms) / 1000    # inclusive entre sessões
+    se dt <= 0 ou dt > LACUNA_MAX_S: retornar iniciar(l), OK
     # predição com modelo de velocidade constante
     estado.x = F(dt) * estado.x
     estado.P = F(dt) * estado.P * transpor(F(dt)) + Q(dt)
     # medição com covariância derivada do raio informado
     z = projetar_para_plano_local(l.lat, l.lon)
-    R = matriz_diagonal((l.raio_m)^2, (l.raio_m)^2)
+    sigma = l.raio_m / 1.51                 # raio de 68% em 2 eixos = 1,51 desvio por eixo
+    R = matriz_diagonal(sigma^2, sigma^2)
     inovacao = z - H * estado.x
     S = H * estado.P * transpor(H) + R
     d2 = transpor(inovacao) * inverter(S) * inovacao
-    se d2 > LIMIAR_MAHALANOBIS^2:
+    se d2 > LIMIAR_D2:
         estado.rejeicoes_seguidas += 1
         se estado.rejeicoes_seguidas >= 3:
             reiniciar(estado, z, R)     # salto real (túnel, teletransporte do receptor)
@@ -209,6 +217,6 @@ se app em segundo plano: intervalo = max(intervalo, 30 s), entrega em lote
 - Android Developers, *Location and battery* — https://developer.android.com/develop/sensors-and-location/location/battery — embasa: relação entre exatidão, frequência e latência com bateria; níveis de prioridade; limites de segundo plano; entrega em lote; fusão de satélite, rede sem fio, torre e sensores.
 - Android Developers, *Request location permissions* — https://developer.android.com/about/versions/12/approximate-location — embasa: foreground versus background, preciso (cerca de 50 m) versus aproximado (cerca de 3 km²), o modo aproximado vale também em segundo plano, o aplicativo deve funcionar com aproximado.
 - Android Developers, *Request background location* — https://developer.android.com/develop/sensors-and-location/location/permissions/background — embasa: escolha do usuário por localização aproximada vale para segundo plano; recusa não deve impedir o uso; lembrete do sistema.
-- Android Developers, *Location (reference)* — https://developer.android.com/reference/android/location/Location — embasa: raio no percentil 68; marca de localização simulada e recomendação de rejeitá-la só quando essencial; relógio monotônico para ordenar leituras; sinais opcionais (velocidade, direção) com sua exatidão.
+- Android Developers, *Location (reference)* — https://developer.android.com/reference/android/location/Location — embasa: raio no percentil 68; marca de localização simulada e recomendação de rejeitá-la só quando essencial; relógio monotônico contado desde a inicialização do aparelho; sinais opcionais (velocidade, direção) com sua exatidão.
 - MaxMind, *IP geolocation accuracy* — https://www.maxmind.com/en/geoip/ip-geolocation-accuracy — embasa: raio de exatidão como área provável, exatidão de cidade de 20% a 75%, e que VPN e proxy resolvem para o servidor intermediário.
 - Apple Developer, documentação de Core Location, `horizontalAccuracy` — https://developer.apple.com/documentation/corelocation/cllocation/horizontalaccuracy (página aberta mas sem conteúdo renderizado: definição de raio e valor negativo como inválido citada por conhecimento consolidado).

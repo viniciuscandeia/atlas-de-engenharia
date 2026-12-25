@@ -144,19 +144,20 @@ Quanto mais fundo no pipeline o artefato (entrada bruta → atributo → prediç
 
 ## Exemplo agnóstico
 
-Pseudocódigo de um ciclo de monitoramento periódico (diário) para um modelo de classificação com rótulos atrasados em ~30 dias.
+Pseudocódigo de um ciclo de monitoramento periódico (diário) para um modelo de classificação com rótulos atrasados em 30 dias na mediana.
 
 ```
 # configuração versionada junto com o modelo
 config:
-  referencia: dataset_treino_v7 (atributos + predições de validação)
+  referencia: dataset_treino_v7, por segmento (atributos + predições de validação)
   janela_corrente: 7 dias; passo: 1 dia
   atributos_prioritarios: [a1, a2, a3]   # por importância
   segmentos: [canal, regiao, versao_cliente, faixa_confianca]
   min_amostra_segmento: 500
   limiar_efeito: PSI >= 0.2   # relevância prática
-  persistencia: 3 janelas consecutivas
-  atraso_rotulo: 30 dias
+  persistencia: 2 janelas disjuntas (a de hoje e a de 7 dias antes)   # janelas sobrepostas repetem o mesmo dia
+  atraso_rotulo_p95: 45 dias    # mediana de 30; coorte madura usa o p95
+  cobertura_minima_rotulos: 0.90
 
 # 1. validação de dados (determinística, alerta próprio)
 para cada janela:
@@ -167,19 +168,21 @@ para cada janela:
 para segmento em [TOTAL] + segmentos:
   se n(segmento) < min_amostra: continuar
   para atributo em atributos_prioritarios:
-    efeito = distancia(ref[atributo], corr[segmento][atributo])
-    p = teste_duas_amostras(ref, corr)
+    efeito = distancia(ref[segmento][atributo], corr[segmento][atributo])
+    p = teste_duas_amostras(ref[segmento][atributo], corr[segmento][atributo])
   ajustar p-values por controle de falsos descobrimentos
   drift_attr = {a: efeito >= limiar_efeito e p_ajustado < 0.01}
-  efeito_pred = distancia(ref.predicoes, corr.predicoes)
+  drift_pred = distancia(ref[segmento].predicoes, corr[segmento].predicoes) >= limiar_efeito
   degenerado = (fracao_classe_dominante > 0.99) ou (desvio_padrao_escore ~ 0)
 
 # 3. alerta acionável
-se persistente(drift_attr ou efeito_pred ou degenerado, persistencia):
+se degenerado ou persistente(drift_attr ou drift_pred, persistencia):    # degenerado não espera
   abrir alerta(dono, runbook, segmento, atributos, inicio_estimado)
 
 # 4. laço lento (rótulo chegou)
-para coorte com data_predicao <= hoje - atraso_rotulo:
+para coorte com data_predicao <= hoje - atraso_rotulo_p95:
+  cobertura = rotulos_recebidos(coorte) / predicoes(coorte); registrar
+  se cobertura < cobertura_minima_rotulos: marcar "imatura"; continuar
   métricas = calcular(predicoes[coorte], rotulos[coorte])  # total + por segmento
   comparar com faixa histórica; alerta se fora da faixa por persistencia
 

@@ -46,7 +46,7 @@ relacionados: [engenharia-de-dados-e-analitica/01-fundamentos-de-engenharia-de-d
 13. **DEVERIA** passar para propriedade por domínio apenas quando o gargalo for organizacional (fila no time central, falta de conhecimento do domínio, múltiplos domínios independentes), e manter a plataforma de autosserviço e os padrões globais centralizados. Porque: distribuir sem plataforma comum multiplica silos.
 14. **EVITAR** usar o lago como camada de integração entre sistemas operacionais. Porque: integração operacional deve usar serviços ou mensageria desenhados para isso, com contratos e latência previsível.
 15. **EVITAR** adotar malha de dados em organização pequena ou com poucos domínios de dados. Porque: exige equipes multifuncionais, donos de produto de dados e plataforma de autosserviço; o custo supera o benefício.
-16. **EVITAR** reescrever ou apagar dado cru ao tratá-lo. Porque: o dado cru é o que permite reprocessar quando a regra de negócio muda; ver [07-backfill-e-reprocessamento](./07-backfill-e-reprocessamento.md).
+16. **EVITAR** reescrever ou apagar dado cru ao tratá-lo. Exceção: eliminação por direito do titular ou fim de prazo, feita por descarte de chave por titular, carga esquecível ou regravação das partições afetadas com expiração dos instantâneos dentro do prazo do pedido (ver [propagação da exclusão e eliminação definitiva](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). Porque: o dado cru é o que permite reprocessar quando a regra de negócio muda; ver [07-backfill-e-reprocessamento](./07-backfill-e-reprocessamento.md).
 17. **EVITAR** tratar o custo de armazenamento como critério único. Porque: o custo total inclui pipelines duplicados, operação e tempo de espera dos analistas; a disciplina de custo está em [custo-e-eficiencia](../custo-e-eficiencia/).
 
 ## Decisões
@@ -151,12 +151,16 @@ Computação (isolada por classe de carga, sobre o mesmo armazenamento)
   cluster_ciencia   liga sob demanda; lê tratado e curado por API de arquivos
 
 Regra de publicação (pseudocódigo)
-  def publicar(tabela, novos_arquivos):
+  def publicar(tabela, novos_arquivos, lote_id):           # lote_id estável entre tentativas
       validar_schema(novos_arquivos, tabela.schema)       # rejeita ou envia à quarentena
       validar_restricoes(novos_arquivos, tabela.restricoes)
-      iniciar_transacao()
-        registrar_versao(tabela, arquivos = tabela.arquivos_atuais + novos_arquivos)
-      confirmar_transacao()                                # leitores veem a versão antiga ou a nova, nunca parte
+      repetir com limite:
+        base = tabela.versao_atual()
+        se lote_id em base.lotes_registrados: retornar     # tentativa anterior já publicou
+        nova = base + novos_arquivos, com lote_id registrado
+        se trocar_versao_se(tabela, esperada = base, nova): retornar
+        # outro escritor publicou antes: reler e tentar de novo, sem perder os arquivos dele
+      # leitores veem a versão antiga ou a nova, nunca parte
 
 Catálogo (obrigatório para entrar em tratado ou curado)
   conjunto, dono, descrição, schema, sensibilidade, origem, última_carga, retenção, SLO de atraso

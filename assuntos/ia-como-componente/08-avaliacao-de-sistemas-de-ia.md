@@ -100,9 +100,9 @@ Este tópico cobre a camada 1 e a estrutura geral (critérios, dados, métricas,
 ### Significância e amostras pequenas
 
 38. **DEVE** reportar incerteza com cada métrica: número de casos, erro-padrão ou intervalo de confiança. Para taxa binária, o erro-padrão é a raiz de (p·(1−p)/n). Porque: com poucas dezenas de casos, diferenças de alguns pontos percentuais são ruído.
-39. **DEVE** declarar melhora ou piora apenas quando o intervalo de confiança da diferença pareada exclui zero, ou definir antecipadamente a margem de tolerância (não inferioridade). Porque: evita decidir por flutuação.
+39. **DEVE** declarar antes de medir qual pergunta decide e qual limite do intervalo da diferença pareada (candidata menos referência) responde a ela. **Melhora:** limite inferior acima de zero. **Não inferioridade**, o caso de portão: limite inferior acima de −margem; se não ficar, a liberação não está demonstrada. Porque: "não deu diferença significativa" não prova equivalência, e um portão que só bloqueia quando o limite superior cai abaixo da margem libera mais quanto menor for a amostra.
 40. **DEVE** usar erro-padrão agrupado quando os casos não são independentes (vários casos derivados do mesmo documento, usuário ou cenário). Porque: o erro ingênuo pode subestimar a incerteza em até cerca de três vezes.
-41. **DEVERIA** estimar o tamanho de amostra necessário a partir do menor efeito que se quer detectar, em vez de fixar um número arbitrário. Porque: detectar uma diferença de 3 pontos com poder de 80% exige da ordem de mil casos independentes em cenário típico; diferenças maiores exigem menos.
+41. **DEVERIA** estimar o tamanho de amostra a partir do menor efeito que se quer detectar, ou da margem de não inferioridade, e declarar o poder. Porque: detectar uma diferença de 3 pontos com poder de 80% exige da ordem de mil casos independentes em cenário típico; em fatia pequena, o portão de não inferioridade bloqueia quase toda mudança, boa ou ruim (tabela no exemplo).
 42. **DEVERIA**, com amostra pequena, usar o conjunto como detector de falhas conhecidas (cada caso uma regressão que importa) e não como estimador de taxa populacional. Porque: um conjunto pequeno e curado é ótimo para evitar regressão e ruim para medir qualidade absoluta.
 43. **EVITAR** reduzir a temperatura de amostragem só para diminuir ruído da avaliação. Porque: altera o comportamento medido e pode aumentar a variância entre casos; prefira repetir e agregar.
 
@@ -131,7 +131,7 @@ Este tópico cobre a camada 1 e a estrutura geral (critérios, dados, métricas,
 | Conjunto tem menos de algumas centenas de casos | Usar como detector de regressão, reportar intervalo, exigir diferenças grandes ou margem declarada | Com milhares de casos independentes, usar a diferença pareada com intervalo estreito |
 | Casos vêm em grupos (mesmo documento, usuário) | Erro-padrão agrupado | Erro-padrão simples |
 | Saída é amostrada | Repetir cada caso k vezes, agregar por caso | Se determinística, uma execução |
-| Regressão em fatia crítica, melhora no agregado | Bloquear ou exigir aprovação explícita | Liberar se queda está dentro da tolerância declarada |
+| Regressão em fatia crítica, melhora no agregado | Bloquear ou exigir aprovação explícita | Liberar se o limite inferior da diferença fica dentro da tolerância declarada (regra 39) |
 | Mudança em prompt, modelo ou contexto | Rodar asserções em toda mudança e avaliação completa antes de liberar | Para mudança só de infraestrutura sem efeito no comportamento, rodar subconjunto de fumaça |
 | Avaliação completa é cara demais para cada mudança | Rodar por agendamento e em candidatos a liberação; asserções em toda mudança | Rodar tudo em toda mudança se o custo é irrelevante |
 | Uma métrica cai e outra sobe | Decidir pelo compromisso declarado (fronteira de Pareto entre qualidade, custo e latência) | Se não há compromisso declarado, defini-lo antes de liberar |
@@ -156,7 +156,7 @@ Este tópico cobre a camada 1 e a estrutura geral (critérios, dados, métricas,
 - [ ] Métricas por tipo de tarefa foram escolhidas, com pelo menos duas quando há compromisso.
 - [ ] Custo, latência e taxa de falhas operacionais entram no mesmo relatório.
 - [ ] Limiares, política de bloqueio e política de aviso estão definidos, por critério e por fatia crítica.
-- [ ] O número de casos e de repetições foi estimado a partir do menor efeito relevante.
+- [ ] O número de casos e de repetições foi estimado a partir do menor efeito relevante, e o poder do portão está declarado por fatia crítica.
 - [ ] Há dono, cadência e processo para alimentar o conjunto com falhas de produção.
 
 **Ao revisar**
@@ -257,16 +257,32 @@ afirmar extrair(trocar_nome(msg)).tipo == extrair(msg).tipo
 execução(versao_candidata, conjunto, k=3):
     para cada caso: resultados_caso = [rodar() por k vezes]
     metrica_caso = média(resultados_caso)           // agrega por caso primeiro
+    se infraestrutura_da_avaliacao_falhou:          bloquear (sem resultado = sem liberação)
     para cada critério e cada fatia crítica:
         diff[i] = metrica_candidata[i] - metrica_referencia[i]   // pareado, mesmos casos
-        ic = intervalo_confianca(diff, agrupar_por = documento_de_origem)
+        ic[fatia] = intervalo_confianca(diff, agrupar_por = documento_de_origem)
     se algum critério obrigatório falhou:           bloquear
     se limiar de qualidade violado:                 bloquear
-    se ic_superior(diff[fatia_critica]) < -tolerancia: bloquear
+    para cada fatia crítica:
+        se fatia dimensionada para a margem:        // número de casos calculado antes
+            se ic_inferior(ic[fatia]) < -tolerancia: bloquear (não inferioridade não demonstrada)
+        senão:                                      // fatia pequena: detector, não estimador
+            se algum caso que passava falhou:       bloquear
+            registrar("fatia sem poder para a margem")
     se custo_medio > 1.2 * custo_referencia:        exigir aprovação
-    se infraestrutura_da_avaliacao_falhou:          bloquear (sem resultado = sem liberação)
     gravar(resultado, versao_conjunto, versao_prompt, versao_modelo, config)
 ```
+
+Poder deste portão, por simulação (referência com 90% de acerto, correlação de 0,5 entre as versões, margem de 3 pontos, intervalo de 95%):
+
+| Casos na fatia | Libera mudança sem efeito | Libera queda real de 10 pontos | Mesma queda, se o portão usasse o limite superior |
+|---|---|---|---|
+| 40 | 17% | menos de 1% | 82% |
+| 200 | 31% | 0% | 32% |
+| 800 | 81% | 0% | menos de 1% |
+| 1.600 | 97% | 0% | 0% |
+
+Com 40 casos o portão protege, mas quase nada passa. A saída é aumentar casos, aceitar margem maior por escrito ou usar a fatia como detector (regra 42), nunca trocar o limite do intervalo.
 
 **Manutenção**
 

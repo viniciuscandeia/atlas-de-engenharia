@@ -9,14 +9,14 @@ relacionados: [ia-como-componente/12-geracao-aumentada-por-recuperacao, ia-como-
 
 ## Conceitos
 
-**Embedding**: vetor denso de números reais (tipicamente de algumas centenas a poucos milhares de dimensões) produzido por um modelo treinado, de modo que entradas semanticamente próximas (textos, imagens, itens, consultas) fiquem próximas no espaço. A "semântica" é definida pelo objetivo de treino do modelo, não é propriedade da entrada. Um embedding não é reversível nem neutro: carrega o viés, o vocabulário e o domínio dos dados de treino.
+**Embedding**: vetor denso de números reais (tipicamente de algumas centenas a poucos milhares de dimensões) produzido por um modelo treinado, de modo que entradas semanticamente próximas (textos, imagens, itens, consultas) fiquem próximas no espaço. A "semântica" é definida pelo objetivo de treino do modelo, não é propriedade da entrada. Um embedding não é neutro: carrega o viés, o vocabulário e o domínio dos dados de treino. **Também não é anonimização**: não há decodificação exata garantida, mas ataques publicados de inversão reconstroem boa parte do texto a partir do vetor (92% das entradas de 32 tokens recuperadas literalmente em um estudo, inclusive nomes em notas clínicas).
 
 **Dois usos distintos**:
 
 - **Simétrico**: comparar itens do mesmo tipo (texto com texto: deduplicação, agrupamento, itens parecidos).
 - **Assimétrico**: consulta curta contra documentos longos (busca, perguntas e respostas). Muitos modelos exigem prefixos ou modos diferentes para consulta e documento. Usar o modo errado degrada a qualidade sem gerar erro.
 
-**Codificador duplo (bi-encoder)**: cada texto é codificado de forma independente, o que permite pré-calcular os vetores dos documentos e comparar por produto vetorial. É o que torna a busca escalável. Um **recodificador (cross-encoder)** lê consulta e documento juntos, é mais preciso e muito mais caro (custo quadrático no número de pares); serve para reordenar poucas dezenas de candidatos, não para varrer o corpus. O padrão de arquitetura é em dois estágios: recuperação barata e ampla por vetores, depois reordenação cara e estreita.
+**Codificador duplo (bi-encoder)**: cada texto é codificado de forma independente, o que permite pré-calcular os vetores dos documentos e comparar por produto vetorial. É o que torna a busca escalável. Um **recodificador (cross-encoder)** lê consulta e documento juntos, é mais preciso e muito mais caro (uma inferência por par: linear nos candidatos de cada consulta, quadrático nos itens quando se compara todos contra todos); serve para reordenar poucas dezenas de candidatos, não para varrer o corpus. O padrão de arquitetura é em dois estágios: recuperação barata e ampla por vetores, depois reordenação cara e estreita.
 
 **Medidas de similaridade**:
 
@@ -70,10 +70,10 @@ Para o isolamento de inquilinos o filtro não é controle de segurança suficien
 1. **DEVE** avaliar o modelo de embedding no seu domínio com um conjunto rotulado de pares consulta e documento relevante (revocação@k, MRR, nDCG), não por ranking público geral. Porque: o desempenho varia muito por tarefa, idioma e domínio, e o ranking geral pode não refletir o melhor modelo para o caso.
 2. **DEVE** usar a métrica e o pré-processamento (normalização, prefixos de consulta e de documento, limite de tokens) definidos para o modelo, de forma idêntica na indexação e na consulta. Porque: divergência produz ranking ruim sem erro visível.
 3. **DEVE** registrar, em cada vetor ou no índice, o identificador exato do modelo, sua versão, a dimensão e a versão do pré-processamento. Porque: sem isso é impossível detectar mistura de espaços nem planejar migração.
-4. **DEVE** manter o texto fonte (ou referência a ele) ao lado do vetor. Porque: o reembedding exige o dado original; vetor não é reversível.
+4. **DEVE** manter o texto fonte (ou referência a ele) ao lado do vetor. Porque: o reembedding exige o dado original, e reconstruir o texto pelo vetor não é confiável.
 5. **DEVE** medir revocação do índice aproximado contra busca exata sobre uma amostra de consultas reais antes de definir parâmetros, e repetir quando o corpus cresce muito. Porque: a revocação depende da distribuição dos dados e muda com a escala.
 6. **DEVE** tratar a troca de modelo como migração: novo índice em paralelo, reembedding do corpus em lotes, escrita dupla das novas ingestões, validação com conjunto rotulado, corte por apontador (alias) e retorno possível. Porque: não há conversão entre espaços e o corte direto derruba a qualidade ou a disponibilidade.
-7. **DEVE** tratar exclusões e atualizações como parte da migração (a escrita dupla simples não as cobre). Porque: o índice novo herdaria dados já removidos, o que também é problema de privacidade.
+7. **DEVE** tratar exclusões e atualizações como parte da migração: a exclusão grava uma lápide no índice novo mesmo que o item ainda não esteja lá, e a carga retroativa respeita a lápide. Porque: a carga lê o item antes da exclusão e o insere depois; a escrita dupla simples não vê a corrida, e o dado removido volta a ser encontrável.
 8. **DEVE** aplicar controle de acesso e isolamento de inquilino na camada de dados ou em partições do índice, não só como filtro opcional da consulta. Porque: o índice vetorial pode vazar o conteúdo de outro inquilino por similaridade.
 9. **DEVERIA** começar com busca exata e adotar índice aproximado só quando a latência ou o volume exigirem (acima de centenas de milhares de vetores, ou orçamento de latência de dezenas de milissegundos). Porque: exatidão é grátis até certa escala e simplifica avaliação.
 10. **DEVERIA** usar recuperação em dois estágios (candidatos por vetor, depois reordenação com modelo mais forte) quando a precisão do topo importa. Porque: o bi-encoder é bom em revocação e inferior em precisão fina.
@@ -86,6 +86,7 @@ Para o isolamento de inquilinos o filtro não é controle de segurança suficien
 17. **EVITAR** limiares de similaridade fixos copiados de outro modelo ou domínio. Porque: a escala das similaridades varia por modelo; calibrar com pares positivos e negativos do domínio.
 18. **EVITAR** banco vetorial dedicado por reflexo. Porque: ele acrescenta um sistema a operar, sincronizar e proteger (ver Decisões).
 19. **EVITAR** reconstruir o índice sem plano de corte e de retorno. Porque: o índice é o caminho crítico da consulta.
+20. **DEVE** classificar o vetor com a mesma sensibilidade do texto de origem: mesmo controle de acesso, cifra, regra de envio a terceiros, retenção e exclusão. Porque: o vetor permite recuperar parte do texto; apagar o texto e manter o vetor não apaga o dado. Ver [privacidade e governança](./25-privacidade-e-governanca-de-dados-em-ia.md).
 
 ## Decisões
 
@@ -122,6 +123,7 @@ Para o isolamento de inquilinos o filtro não é controle de segurança suficien
 - [ ] Candidatos de modelo comparados por qualidade, dimensão, limite de entrada, latência, custo e licença; dependência de provedor externo avaliada (aposentadoria de modelo, dados enviados a terceiros).
 - [ ] Métrica, normalização, prefixos e limite de tokens fixados e documentados.
 - [ ] Metadados do vetor: modelo, versão, dimensão, versão do pré-processamento, id e versão da fonte.
+- [ ] Vetor classificado com a sensibilidade do texto de origem: acesso, cifra, cópias, retenção e exclusão iguais.
 - [ ] Texto fonte preservado para reembedding; política de retenção e exclusão definida (inclui direito de exclusão).
 - [ ] Estimativa de memória: N × dimensão × bytes por componente, mais sobrecarga do índice, mais réplicas.
 - [ ] Meta de revocação@k, latência p95 e orçamento de memória escritos antes de escolher o índice.
@@ -208,19 +210,24 @@ Migração de modelo (azul-verde):
 
 ```
 1. criar idx_modelo_B_v1 com dimensão, métrica e pré-processamento do modelo B
-2. ligar escrita dupla: toda ingestão/atualização/exclusão -> A e B (exclusão inclusive)
+2. ligar escrita dupla: toda ingestão/atualização -> A e B; toda exclusão -> A e lápide em B,
+   mesmo que o trecho ainda não exista em B (marcar_excluido(B, chunk_id, versão))
 3. backfill: para lote em varrer(chunks, ordem estável, tamanho=N, taxa<=LIMITE):
        vetores = embutir(lote.texto, modo="documento", modelo B)
-       inserir_se_ausente(idx_modelo_B_v1, vetores)   // nunca sobrescreve escrita dupla mais recente
+       inserir_se_ausente(idx_modelo_B_v1, vetores)   // não sobrescreve escrita dupla mais recente
+                                                      // nem ressuscita: a lápide conta como presente
 4. validar:
-       contagem(A) == contagem(B) (descontando exclusões)
+       ids_vivos(B) − ids(chunks onde excluido_em == nulo) == vazio   // nada excluído voltou
+       ids(chunks onde excluido_em == nulo) − ids_vivos(B) == vazio   // nada faltou
+       texto_hash de B == texto_hash da fonte, por amostra            // nada ficou velho
        para q em conjunto_rotulado: comparar revocação@10, MRR, nDCG@10 (A vs B), listar piores consultas
        sem rótulos: sobreposição do top-10 A vs B + revisão manual das menos sobrepostas
        medir latência p95 e memória de B
 5. sombra: enviar tráfego real também a B, sem devolver ao usuário, e comparar
 6. corte: apontar o alias "busca_chunks" para B e trocar o modelo de consulta na mesma operação
 7. observar por uma janela; retorno = apontar o alias de volta para A e o modelo de consulta de volta
-8. encerrar: desligar escrita dupla, congelar snapshot de A, remover A depois do prazo
+8. encerrar: desligar escrita dupla e remover A e as lápides depois do prazo; cópia de A guardada
+   segue o mesmo prazo de exclusão da fonte, porque deixa de receber as exclusões
 ```
 
 Dimensionamento de memória (ordem de grandeza):
@@ -244,6 +251,7 @@ grafo: soma adicional de N × (conexões_por_nó × 2 × 4 bytes) aproximadament
 - Johnson, Douze, Jégou, *Billion-scale similarity search with GPUs* — https://arxiv.org/abs/1702.08734 — embasa: busca exata, aproximada e por quantização de produto em escala de bilhões (resumo).
 - Reimers, Gurevych, *Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks* — https://arxiv.org/abs/1908.10084 — embasa: bi-encoder, comparação por cosseno, redução do custo de pares de horas para segundos, uso em agrupamento.
 - Kusupati et al., *Matryoshka Representation Learning* — https://arxiv.org/abs/2205.13147 — embasa: embeddings truncáveis, até 14 vezes menores sem perda equivalente de acurácia.
+- Morris, Kuleshov, Shmatikov, Rush, *Text Embeddings Reveal (Almost) As Much As Text* — https://arxiv.org/abs/2310.06816 — embasa: inversão de embeddings, recuperação literal de 92% das entradas de 32 tokens e de nomes completos em notas clínicas (resumo lido em 25 de dezembro de 2026).
 
 **Blogs**
 

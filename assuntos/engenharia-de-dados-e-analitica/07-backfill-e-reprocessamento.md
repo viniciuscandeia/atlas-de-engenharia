@@ -45,7 +45,7 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 1. **DEVE** projetar cada tarefa de lote como pura e idempotente: entradas imutáveis, saída gravada por sobrescrita da partição inteira. Porque: é isso que torna reexecução e backfill seguros e sem duplicatas.
 2. **DEVE** parametrizar a tarefa pelo intervalo de dados da partição (início e fim), nunca pelo relógio atual. Porque: usar "agora" torna impossível recalcular uma data passada com o mesmo resultado.
 3. **DEVE** gravar o resultado do reprocessamento em local temporário (partição sombra ou versão nova) e só então publicá-lo por troca atômica (metadado, ponteiro, visão ou renomeação). Porque: consumidores nunca devem ler partição meio escrita ou vazia durante a substituição.
-4. **DEVE** preservar a camada bruta imutável e retida por tempo suficiente para o maior backfill previsto. Porque: sem a entrada original não há reprocessamento, e a fonte pode ter expirado ou limitado o acesso (ver [04-camadas-de-refinamento-de-dados.md](./04-camadas-de-refinamento-de-dados.md)).
+4. **DEVE** preservar a camada bruta imutável, salvo eliminação obrigatória ([04-camadas-de-refinamento-de-dados.md](./04-camadas-de-refinamento-de-dados.md), regra 2), e retida pelo menor entre o horizonte do maior backfill previsto e o prazo de retenção do dado. Todo reprocessamento **DEVE** aplicar antes o registro de eliminações, na entrada e em toda versão antiga que ainda possa ser republicada. Porque: sem a entrada original não há reprocessamento, e a fonte pode ter expirado ou limitado o acesso; e reprocessar sem o filtro ressuscita quem foi eliminado.
 5. **DEVE** registrar em cada partição de saída: versão da lógica, execução que a gerou, intervalo de entrada e data de geração. Porque: permite auditar, comparar versões e saber o que precisa ser refeito quando a lógica mudar.
 6. **DEVE** propagar o recálculo a todos os dependentes a jusante, na ordem topológica, usando a linhagem declarada, e só liberar a troca quando o conjunto estiver consistente. Porque: recalcular só a tabela de origem deixa agregados e métricas divergentes entre si.
 7. **DEVE** limitar a concorrência e o volume de um backfill (execuções simultâneas, bytes por janela, cota de recursos) e rodá-lo em pool ou fila separada da carga normal. Porque: um backfill sem limite compete com a carga diária e atrasa quem depende dela.
@@ -61,6 +61,7 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 17. **EVITAR** que a execução agendada do dia e o backfill escrevam a mesma partição ao mesmo tempo. Porque: a última escrita vence de forma não determinística; serialize por partição.
 18. **EVITAR** gerar partições em granularidade muito fina só para facilitar reprocessamento. Porque: o excesso de arquivos pequenos degrada leitura e metadados.
 19. **EVITAR** reabrir silenciosamente partições antigas sem sinalizar a quem consome. Porque: relatórios já enviados deixam de bater com a fonte da verdade.
+20. **DEVE**, em dimensão com histórico, tirar a vigência do instante da mudança **na origem**, nunca do relógio da carga, e recalcular a sequência inteira de cada chave tocada pelo lote a partir das mudanças guardadas no bruto. Porque: mudança atrasada ou fora de ordem divide uma vigência já gravada, e a dimensão sozinha não basta para dividi-la: ela não guarda a mudança que chegou com valor igual ao vigente. O modelo das colunas é de [modelagem dimensional](../banco-de-dados/22-modelagem-dimensional.md).
 
 ## Decisões
 
@@ -89,7 +90,7 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 
 - [ ] Toda tarefa é idempotente e pura, parametrizada por intervalo, sem uso do relógio atual.
 - [ ] O destino é sobrescrito por partição inteira; há mecanismo de troca atômica.
-- [ ] A camada bruta é imutável e tem retenção maior que o maior backfill esperado.
+- [ ] A camada bruta é imutável, salvo eliminação obrigatória, e a retenção cobre o maior backfill esperado ou o prazo legal, o que for menor; o reprocessamento aplica o registro de eliminações.
 - [ ] Cada partição de saída guarda versão da lógica, execução e data de geração.
 - [ ] A política de dados atrasados está escrita: partição por evento ou processamento, janela de reabertura, destino do que passar do prazo.
 - [ ] Há plano para dimensão atrasada (linha provisória, desconhecido ou suspensão) e revalidação.
@@ -106,6 +107,7 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 - [ ] A reconciliação (contagem, soma, diferença contra a versão anterior) foi feita numa fatia antes do intervalo completo.
 - [ ] Todos os dependentes foram recalculados, e agregados batem com o detalhe.
 - [ ] A integridade referencial entre fatos e dimensões foi revalidada após o recálculo.
+- [ ] Em dimensão com histórico, as vigências não se sobrepõem, há exatamente uma linha corrente por chave, e o teste cobriu mudança atrasada, fora de ordem, repetida e volta ao valor antigo.
 - [ ] Houve aviso aos consumidores, e a versão antiga seguiu disponível pelo prazo combinado.
 - [ ] O backfill não atrasou a carga normal (conferir latência das execuções do dia).
 
@@ -124,6 +126,7 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 | Fatos com chave desconhecida são descartados na junção | Linha provisória ou membro desconhecido, com revalidação posterior |
 | Ninguém sabe qual lógica gerou determinada partição | Gravar versão da lógica e da execução em cada partição |
 | Fonte expirou e não há como refazer o histórico | Reter a camada bruta; sem ela, backfill é impossível |
+| Dimensão com vigências sobrepostas, ou aberta na data da carga e não na da mudança | Recalcular a chave a partir do bruto, pelo instante da origem (regra 20) |
 | Relatório divulgado muda sem aviso | Versões lado a lado, aviso prévio e prazo de migração |
 | Janela de reabertura crescendo sem critério (reprocessa "tudo" toda noite) | Dimensionar pelo atraso real medido e tratar a cauda como exceção explícita |
 | Backfill manual, sem registro de quem fez e por quê | Disparo por intervalo declarado, com trilha de auditoria |
@@ -133,43 +136,92 @@ Pré-requisitos: [05-pipelines-em-lote.md](./05-pipelines-em-lote.md) (idempotê
 Esquema neutro: tabela de fatos de pedidos, particionada pelo dia do evento, com saída agregada por dia e por região.
 
 ```text
--- parâmetros da tarefa (nunca o relógio): dia_inicio, dia_fim, versao_logica
+-- parâmetros da tarefa, nunca o relógio:
+--   dia    = dia do evento, que é a partição de saída
+--   corte  = última partição de chegada completa que entra na conta
+--   versao = versão da lógica
 
-tarefa calcular_pedidos_dia(dia, versao):
-    -- 1. lê só partições imutáveis de origem
-    origem  = ler(bruto.pedidos, particoes_de_chegada = [dia - janela_reabertura .. dia])
+tarefa calcular_pedidos_dia(dia, corte, versao):
+    -- 1. lê só partições imutáveis; o evento de D pode chegar em D, D+1, ... até o corte
+    origem  = ler(bruto.pedidos, particoes_de_chegada = [dia .. corte])
+              |> aplicar(registro_de_eliminacoes)
+              |> manter_versao_mais_recente(por = pedido_id)
+              |> filtrar(data_evento == dia)
     dim     = ler(dim_cliente, vigente_em = pedido.data_evento)   -- versão da dimensão no tempo do evento
     -- 2. calcula de forma pura
     saida   = transformar(origem, dim, versao)
-    -- 3. grava em partição sombra, sem tocar na publicada
+    -- 3. grava em sombra e troca; reexecução com corte antigo não apaga chegada mais nova
     gravar(tratado.pedidos_dia, particao = (dia, versao, "sombra"), dados = saida, sobrescrever = true)
+    publicar_particao(dia, versao, corte) somente_se corte >= corte ja publicado de (dia, versao)
 
--- política de dados atrasados
-janela_reabertura = 3 dias           -- recalcula o dia D, D-1, D-2 a cada execução
-registro com data_evento < hoje - 3  -> vai para a partição do dia de chegada
-                                        e sinaliza "atrasado_alem_da_janela" para reprocessamento explícito
+-- política de dados atrasados: o dia de evento é refeito a cada chegada dentro da janela
+janela_reabertura = 3 dias
+execucao_diaria(X):                                     -- X = partição de chegada que acabou de fechar
+    para cada dia em [X-2, X-1, X]:
+        calcular_pedidos_dia(dia, corte = X, versao_publicada)
+    para cada dia de evento anterior a X-2 presente na chegada X:
+        registrar("atrasado_alem_da_janela", dia, contagem)
+        solicitar_reprocesso(calcular_pedidos_dia, dia, corte = X)
+teste: evento de D que pousa em D+1 aparece na partição D depois da execução de D+1
 
--- dimensão atrasada
-se fato.cliente_id nao existe em dim_cliente:
-    inserir dim_cliente(chave_substituta = nova, cliente_id = fato.cliente_id, provisorio = true)
-    -- completar atributos quando chegarem; chaves dos fatos não mudam
+-- dimensão atrasada: passo próprio, um por vez, antes de calcular os fatos
+para cada cliente_id distinto dos fatos ausente em dim_cliente:
+    inserir_se_ausente(dim_cliente, chave_natural = cliente_id,          -- unicidade na chave natural
+                       chave_substituta = derivar(cliente_id), provisorio = true)
+    -- dimensão sem versões: completar os atributos na mesma linha; chaves dos fatos não mudam
+    -- dimensão com histórico: a recarga por chave (abaixo) troca a linha provisória pelas versões
+    --   reais e reaponta os fatos
 
 -- backfill de um intervalo após mudança de lógica
-procedimento backfill(dia_inicio, dia_fim, versao_nova):
+procedimento backfill(dia_inicio, dia_fim, corte, versao_nova):
     dias = [dia_inicio .. dia_fim]
+    -- dias fora do intervalo: versao_nova aponta para as partições da versao_antiga
     -- 4. valida numa fatia antes de abrir o intervalo
-    calcular_pedidos_dia(dias[0], versao_nova)
+    calcular_pedidos_dia(dias[0], corte, versao_nova)
     reconciliar(contagem, soma_valor, diff_contra_versao_publicada)  -> abortar se fora da tolerância
-    -- 5. executa com limite, em pool separado, na ordem do grafo
-    para cada tabela em ordem_topologica(dependentes_de(tratado.pedidos_dia)):
-        executar_em_lotes(tabela, dias, concorrencia_maxima = 4, pool = "backfill")
-    -- 6. publica tudo junto
-    trocar_atomicamente(ponteiro_publicado, de = versao_antiga, para = versao_nova, tabelas = todas)
+    -- 5. executa com limite, em pool separado: primeiro a própria tabela, depois os dependentes;
+    --    cada uma lê e grava só a versao_nova
+    para cada tabela em ordem_topologica([tratado.pedidos_dia] + dependentes_de(tratado.pedidos_dia)):
+        executar_em_lotes(tabela, dias, versao_nova, concorrencia_maxima = 4, pool = "backfill")
+    -- 6. passada de alcance: a carga diária seguiu gravando a versao_antiga
+    com a carga diária pausada:
+        recalcular na versao_nova, em todas as tabelas, os dias cujo corte na versao_antiga é maior
+        -- 7. publica tudo junto
+        trocar_atomicamente(ponteiro_publicado, de = versao_antiga, para = versao_nova, tabelas = todas)
     manter(versao_antiga, por = 30 dias)
     avisar(consumidores, intervalo = [dia_inicio .. dia_fim], motivo, impacto_esperado)
 ```
 
+O ponteiro é um só, lido pela visão publicada de cada tabela. Se o catálogo não troca todas as visões numa operação, troque na ordem das dependências e avise que, por alguns instantes, detalhe e agregado podem vir de versões diferentes.
+
 Pontos a observar: a tarefa não depende de "agora"; a saída é sempre a partição inteira; a publicação é uma troca de ponteiro; os dependentes são recalculados em ordem e publicados juntos; a versão antiga fica disponível durante a migração.
+
+Dimensão com histórico, recalculada por chave (regra 20):
+
+```text
+-- bruto.mudancas_cliente: (cliente_id, instante_origem, posicao, atributos, operacao), uma linha por mudança
+carregar_dim_cliente(lote):                             -- um escritor por vez
+    para cada cliente_id distinto do lote:
+        mudancas = ler(bruto.mudancas_cliente, cliente_id), sem repetição
+                   |> ordenar(instante_origem, posicao)
+                   |> manter a última de cada instante_origem
+                   |> descartar a que tem hash dos atributos rastreados igual ao da anterior
+        versoes = para cada mudança:
+            vigencia_inicio = instante_origem
+            vigencia_fim    = vigencia_inicio da seguinte, ou aberta     -- semiaberto: [inicio, fim); a busca do
+                                                                          -- fato usa inicio <= t < fim, não BETWEEN
+            eh_corrente     = é a última
+            removido        = operacao == remocao                        -- a remoção também é versão
+            cliente_key     = derivar(cliente_id, vigencia_inicio)       -- estável entre recargas
+        em uma transação: substituir as linhas de cliente_id se algo mudou
+    bloquear_se(vigências sobrepostas ou número de linhas correntes por cliente_id != 1)
+    reapontar(fatos com data_evento em vigência que mudou)
+
+-- A em t1, A de novo em t5, B atrasada em t3  =>  A [t1, t3), B [t3, t5), A [t5, aberta)
+-- dividindo só o que a dimensão guarda (A em t1), sairia B [t3, aberta): errado
+```
+
+Quando o bruto anterior a um corte já foi expurgado, a versão vigente nesse corte entra como primeira mudança da chave.
 
 ## Referências
 
