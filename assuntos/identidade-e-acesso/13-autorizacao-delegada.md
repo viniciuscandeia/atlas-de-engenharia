@@ -123,7 +123,7 @@ Fora de escopo, com link: autenticação do usuário final e logon único em [14
 | Cliente em fluxo antigo (implícito ou senha) | Planejar migração para código + PKCE; bloquear no SA por configuração | Nunca implementar em sistema novo |
 | Pedido que escopo não descreve (valor, beneficiário, conta específica) | Autorização rica, via requisição empurrada | Escopos finos só se a combinação for pequena e estável |
 | Vários recursos com contratos distintos | Token por recurso, com audiência específica | Multi-audiência só com alta confiança entre os SR |
-| Alta segurança (financeiro, saúde, dados regulados) | Perfil de alta segurança: requisição empurrada obrigatória, PKCE hash, tokens ligados ao remetente, autenticação de cliente assimétrica, emissor validado, código de até 60 s | Perfil básico + controles dos ataques acima |
+| Alta segurança (financeiro, saúde, dados regulados) | Perfil de alta segurança: requisição empurrada obrigatória, PKCE hash, tokens ligados ao remetente, autenticação de cliente assimétrica, emissor validado, código de até 60 s; sem rotação do token de renovação de cliente confidencial (se ela for inevitável, aceitar nova tentativa com o token antigo por tempo limitado) | Perfil básico + controles dos ataques acima |
 | Precisa operar SA próprio para API pública? | Só se a API terá terceiros, múltiplos tipos de cliente, escopos e consentimento próprios que o provedor de identidade existente não cobre; avaliar adotar ([15](./15-provedor-de-identidade-construir-ou-adotar.md)) | Se só há apps próprios e usuários já num provedor, estender o provedor existente |
 | API pública só para integradores B2B sem usuário final | Credenciais do cliente ou chaves ([24](./24-chaves-de-api-e-credenciais-de-maquina.md)) | Se houver acesso a dado de usuário final, voltar a código + PKCE |
 | Muitos SA (multi-emissor) | Distinguir emissor por transação; URIs distintas só se o SA não devolver emissor | — |
@@ -215,16 +215,24 @@ func autorizar(req):
     ref = buscarEUsarUmaVez(req.request_uri)                    // uso único
     se ref == nulo ou expirada: erro_local("requisição inválida")
     cli = registro[ref.client_id]
-    se cli == nulo ou ref.redirect_uri != cli.uris (igualdade exata):
+    se cli == nulo ou req.client_id != ref.client_id ou ref.redirect_uri nao em cli.uris (igualdade exata):
         erro_local("cliente ou URI inválidos")                  // sem redirecionar
-    se cli.publico e ref.code_challenge == nulo: devolver_erro(ref, "invalid_request")
+    se ref.code_challenge == nulo ou ref.code_challenge_method != "S256":
+        devolver_erro(ref, "invalid_request")                   // todo cliente, público ou confidencial
+    pedido = ref.scope ∩ cli.escoposPermitidos                  // limite fixado no registro
+    se pedido vazio: devolver_erro(ref, "invalid_scope")
     usuario = autenticar(req)                                   // ver tópico 14
-    se politica.exigeConsentimento(cli, ref.scope):
-        decisao = telaConsentimento(cli.nomeVerificado, descricoes(ref.scope))
-        concedido = decisao.escoposAprovados
+    concedido = vazio
+    se politica.dispensaConsentimento(cli, pedido) == verdadeiro:   // só primeira parte, registrada; erro não dispensa
+        concedido = pedido
+    senão:
+        decisao = telaConsentimento(cli.nomeVerificado, descricoes(pedido))
+        se decisao.negada: devolver_erro(ref, "access_denied")
+        concedido = decisao.escoposAprovados ∩ pedido
+    se concedido vazio: devolver_erro(ref, "access_denied")
     codigo = novoCodigoOpaco(vida = 60 s)
-    guardar(codigo, {cli.id, usuario, concedido, ref.redirect_uri,
-                     ref.code_challenge, audiencia: ref.resource, usado: falso})
+    guardar(hash(codigo), {cli: cli.id, usuario, concedido, ref.redirect_uri,
+                           ref.code_challenge, audiencia: ref.resource, usado: falso, concessao: nulo})
     redirecionar(ref.redirect_uri, {code: codigo, state: ref.state, iss: SA.emissor})
 
 // ---- CLIENTE: retorno ----
@@ -239,24 +247,40 @@ func aoRetornar(sessaoNavegador, params):
 
 // ---- SA: endpoint de token ----
 func trocarCodigo(req):
-    autenticarCliente(req)
-    c = buscar(req.code)
-    se c == nulo ou expirado: erro("invalid_grant")
-    se c.usado: revogarTokensDerivados(c); erro("invalid_grant")
-    marcarUsado(c)
-    se req.redirect_uri != c.redirect_uri: erro("invalid_grant")
-    se c.code_challenge != nulo ou req.code_verifier != nulo:
-        se base64url(sha256(req.code_verifier)) != c.code_challenge: erro("invalid_grant")
-    emitirToken(sujeito = c.usuario, cliente = c.cli, escopos = c.concedido,
-                audiencia = c.audiencia, vida = curta)
+    cliente = autenticarCliente(req)     // confidencial: prova a credencial; público: só o client_id declarado
+    se cliente == nulo: responder erro("invalid_client")
+    resposta = erro("invalid_grant")     // padrão: negar
+
+    iniciar transacao                    // falha antes de confirmar: nada emitido, código segue utilizável
+        c = SELECT * FROM codigo WHERE valor = hash(req.code) FOR UPDATE    // serializa trocas do mesmo código
+        se c existe e c.cli == cliente.id:                                  // código de outro cliente: nega sem efeito
+            se c.usado:
+                revogarConcessao(c.concessao)                               // com evento na tabela de saída, ver tópico 11
+            senão se agora < c.expira_em
+                  e req.redirect_uri == c.redirect_uri
+                  e req.code_verifier != nulo
+                  e base64url(sha256(req.code_verifier)) == c.code_challenge
+                  e contaAtiva(c.usuario):
+                concessao = criarConcessao(c.usuario, c.cli, c.concedido, c.audiencia)
+                UPDATE codigo SET usado = verdadeiro, concessao = concessao.id WHERE valor = c.valor
+                resposta = emitirTokens(concessao, vida = curta)
+    confirmar transacao
+    responder resposta                   // só aqui: a revogação do segundo resgate já está gravada
 
 // ---- SR: cada operação ----
 func atender(req, operacao, recurso):
     t = validarToken(req.cabecalhoAutorizacao)                  // ver tópico 10
     se t.audiencia != MEU_IDENTIFICADOR: 401
     se operacao.escopoNecessario nao em t.escopos: 403 "escopo insuficiente"
-    se nao autorizadoSobre(t.sujeito, operacao, recurso): 403  // autorização de recurso
+    se nao autorizadoSobre(t.sujeito, operacao, recurso): 403  // autorização de recurso; erro na avaliação também nega
 ```
+
+O que acontece na troca do código:
+
+- **Duas trocas simultâneas:** a segunda espera a trava, encontra `usado` e revoga a concessão da primeira. Nenhum par de tokens sobrevive, e o usuário autoriza de novo.
+- **Resposta perdida:** a repetição do cliente cai no mesmo ramo. O cliente não deve repetir a troca; deve reiniciar a autorização.
+- **Código de outro cliente:** é negado sem consumir o código nem revogar nada, para que um terceiro não derrube a concessão alheia.
+- **Registro do código:** fica guardado enquanto a concessão existir, porque o segundo resgate pode vir depois do vencimento.
 
 ## Referências
 

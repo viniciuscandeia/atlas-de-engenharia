@@ -37,7 +37,7 @@ relacionados: [erros-e-validacao/03-fail-fast-assercoes-e-programacao-defensiva,
 3. **DEVE** checar semântica, não só sintaxe: faixa, unidade, relação entre parâmetros (mínimo menor que máximo, timeout de chamada menor que timeout total), caminhos existentes e com permissão, formatos de endereço e duração. Porque: a maioria dos erros reais é de significado (unidade trocada, caminho com erro de digitação), não de sintaxe.
 4. **DEVE** rejeitar parâmetro desconhecido e valor não reconhecido (booleano que não é verdadeiro/falso, enum fora do conjunto) em vez de assumir um padrão em silêncio. Porque: o erro de digitação no nome do parâmetro faz o sistema rodar com o padrão enquanto o operador acha que configurou. Estudos mostram que ignorar ou sobrescrever silenciosamente a intenção do operador é mais frequente que travar.
 5. **DEVE** tornar obrigatórios os parâmetros sem padrão seguro; **DEVERIA** definir padrões seguros e úteis para o resto, e registrar no log o valor efetivo final (com segredos mascarados) na partida. Porque: a maioria dos usuários mantém o padrão, e o valor efetivo é o dado essencial para diagnosticar.
-6. **DEVERIA** exercitar, na partida ou em verificação de prontidão, o que a configuração aponta, para as configurações críticas de confiabilidade: abrir a conexão, verificar o diretório de destino de backup, resolver o endereço de failover, conferir credencial. Porque: valida o valor *em uso*, o que a checagem de formato não cobre, e antecipa a falha latente. Limite: não executar ações com efeito colateral; apenas sondagem leve.
+6. **DEVERIA** exercitar, na partida, o que a configuração aponta, para as configurações críticas de confiabilidade: abrir a conexão, verificar o diretório de destino de backup, resolver o endereço de failover, conferir credencial. O resultado da sonda remota separa duas causas: **valor errado** (nome inexistente, credencial recusada, certificado inválido) aborta a partida; **destino indisponível** (tempo esgotado, conexão recusada) registra, alerta e segue com o recurso degradado, sem reprovar a instância. Porque: valida o valor *em uso*, o que a checagem de formato não cobre, e antecipa a falha latente; abortar por indisponibilidade de dependência compartilhada impediria a frota de reiniciar durante o incidente (ver [prontidão](../infraestrutura-e-runtime/10-verificacoes-de-saude-e-prontidao.md) e [estabilidade estática](../resiliencia-e-tolerancia-a-falhas/14-estabilidade-estatica-e-planos-de-controle-e-de-dados.md)). Limite: não executar ações com efeito colateral; apenas sondagem leve.
 7. **DEVERIA** validar a configuração também antes da implantação (no commit ou na etapa do pipeline) com o **mesmo** código de validação usado na partida. Porque: o erro é pego antes de chegar ao ambiente e as duas validações não divergem. Ver [17](./17-consistencia-de-regras-entre-cliente-servidor-e-armazenamento.md).
 8. **DEVERIA** manter a configuração associada à versão do software, de modo que não se possa configurar recurso inexistente ou removido. Porque: evita configuração "válida" em esquema que o binário já não entende.
 9. **EVITAR** corrigir o valor inválido silenciosamente ("clamp" para o limite, trocar por padrão). Porque: esconde o erro e produz comportamento diferente do pretendido. Exceção: normalizações documentadas e registradas.
@@ -100,7 +100,7 @@ Integração com APIs de terceiros e por arquivo como disciplina está em [25](.
 | Se | Faça | Senão |
 |---|---|---|
 | Valor de configuração inválido na partida | Abortar com todos os erros listados | Nunca seguir com padrão silencioso |
-| Configuração crítica de recuperação (backup, failover) | Sondar o destino na partida ou em prontidão | Ao menos validar formato e registrar o valor efetivo |
+| Configuração crítica de recuperação (backup, failover) | Sondar o destino na partida e periodicamente: valor errado aborta, destino indisponível alerta e segue degradado | Ao menos validar formato e registrar o valor efetivo |
 | Recarga de configuração em execução com valor inválido | Rejeitar a nova, manter a anterior, alertar | Nunca aplicar parcialmente |
 | Dependência de terceiro ou que afeta dinheiro/permissão | Validação rigorosa de valor, limites de tempo e tamanho, teste de contrato | Dependência interna com contrato testado: validar só o usado |
 | Resposta com campo extra desconhecido | Ignorar (leitor tolerante) | Campo usado ausente ou fora do domínio: erro de contrato |
@@ -183,15 +183,20 @@ funcao carregar_configuracao(fonte):
     erros = []
     para chave em fonte onde chave não está em esquema:
         erros.adicionar("parâmetro desconhecido: " + chave)
+    efetivo = aplicar_padroes(fonte, esquema)     // as relações valem sobre o valor que será usado
     para cada (nome, regra) em esquema:
-        r = regra.validar(fonte[nome])            // ausente + sem padrão => erro
-        se r.invalido: erros.adicionar(nome, mascarar(valor), r.motivo, r.esperado)
-    para cada rel em regras_relacionais:
-        se não rel.vale(fonte): erros.adicionar(rel.descricao)
+        r = regra.validar(efetivo[nome])          // ausente + sem padrão => erro
+        se r.invalido: erros.adicionar(nome, mascarar(efetivo[nome]), r.motivo, r.esperado)
+    para cada rel em regras_relacionais onde todos os campos de rel são válidos:
+        se não rel.vale(efetivo): erros.adicionar(rel.descricao)
     se erros não vazio: log(erros); sair(codigo_erro)   // lista completa de uma vez
-    cfg = congelar(construir(fonte))
-    sondar(cfg.destino_backup); sondar(cfg.url_dependencia)   // uso real, sem efeito colateral
+    cfg = congelar(construir(efetivo))
     log("configuração efetiva", mascarar(cfg))
+
+    escolha sondar(cfg.url_dependencia):          // uso real, sem efeito colateral, com tempo limite curto
+        OK:           segue
+        CONFIG_ERRADA(motivo): log(motivo); sair(codigo_erro)   // nome inexistente, credencial recusada, certificado inválido
+        INDISPONIVEL(motivo):  log(motivo); alertar(motivo)     // tempo esgotado, conexão recusada: sobe com o recurso degradado
     retorna cfg
 
 // 2. Resposta de dependência: adaptador único, tolerante na forma, rígido no valor
@@ -211,9 +216,15 @@ funcao ao_receber(msg):
     tentar:
         processar_idempotente(msg)
         confirmar(msg)
-    capturar ErroTransitorio: reentregar_com_espera(msg)
     capturar ErroDeNegocioPermanente e: desviar(msg, e.motivo); confirmar(msg)
+    capturar ErroTransitorio e:         reentregar_ou_desviar(msg, e, LIMITE_TRANSITORIO)
+    capturar qualquer outro erro e:     alertar(e); reentregar_ou_desviar(msg, e, LIMITE_DEFEITO)   // defeito do consumidor
 
+funcao reentregar_ou_desviar(msg, e, limite):
+    se msg.entregas < limite: reentregar_com_espera(msg)   // entregas é contado pelo broker: cobre queda do processo
+    senão: desviar(msg, "tentativas esgotadas: " + e.tipo); alertar(e); confirmar(msg)
+
+// confirmar só depois de desviar com sucesso: se a publicação falhar, a mensagem original continua na fila
 funcao desviar(msg, motivo):
     destino_invalidas.publicar({corpo_original: msg.corpo, cabecalhos: msg.cabecalhos,
                                 motivo, consumidor, versao_codigo, instante})

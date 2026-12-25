@@ -55,7 +55,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 14. **DEVE** prever o resultado de dois prazos conflitantes sobre o mesmo dado (regra de resolução: prevalece o maior piso legal; teto de finalidade não derruba piso legal) e registrar a decisão. Porque: o conflito aparece em dados compartilhados entre categorias.
 15. **DEVE** submeter a política a revisão periódica e a revisão extraordinária por gatilho (mudança de lei, produto novo, nova finalidade, incidente, achado de auditoria). Porque: a política envelhece com o negócio e com a norma.
 16. **DEVE** produzir evidência verificável de que a política é cumprida: relatório de idade dos dados por categoria, contagem de registros acima do prazo, registro das disposições (ver [Auditoria de dados](./09-auditoria-de-dados.md)). Porque: demonstrar conformidade é parte da obrigação, não um extra.
-17. **DEVERIA** aplicar a política com **folga**: o expurgo roda antes do limite regulatório do prazo para absorver falhas e reprocessamentos, e o prazo de política conta a defasagem de cópias. Porque: eliminação em escala falha parcialmente e o dado não pode ultrapassar o limite por atraso operacional.
+17. **DEVE** declarar em cada prazo se ele é piso ou teto e aplicar a **folga** só no lado seguro. Teto (limitação da conservação, prazo prometido ao titular): o expurgo roda antes do limite, para absorver falhas, reprocessamentos e a defasagem das cópias. Piso (obrigação de guarda): o expurgo nunca roda antes do fim do prazo; a folga, se houver, é somada. Porque: atraso operacional não pode ultrapassar um teto, e eliminar antes do piso é irreversível e descumpre a guarda.
 18. **DEVERIA** quebrar laços de retenção por anonimização real em um ponto definido do fluxo (ex.: agregação antes do reuso em análise ou treino). Porque: pseudonimizar não muda o prazo; só anonimizar muda.
 19. **DEVERIA** associar o rótulo de retenção ao dado na criação (metadado da categoria ou da série), de modo que o dado carregue a regra que o governa, inclusive quando copiado. Porque: reduz a dependência de varredura posterior e de heurísticas.
 20. **DEVERIA** definir retenção explícita para dados de menor valor (logs de acesso, anexos, rascunhos, exportações temporárias) e usar padrão curto como fallback. Porque: o esquecimento é a causa mais comum de retenção excessiva.
@@ -110,6 +110,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] Dados novos (campo novo, tabela nova, exportação nova, ferramenta nova) entraram na política antes de ir para produção.
 - [ ] A última revisão de cada linha está dentro do ciclo definido.
 - [ ] O prazo comunicado ao titular coincide com o prazo praticado.
+- [ ] Nenhum registro com prazo do tipo piso foi eliminado antes do fim do prazo; a folga só antecipa o expurgo de prazos do tipo teto.
 - [ ] Os prazos de dado derivado e de cópia incluem a defasagem de sincronização.
 
 ## Antipadrões
@@ -120,6 +121,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Prazo expresso só como duração ("5 anos") | Definir o gatilho e armazená-lo como dado do registro |
 | Tabela de dados cresce sem parar e nenhum expurgo existe | Incluir a tabela no inventário, atribuir categoria e prazo, ativar disposição |
 | Registros com contrato encerrado há anos ainda com estado "ativo" | Corrigir a transição de estado; alerta de gatilho pendente |
+| Folga de segurança subtraída de todos os prazos, inclusive da guarda obrigatória | Declarar piso ou teto por prazo; antecipar só o teto |
 | Prazo único para todo o sistema | Separar por categoria e por estado |
 | Prazos em constantes espalhadas pelo código | Mover para política declarativa lida por todos os consumidores |
 | Pedido de eliminação do titular ignorado por "obrigação fiscal" sem análise campo a campo | Aplicar a decisão por campo: eliminar o não coberto, restringir o coberto |
@@ -152,6 +154,7 @@ categories:
       closed:
         trigger: contract.closed_at
         duration: P5Y
+        limit: floor             # piso: nunca eliminar antes
         basis:
           type: legal_obligation
           reference: "<norma citada pelo jurídico>"
@@ -161,6 +164,7 @@ categories:
     fields_outside_obligation:
       trigger: contract.closed_at
       duration: P90D
+      limit: ceiling             # teto: nunca manter além
       on_expiry: delete
 
   - id: access_log
@@ -169,6 +173,7 @@ categories:
       any:
         trigger: event.created_at
         duration: P180D
+        limit: ceiling
         basis: { type: business_need, reference: "investigação de segurança" }
     on_expiry: delete
     contains_personal_data: minimized_at_source
@@ -179,6 +184,7 @@ categories:
       any:
         trigger: export.created_at
         duration: P30D
+        limit: ceiling
         basis: { type: risk, reference: "cópia derivada" }
     on_expiry: delete
 
@@ -197,20 +203,22 @@ function eligible_on(record, policy):
   if trigger_date is missing:
     flag_pending_trigger(record)                   # alerta, não elimina
     return UNKNOWN
-  return trigger_date + rule.duration - policy.safety_margin
+  due = trigger_date + rule.duration
+  if rule.limit == floor: return due               # guarda mínima: a folga nunca antecipa
+  return due - policy.safety_margin                # teto; o esquema recusa regra sem `limit`
 
 function can_dispose(record, today, policy):
   d = eligible_on(record, policy)
   if d in (NEVER_YET, UNKNOWN): return false
-  if has_active_hold(record): return false         # suspensão de descarte
   return today >= d
+  # elegível não é autorizado: quem apaga ainda pede a licença de descarte (tópico 04), que consulta os holds
 ```
 
 Esquema mínimo para o registro da disposição:
 
 ```
 disposition_log(record_id, category, policy_version, trigger_date,
-                duration, disposed_at, action, executor)
+                duration, limit_kind, disposed_at, action, executor)
 ```
 
 Relatório de conformidade:
@@ -221,6 +229,12 @@ from record_age_view
 where today > eligible_on and not on_hold
 group by category
 -- meta: zero; qualquer valor gera alerta ao dono da categoria
+
+select category, count(*) as disposed_too_early
+from disposition_log
+where limit_kind = 'floor' and disposed_at < trigger_date + duration
+group by category
+-- meta: zero; aqui o dano já é irreversível, então qualquer valor é incidente
 ```
 
 ## Referências

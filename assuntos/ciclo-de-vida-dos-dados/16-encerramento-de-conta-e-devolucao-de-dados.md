@@ -23,7 +23,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 
 **Atores e papéis.** Para dados do titular que usa a plataforma diretamente, a plataforma é controladora e decide o descarte. Para dados que um cliente organizacional carrega na plataforma, a plataforma é operadora: ao fim do serviço ela devolve ou elimina conforme a escolha do cliente, e elimina as cópias existentes, salvo exigência legal de guarda (GDPR art. 28(3)(g); a LGPD, arts. 15 e 16, trata o término do tratamento e a conservação autorizada de modo análogo). O operador também deve fornecer ao cliente informação para demonstrar o cumprimento (art. 28(3)(h)), o que na prática é a evidência do descarte.
 
-**Lápide (tombstone).** Registro mínimo que sobrevive à eliminação: identificador interno que nunca será reutilizado, data e motivo do encerramento, referência à política aplicada, hash do identificador externo para impedir reuso e para responder a consultas posteriores. Não contém dado pessoal em claro.
+**Lápide (tombstone).** Registro mínimo que sobrevive à eliminação: identificador interno que nunca será reutilizado, data e motivo do encerramento, referência à política aplicada, impressão com chave (HMAC) do identificador externo, quando houver finalidade para impedir reuso. Não contém dado pessoal em claro, mas a impressão continua sendo dado pessoal pseudonimizado: a chave fica em custódia separada ([13](./13-pseudonimizacao-tokenizacao-e-mascaramento.md)) e ela entra em `retidos`, com finalidade, base e prazo.
 
 **Por que existe.** Sem desenho explícito, o encerramento falha de quatro modos: carência longa demais (retém dado sem finalidade), exclusão imediata sem volta (arrependimento vira perda irrecuperável), eliminação parcial (dado esquecido em réplicas, caches, índices, backups, logs) e quebra de integridade (referências órfãs, identificadores reaproveitados que dão acesso a dados alheios).
 
@@ -32,15 +32,15 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 1. **DEVE** modelar o encerramento como máquina de estados persistida com transições, datas-limite e ator responsável, e não como flag booleana. Porque: prazos, reativação e auditoria dependem de saber em que estado e desde quando.
 2. **DEVE** exigir reautenticação e confirmação explícita para solicitar eliminação, e notificar todos os canais de contato conhecidos sobre o pedido e a data final. Porque: protege contra sequestro de sessão e permite arrependimento informado.
 3. **DEVE** definir carência com prazo fixo e curto, publicado ao titular (ordem de grandeza de 14 a 30 dias na prática de mercado), e aplicar o dado "fora de uso" durante ela: sem novo processamento, sem marketing, sem exibição a terceiros. Porque: a carência é conveniência para o titular, não nova finalidade para a plataforma.
-4. **DEVE** permitir cancelar a eliminação durante a carência com uma ação simples, tipicamente um novo login autenticado, restaurando o estado anterior integralmente. Porque: carência sem reversão fácil não cumpre seu propósito.
+4. **DEVE** permitir cancelar a eliminação durante a carência com uma ação simples, tipicamente um novo login autenticado, restaurando integralmente o estado anterior, que é guardado no pedido (conta que estava desativada volta desativada). Cancelar e expurgar disputam a mesma transição atômica: só um vence. Porque: carência sem reversão fácil não cumpre seu propósito.
 5. **DEVE** classificar, por categoria de dado, uma destas saídas: eliminar, anonimizar de forma irreversível ou reter com base legal e prazo. A classificação vem do inventário e da política de retenção, não do código do fluxo ([02](./02-inventario-e-classificacao-de-dados.md), [03](./03-politica-de-retencao.md)). Porque: o fluxo de encerramento só executa decisões já tomadas.
 6. **DEVE** reter apenas o mínimo exigido por obrigação (fiscal, contábil, antifraude, prova em litígio) em armazenamento segregado, com acesso restrito, finalidade única e prazo de expurgo próprio. Porque: retenção obrigatória não autoriza manter o perfil completo; ver [04](./04-retencao-legal-e-suspensao-de-descarte.md).
 7. **DEVE** verificar suspensão de descarte (retenção legal ativa) antes de iniciar a eliminação e registrar a exceção na lápide. Porque: eliminar dado sob ordem de preservação gera responsabilidade.
 8. **DEVE** propagar a eliminação a todas as cópias derivadas: réplicas, caches, índices de busca, armazenamento de objetos, filas, data warehouse, exportações, ambientes não produtivos e terceiros operadores ([07](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md)). Porque: eliminação parcial equivale a não eliminar.
 9. **DEVE** tratar backups por ciclo de expiração declarado: o dado fica inacessível a uso e não pode ser restaurado para produção sem reaplicar a lista de eliminações pendentes; some quando o backup expira ([10](./10-estrategia-de-backup.md)). Porque: apagar seletivamente em backup imutável é inviável; o que se exige é colocar o dado fora de uso e comunicar o prazo.
-10. **DEVE** manter um registro de eliminações (ledger) consultável pelo processo de restauração, e reaplicá-lo após qualquer restore. Porque: sem isso um restore ressuscita contas eliminadas.
+10. **DEVE** gravar a ordem de encerramento no registro de eliminações ([11](./11-restore-testado.md), regras 30, 43 e 44) já no pedido, como agendada, e antes de o expurgo apagar qualquer coisa. Porque: sem isso um restore ressuscita contas eliminadas, e gravá-la só no fim deixa sem registro o expurgo interrompido.
 11. **DEVE** nunca reutilizar identificadores internos de contas eliminadas (chaves, nomes de usuário internos, números de conta). Porque: reuso faz referências antigas (links, permissões, registros em sistemas terceiros) apontarem para outra pessoa.
-12. **DEVE** decidir, para identificadores públicos reservados (nome de usuário, e-mail, domínio, URL), uma política explícita: reserva por período de quarentena e depois liberação, ou reserva permanente do hash. Porque: liberação imediata permite personificação e captura de mensagens destinadas ao antigo titular.
+12. **DEVE** decidir, para identificadores públicos reservados (nome de usuário, e-mail, domínio, URL), uma política explícita: quarentena com prazo e depois liberação, por padrão, ou reserva permanente só quando terceiros usam o identificador para autenticar ou assinar. A reserva guarda HMAC com chave em custódia separada, com finalidade, base e prazo declarados, nunca hash salgado. Porque: e-mail e nome de usuário são enumeráveis; e a liberação imediata permite personificação e captura de mensagens destinadas ao antigo titular.
 13. **DEVE** resolver conteúdo compartilhado ou de coautoria por regra declarada na política, aplicada por tipo de conteúdo: transferir a propriedade, anonimizar a autoria, manter o conteúdo sem o vínculo pessoal ou eliminar. Porque: o dado pertence também a outras pessoas, cujo interesse não desaparece com a saída do autor.
 14. **DEVE** exigir a transferência de titularidade antes do encerramento quando a conta é a única proprietária de um recurso que tem outros membros, ou bloquear o encerramento até haver decisão. Porque: evita eliminar recurso coletivo por decisão individual.
 15. **DEVE** substituir referências à conta eliminada por um marcador estável (por exemplo "usuário removido" ligado à lápide) e nunca deixar chave estrangeira pendente ou nula inesperada. Porque: telas, relatórios e integrações devem continuar funcionando sem expor a identidade.
@@ -68,12 +68,12 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Conteúdo de coautoria | Anonimizar autoria e manter o conteúdo; ou transferir titularidade a coautor designado | Se o conteúdo é inteiramente pessoal (privado): eliminar |
 | Conta é a única proprietária de recurso com outros membros | Exigir transferência de titularidade antes de concluir | Se ninguém aceita: notificar os membros, dar prazo, depois eliminar o recurso e avisar |
 | Mensagens enviadas a outras pessoas | Manter na caixa do destinatário com remetente substituído por marcador | Se há obrigação de eliminar também do destinatário (ordem judicial, conteúdo ilícito): tratar como caso excepcional documentado |
-| Identificador público (nome de usuário, e-mail) | Quarentena por prazo, depois liberar, ou reservar o hash em definitivo | Se o identificador é usado por terceiros para autenticar ou assinar: reserva permanente |
+| Identificador público (nome de usuário, e-mail) | Quarentena por prazo com HMAC do identificador, depois liberar e apagar o HMAC | Se o identificador é usado por terceiros para autenticar ou assinar: reserva permanente, declarada em `retidos` |
 | Identificador interno | Nunca reutilizar | Sem exceção |
 | Cliente organizacional encerra contrato | Janela de exportação, estado somente leitura, confirmação do proprietário, eliminação, certificado | Se o cliente não responde: aplicar a opção contratual padrão (devolver ou eliminar) após aviso formal |
 | Cliente escolhe devolução | Exportar em formato aberto com manifesto, só eliminar após confirmação de recebimento ou prazo contratual | Se o volume é muito grande: entrega por meio físico ou transferência assistida |
 | Conta inativa sem obrigação pendente | Aviso em múltiplos canais, prazo, encerramento pelo fluxo padrão | Se há saldo ou obrigação: manter com acesso restrito e revisão periódica |
-| Restauração de backup | Reaplicar o ledger de eliminações antes de expor os dados | Sem ledger: não restaurar para produção |
+| Restauração de backup | Reaplicar o registro de eliminações antes de a aplicação subir | Sem o registro: não restaurar para produção |
 | Terceiros operadores receberam o dado | Propagar a ordem de eliminação, exigir confirmação e arquivá-la | Se o terceiro não confirma: escalar contratualmente e registrar a pendência |
 
 > Nota (posição minoritária): parte dos serviços adota carência zero para contas sem conteúdo relevante (cadastro vazio) ou eliminação imediata a pedido de titulares em risco (violência, perseguição). É legítimo oferecer um caminho de eliminação imediata, desde que com reautenticação forte e aviso claro de irreversibilidade. A posição dominante é manter a carência como padrão.
@@ -96,13 +96,14 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] Papéis do cliente organizacional: quem pode pedir, confirmar e receber a devolução; cláusulas de devolução ou eliminação no contrato.
 - [ ] Estado intermediário somente leitura e janela de exportação para encerramento de tenant.
 - [ ] Política de contas inativas: gatilhos, avisos, prazos, exceções de dormência legítima.
-- [ ] Ledger de eliminações integrado ao processo de restauração de backup.
+- [ ] Registro de eliminações integrado ao processo de restauração de backup.
 - [ ] Conteúdo da evidência de descarte e quem a recebe.
 
 **Ao revisar**
 
 - [ ] O pedido exige reautenticação e notifica todos os canais?
 - [ ] Durante a carência o dado está de fato fora de uso (cobrança, e-mails, indexação pública, jobs)?
+- [ ] Queda no meio do expurgo é retomada sem conta presa em `em_eliminacao`, e a reserva do identificador é gravada antes de o e-mail ser apagado?
 - [ ] Cancelar a eliminação restaura o estado integralmente, incluindo tokens e integrações que exigem reconexão?
 - [ ] Após o prazo, a busca por identificador da conta retorna zero resultados em todos os armazenamentos, inclusive índices, caches e warehouse?
 - [ ] Os dados retidos estão segregados, com finalidade, base e data de expurgo?
@@ -120,9 +121,11 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 |---|---|
 | Linha marcada `deleted=true` há anos | Prazo de carência com job de expurgo; ver [05](./05-soft-delete-e-hard-delete.md) |
 | Chave primária de usuário reaproveitada ou derivada do e-mail | Chave interna sintética e monotônica, nunca reciclada |
-| Nome de usuário liberado no mesmo dia da eliminação | Quarentena ou reserva do hash |
+| Nome de usuário liberado no mesmo dia da eliminação | Quarentena com HMAC do identificador e prazo |
+| Lápide com hash salgado do e-mail, tratada como "não pessoal" | HMAC com chave em custódia separada, declarado em `retidos` com base e prazo |
+| Cancelamento e expurgo no mesmo minuto, e a conta volta sem parte dos dados | Transição única com comparação do estado esperado |
 | Registros com `owner_id` apontando para conta inexistente | Marcador de conta removida e verificação de integridade no expurgo |
-| Restore de backup traz de volta contas eliminadas | Ledger de eliminações aplicado após todo restore |
+| Restore de backup traz de volta contas eliminadas | Registro de eliminações reaplicado em todo restore, antes de a aplicação subir |
 | Eliminação só no banco principal; dado persiste em busca, cache, warehouse e logs | Inventário de derivados e ordem de eliminação propagada com confirmação |
 | Retenção "por segurança" de perfil inteiro sem base ou prazo | Reter apenas a categoria exigida, segregada e com expurgo próprio |
 | Login após a carência reativa a conta sem prazo | Carência encerra por data; depois não há reativação |
@@ -144,59 +147,94 @@ Esquema neutro e fluxo (pseudocódigo) para encerramento de conta com carência.
 CREATE TABLE conta (
   id                BIGINT PRIMARY KEY,         -- interno, nunca reutilizado
   estado            TEXT NOT NULL,              -- ativa|desativada|em_carencia|em_eliminacao|eliminada
+  estado_anterior   TEXT,                       -- para onde o cancelamento volta
+  ordem_id          TEXT,                       -- ordem no registro de eliminações (tópico 11)
   pedido_em         TIMESTAMP,
-  elimina_apos      TIMESTAMP,                  -- pedido_em + carencia
-  motivo_bloqueio   TEXT                        -- retencao_legal|transferencia_pendente|NULL
+  elimina_apos      TIMESTAMP                   -- pedido_em + carencia; suspensao fica no ponto central (04)
 );
 
 CREATE TABLE lapide (
   conta_id          BIGINT PRIMARY KEY,         -- id interno preservado
-  hash_id_externo   BYTEA NOT NULL,             -- hash salgado de e-mail/usuário
+  impressao_id      BYTEA,                      -- HMAC do e-mail; nulo quando a reserva acaba
   eliminada_em      TIMESTAMP NOT NULL,
   politica_versao   TEXT NOT NULL,
-  retidos           JSON NOT NULL,              -- [{categoria, base, expurgo_em}]
+  retidos           JSON NOT NULL,              -- [{categoria, finalidade, base, expurgo_em}]; inclui a impressão
   evidencia_ref     TEXT NOT NULL
 );
 
 CREATE TABLE reserva_identificador (
-  hash_id_externo   BYTEA PRIMARY KEY,
-  liberar_em        TIMESTAMP                   -- NULL = reserva permanente
+  impressao_id      BYTEA PRIMARY KEY,          -- HMAC com chave em custódia separada (tópico 13)
+  conta_id          BIGINT NOT NULL,
+  liberar_em        TIMESTAMP                   -- NULL = permanente: só se terceiros autenticam por ele
+);
+
+CREATE TABLE expurgo_categoria (                -- progresso: queda retoma do que falta
+  conta_id          BIGINT,
+  categoria         TEXT,
+  destino           TEXT NOT NULL,              -- eliminar|anonimizar|reter
+  estado            TEXT NOT NULL,              -- pendente|confirmada|bloqueada
+  PRIMARY KEY (conta_id, categoria)
 );
 ```
 
 ```text
 solicitar_encerramento(conta, ator):
     exigir reautenticacao(ator)
-    se conta.estado != ativa e != desativada: erro
     para cada recurso onde conta eh unica proprietaria e ha outros membros:
         exigir transferir_ou_decidir(recurso)       # bloqueia ate resolver
-    conta.estado = em_carencia
-    conta.elimina_apos = agora + CARENCIA           # prazo fixo e publicado
-    revogar sessoes e tokens; pausar cobranca nova, notificacoes, indexacao
-    notificar todos os canais(conta, elimina_apos)
+    transacao:
+        atualizar conta: estado_anterior = estado, estado = em_carencia, ordem_id = novo_id(),
+                         pedido_em = agora, elimina_apos = agora + CARENCIA     # prazo fixo e publicado
+            onde estado em {ativa, desativada}      # 0 linhas: erro
+        gravar em saida("encerramento.pedido")      # revogar sessoes, pausar cobranca e indexacao
+    registro.garantir_ordem(conta.ordem_id, escopo = conta.id, AGENDADA, efetiva_em = elimina_apos)
+                                                    # o escopo permite achar a conta se o banco voltar a antes do pedido
+    notificar todos os canais(conta, elimina_apos)  # so depois de o registro aceitar; job repete se cair aqui
 
 cancelar_encerramento(conta):                       # login autenticado ate elimina_apos
-    se agora < conta.elimina_apos:
-        conta.estado = ativa; limpar elimina_apos
-        notificar(conta)
+    se agora >= conta.elimina_apos: erro
+    se nao registro.transitar(conta.ordem_id, AGENDADA -> ANULADA): erro "eliminacao ja iniciada"
+    alinhar_cancelada(conta); notificar(conta)
+
+alinhar_cancelada(conta):                           # repetivel; usada tambem pelo job e pela reaplicacao
+    atualizar conta: estado = estado_anterior, limpar elimina_apos e ordem_id
+        onde estado = em_carencia e ordem_id = ordem anulada
+    retomar cobranca, indexacao e notificacoes que estavam ativas; tokens exigem novo login
 
 job_expurgo():                                      # idempotente, em lotes
-    para cada conta com estado = em_carencia e elimina_apos <= agora:
-        se existe suspensao_ativa(conta): registrar(motivo_bloqueio); continuar
-        conta.estado = em_eliminacao
-        plano = resolver_destino_por_categoria(conta)   # eliminar|anonimizar|reter
-        para cada categoria em plano:
-            executar(categoria)                         # propaga a derivados e terceiros
-            exigir confirmacao(categoria)
-        reservar_identificador(hash(conta.email), liberar_em = agora + QUARENTENA)
-        gravar lapide(conta, retidos = plano.retidos)
-        registrar_no_ledger_de_eliminacoes(conta.id)    # usado por todo restore
-        conta.estado = eliminada
-        emitir_evidencia(conta)
+    reconciliar: conta em_carencia sem ordem no registro -> garantir_ordem e notificar
+    para cada conta em_carencia com elimina_apos <= agora, ou em_eliminacao:   # a segunda e a retomada
+        o = registro.ordem(conta.ordem_id)
+        se o.estado = ANULADA:
+            se conta em_carencia: alinhar_cancelada(conta)
+            senao: parar e acionar a restauracao parcial (topico 11)
+            continuar
+        se o.estado = AGENDADA e nao registro.transitar(o, AGENDADA -> INICIADA): continuar   # cancelada agora
+        se conta em_carencia:
+            transacao:
+                conta.estado = em_eliminacao
+                gravar expurgo_categoria(pendente) conforme resolver_destino_por_categoria(conta)
+                gravar reserva_identificador(hmac(conta.email), liberar_em = agora + QUARENTENA)
+                                                    # antes de qualquer categoria: depois o e-mail nao existe mais
+        para cada categoria pendente ou bloqueada:
+            encerrar licenca que uma execucao anterior deixou aberta (topico 04)
+            lic = autorizar_descarte("encerramento", (conta.id, categoria), itens(categoria), "encerramento")
+            executar(categoria, lic.permitidos)     # propaga a derivados e terceiros (topico 07); idempotente
+            exigir confirmacao(categoria); encerrar_licenca(lic, executada)
+            categoria.estado = (lic tem bloqueados ? bloqueada : confirmada)   # so o escopo suspenso espera
+        se toda categoria confirmada:
+            transacao: gravar lapide(conta, retidos); conta.estado = eliminada
+            registro.concluir(conta.ordem_id, este_sistema, agora)
+            emitir_evidencia(conta)
 
-# Referencias a conta eliminada: sempre via marcador
+# Depois de um restore, reaplicar_eliminacoes (topico 11) devolve a carencia, refaz a eliminacao com reserva e
+# lapide, ou alinha a cancelada, antes de a aplicacao subir. Eliminacao indevida: anular a ordem e reinserir.
+
+# Referencias a conta fora de uso: sempre via marcador
 exibir_autor(conteudo):
-    se conta(conteudo.autor).estado == eliminada: retornar "usuario removido"
+    estado = conta(conteudo.autor).estado
+    se estado = eliminada ou em_eliminacao: retornar "usuario removido"
+    se estado = em_carencia: retornar "usuario indisponivel"
     senao: retornar perfil_publico(conteudo.autor)
 ```
 
@@ -210,7 +248,8 @@ encerrar_tenant(tenant, motivo):
         entrega autenticada, link com validade, cifrado
     fim da janela ou confirmacao de recebimento -> estado = somente_leitura(5 dias)
     proprietario_verificado confirma eliminacao
-    executar expurgo do tenant (mesmo job, escopo = tenant)
+    executar expurgo do tenant (mesmo job e mesma ordem no registro, escopo = tenant)
+        chave do tenant: segregar o que tem obrigacao de guarda e destruir (topico 07, regras 26 a 29)
     emitir certificado{escopo, datas, sistemas, retidos, expiracao_backups}
 ```
 

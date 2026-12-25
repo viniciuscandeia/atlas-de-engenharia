@@ -75,11 +75,11 @@ Teoria geral de consistência (instantâneos, consistência externa, causalidade
 
 ### Consistência e escrita
 
-15. **DEVE** gravar, junto com o conteúdo protegido e na mesma transação local, o marcador de consistência obtido quando o conteúdo é criado, alterado ou tem a permissão modificada, e enviá-lo em toda verificação desse conteúdo. Porque: é isso que impede o inimigo novo sem exigir consistência total em toda verificação.
+15. **DEVE** gravar, junto com o conteúdo protegido e na mesma transação local, o marcador de consistência obtido quando o conteúdo é criado, alterado ou tem a permissão modificada, e enviá-lo em toda verificação desse conteúdo. O marcador só protege contra o que **já está** no armazenamento de relações quando ele é obtido: remoção de acesso ainda em trânsito fica de fora (ver regra 18). Porque: com a remoção gravada antes, é isso que impede o inimigo novo sem exigir consistência total em toda verificação.
 16. **DEVE** usar consistência total (ou "pelo menos tão fresco quanto o marcador da escrita") imediatamente após o usuário alterar uma permissão que ele espera ver efetiva (remover um membro, revogar compartilhamento). Porque: leitura-após-escrita falha com cache em instantâneo antigo.
 17. **DEVERIA** aceitar frescor moderado (instantâneo "seguro", alguns segundos) nas verificações de leitura comuns que não têm marcador. Porque: é o que permite servir quase todo o tráfego de cache e réplicas locais.
-18. **DEVE** tratar a gravação de relações e a gravação do dado de negócio como **escrita dupla** com um sistema de registro único: o dado de negócio (o fato "este documento está nesta pasta", "este usuário é membro") é a fonte da verdade, e as tuplas são derivadas dele por um mecanismo confiável (padrão de caixa de saída ou captura de mudanças, ver [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/)), com reconciliação periódica. Porque: duas escritas independentes divergem; tupla a menos nega acesso legítimo, tupla a mais concede acesso indevido. Detalhes do padrão geral: [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/).
-19. **DEVE**, quando o evento de remoção de acesso for assíncrono, tratar **revogação** como caminho prioritário (fila própria, alarme de atraso, métrica de "idade da revogação mais antiga pendente") e fazer a criação do recurso falhar fechada. Porque: atraso na concessão incomoda; atraso na revogação é vazamento.
+18. **DEVE** tratar a gravação de relações e a gravação do dado de negócio como **escrita dupla** com um sistema de registro único: o dado de negócio (o fato "este documento está nesta pasta", "este usuário é membro") é a fonte da verdade, e as tuplas são derivadas dele por um mecanismo confiável (padrão de caixa de saída ou captura de mudanças, ver [mensageria-e-processamento-assincrono](../mensageria-e-processamento-assincrono/)), com reconciliação periódica. A derivação assíncrona serve para concessão e estrutura (`pai`, `autor`). **Remoção de acesso DEVE** estar gravada no serviço de relações antes de responder sucesso a quem a pediu, com a caixa de saída só como repetição; a alternativa é o serviço de relações ser o sistema de registro de pertencimento e compartilhamento. Porque: duas escritas independentes divergem; tupla a menos nega acesso legítimo, tupla a mais concede acesso indevido. Detalhes do padrão geral: [sistemas-distribuidos-e-consistencia](../sistemas-distribuidos-e-consistencia/).
+19. **DEVE**, quando a remoção síncrona falhar e ficar para a caixa de saída, informar que ela está pendente e tratar **revogação** como caminho prioritário (fila própria, alarme de atraso, métrica de "idade da revogação mais antiga pendente") e fazer a criação do recurso falhar fechada. Porque: atraso na concessão incomoda; atraso na revogação é vazamento.
 20. **DEVERIA** ordenar a escrita: ao criar, gravar o recurso e depois as relações iniciais (dono, pai) dentro da mesma unidade confiável; ao excluir, remover primeiro as relações de acesso e depois o recurso. Porque: evita janelas de recurso órfão acessível ou de relação apontando para recurso inexistente.
 21. **DEVERIA** usar escrita condicional otimista (tupla de trava lida e tocada junto) ou pré-condições ao modificar todas as tuplas de um objeto por ler-modificar-gravar. Porque: duas edições concorrentes de ACL se sobrescrevem sem isso.
 22. **DEVERIA** consumir o fluxo de mudanças de tuplas (observar) para índices secundários, auditoria e invalidação de cache, em vez de consultar periodicamente. Porque: preserva ordem e reduz carga.
@@ -149,7 +149,7 @@ Teoria geral de consistência (instantâneos, consistência externa, causalidade
 - [ ] Nenhum recurso tem dois mecanismos concorrentes concedendo a mesma ação (papel global + relação).
 - [ ] O marcador de consistência é gravado atomicamente com o conteúdo e enviado nas verificações.
 - [ ] Após edição de permissão, a próxima leitura do usuário usa frescor suficiente.
-- [ ] Remoção de acesso tem caminho prioritário e alarme de atraso.
+- [ ] Remoção de acesso só responde sucesso depois de gravada no serviço de relações; a pendente tem caminho prioritário e alarme de atraso.
 - [ ] Listagens têm prazo/limite e resultado truncado nunca é apresentado como completo.
 - [ ] Há detecção de ciclos e teto de profundidade.
 - [ ] O esquema está versionado, com testes positivos, negativos e de revogação.
@@ -247,12 +247,17 @@ Remoção de acesso, com prioridade e ordem:
 função removerMembro(grupo, usuario):
     transação no banco de negócio:
         delete from membros where grupo = ? and usuario = ?
-        insere na caixa_de_saída(tipo="remove_tupla", prioridade="alta",
-                                 tupla="grupo:G#membro@usuario:U")
-    # o entregador grava a remoção no serviço de relações (idempotente),
-    # guarda o marcador devolvido e o expõe à interface para que a
-    # próxima leitura do usuário use "pelo menos tão fresco quanto".
-    alarme se idade(caixa_de_saída, prioridade="alta") > limite
+        evento = insere na caixa_de_saída(tipo="remove_tupla", prioridade="alta",
+                                          tupla="grupo:G#membro@usuario:U")
+    r = autorizacao.remover_tupla(evento.tupla, prazo=2s)    # síncrona, idempotente, sob a mesma ordem por tupla do entregador
+    se r falhou ou esgotou o prazo:
+        devolver "remoção pendente"                          # nunca "removido": o acesso ainda pode valer
+    marcar evento entregue
+    devolver "removido", r.marcador                          # a próxima leitura usa "pelo menos tão fresco quanto"
+
+# Entregador: repete os eventos não entregues, em ordem por tupla, e descarta a remoção
+# se já existe evento mais novo da mesma tupla (não apagar uma concessão posterior).
+alarme se idade(caixa_de_saída, prioridade="alta") > limite
 ```
 
 Lista filtrada por acesso (estratégia por tamanho do conjunto):
@@ -271,9 +276,14 @@ Reconciliação periódica:
 
 ```
 para cada lote de documentos do banco de negócio:
-    esperado = derivarTuplas(lote)                   # pai, autor, ...
-    atual    = autorizacao.lerTuplas(filtro do lote)
-    corrigir(esperado - atual → adicionar, atual - esperado → remover)
+    divergencias = comparar(derivarTuplas(lote), autorizacao.lerTuplas(filtro do lote))
+    esperar(intervalo maior que o atraso normal da caixa de saída)
+    persistentes = divergencias que continuam na segunda leitura dos dois lados
+    para cada d em persistentes:
+        com a linha do fato travada no banco de negócio:       # revalida no momento de aplicar
+            se d é adicionar: só se o fato ainda existe e não há remoção pendente da mesma tupla
+            se d é remover:   só se o fato não existe
+            aplicar(d)
     métrica(divergências)
 ```
 

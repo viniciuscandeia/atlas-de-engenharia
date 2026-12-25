@@ -2386,7 +2386,7 @@ export const portaDeEntrada = {
       title: 'A porta não sabe de quem é a reserva',
       body: [
         'A porta confere se a chave do Racha pode cancelar reservas. Ela não sabe se a rsv_8f3k2 é de um jogador que aprovou o Racha, porque não conhece reservas. Se a conferência parasse na porta, o Racha cancelaria a reserva de qualquer um, o acesso a objeto alheio do módulo 2.',
-        'Então são duas conferências, cada uma onde está o dado: a porta confere o escopo; o serviço de reservas confere o dono, a checagem no servidor do módulo 2. Os serviços não confiam cegamente em quem os chama, mesmo sendo a porta.',
+        'Então são duas conferências, cada uma onde está o dado: a porta confere o escopo; o serviço de reservas confere o dono, a checagem no servidor do módulo 2. Os serviços não confiam cegamente em quem os chama, mesmo sendo a porta. Reserva de outro recebe **404**, igual a reserva que não existe: um 403 aqui contaria que ela existe.',
       ],
       conceitos: [
         {
@@ -2402,7 +2402,7 @@ export const portaDeEntrada = {
         trace: [
           { link: 'parceiros-porta', kind: 'req', note: 'cancelar rsv_9a' },
           { link: 'porta-reservas', kind: 'req', note: 'escopo ok' },
-          { link: 'porta-reservas', kind: 'falha', reverse: true, note: '403 não é dele' },
+          { link: 'porta-reservas', kind: 'falha', reverse: true, note: '404 não achei' },
         ],
       },
       aprofundar: ['infraestrutura-e-runtime/24-gateway-de-api', 'identidade-e-acesso/24-chaves-de-api-e-credenciais-de-maquina'],

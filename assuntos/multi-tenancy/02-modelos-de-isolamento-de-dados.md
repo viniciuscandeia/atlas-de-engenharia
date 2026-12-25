@@ -13,11 +13,13 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 
 Os três modelos clássicos, ordenados do mais isolado ao mais compartilhado:
 
-| Modelo | Unidade de isolamento | Nome nos guias de arquitetura |
+| Modelo | Unidade de isolamento | Nome no particionamento de dados |
 |---|---|---|
-| **Banco por tenant** | Um banco (ou instância/servidor) dedicado por tenant | silo |
+| **Banco por tenant** | Um banco dedicado por tenant, em servidor próprio ou em instância compartilhada | silo com servidor próprio; ponte (bridge) em instância compartilhada |
 | **Schema por tenant** | Um namespace de objetos (tabelas, índices) por tenant dentro de um banco compartilhado | ponte (bridge) |
 | **Linhas compartilhadas** | Tabelas únicas; cada linha traz o identificador do tenant (discriminador) | pool |
+
+"Ponte" tem dois sentidos neste assunto. Aqui é um arranjo de armazenamento: fronteira lógica por tenant sobre um servidor comum. Em [fundamentos](./01-fundamentos-e-modelos-de-tenancy.md) é o sistema que mistura silo e pool por componente. A distinção importa porque banco por tenant em instância compartilhada não dá o isolamento de desempenho e de falha do silo.
 
 Variantes:
 
@@ -40,7 +42,7 @@ Isolamento é um espectro, não um binário, e pode variar por camada: aplicaç�
 | Isolamento de dados | Alto (permissão por banco, sem filtro de linha) | Médio (permissão por namespace; sem filtro de linha) | Baixo: depende de filtro e política corretos em toda consulta |
 | Isolamento de desempenho | Alto se o servidor for dedicado; médio se o servidor for dividido | Baixo | Baixo |
 | Custo por tenant | Alto (menor com pool de recursos entre bancos) | Baixo a médio | Mais baixo |
-| Escala em número de tenants | Dezenas a dezenas de milhares com automação e pool de recursos; limitada por objetos de catálogo, conexões e operação | Algumas centenas a poucos milhares por banco, limitada pelo catálogo; mais com fragmentação | Milhares a milhões, limitada pelo tamanho do banco e pela fragmentação |
+| Escala em número de tenants | Dezenas sem automação; até a ordem de centenas de milhares em plataforma gerenciada com pool de recursos (número do fornecedor, não benchmark); limitada por objetos de catálogo, conexões e operação | Algumas centenas a poucos milhares por banco, limitada pelo catálogo; mais com fragmentação | Milhares a milhões, limitada pelo tamanho do banco e pela fragmentação |
 | Pool de conexões | Um pool (ou conexão) por banco: multiplica conexões; exige multiplexação | Um pool serve todos, mas o contexto de nomes precisa ser definido a cada transação | Um pool serve todos; contexto de tenant definido a cada transação |
 | Backup e restauração de um tenant | Direto: restaura um banco, sem afetar outros | Difícil: restaura o banco inteiro em área separada e copia o schema do tenant | Difícil: restaura em área separada e extrai as linhas por discriminador |
 | Migração de schema | N execuções, uma por banco; exige orquestração, estado por tenant e tolerância a falha parcial | N execuções por schema; mais barata que por banco, mas ainda N | Uma execução; mas cada operação é global e afeta todos |
@@ -64,7 +66,7 @@ Por isso o guia de armazenamento de um grande fornecedor de nuvem classifica **t
 
 ### Por que o banco por tenant tem teto
 
-- Cada banco tem custo fixo (memória, processos, arquivos de log, configuração). Com pool de recursos entre bancos, plataformas gerenciadas operam dezenas de milhares de bancos; sem isso, fica viável na faixa de dezenas de tenants.
+- Cada banco tem custo fixo (memória, processos, arquivos de log, configuração). Com pool de recursos entre bancos e automação, uma plataforma gerenciada declara operar bem mais de cem mil bancos (número do fornecedor, não benchmark); sem isso, fica viável na faixa de dezenas de tenants.
 - **Migração é o caso mais difícil**: aplicar uma mudança em 10.000 bancos, falhar no 5.000º e ter de reconciliar exige infraestrutura de rollout com estado por tenant.
 - Conexões: um pool por banco multiplica sockets abertos; o roteador precisa abrir e fechar pools sob demanda.
 - Consultas e relatórios entre tenants exigem fan-out ou cópia para repositório analítico.
@@ -83,12 +85,12 @@ Por isso o guia de armazenamento de um grande fornecedor de nuvem classifica **t
 **Modelo de linhas compartilhadas**
 
 7. **DEVE** colocar o discriminador de tenant em **toda** tabela que contém dado de tenant, inclusive tabelas de junção e de filhos distantes na hierarquia, com tipo e nome iguais em todo o esquema, `NOT NULL`. Porque: uma tabela sem a coluna só pode ser isolada por junção, o que não é verificável e quebra o particionamento.
-8. **DEVE** incluir o discriminador como **primeira coluna** de todas as chaves primárias compostas (`(tenant_id, id)`). Porque: garante unicidade por tenant, concentra no armazenamento os dados de um tenant e é o requisito de qualquer fragmentação ou movimentação posterior por tenant.
+8. **DEVE** incluir o discriminador como **primeira coluna** de todas as chaves primárias compostas (`(tenant_id, id)`). Porque: garante unicidade por tenant e é o requisito de qualquer fragmentação ou movimentação posterior por tenant. Em motor que organiza a tabela pela chave primária, também agrupa fisicamente os dados do tenant; em motor que guarda a tabela sem ordem (heap), essa localidade vem de particionamento ou reorganização.
 9. **DEVE** incluir o discriminador nas chaves estrangeiras (`(tenant_id, pai_id) → pai(tenant_id, id)`). Porque: sem ele o banco aceita uma linha do tenant A apontando para um pai do tenant B, e o erro só aparece como vazamento.
-10. **DEVE** incluir o discriminador em toda restrição de unicidade de negócio (e-mail, código, número de documento), a menos que a regra seja deliberadamente global entre tenants. Porque: unicidade por tenant é o que o produto espera; unicidade global revela a existência de dados de outro tenant (colisão = informação) e impede dois tenants de usarem o mesmo código.
+10. **DEVE** incluir o discriminador em toda restrição de unicidade de negócio (código, número de documento, e-mail de contato de um cliente do tenant), a menos que a regra seja deliberadamente global entre tenants. O e-mail de login não é dado de negócio do tenant: pertence à conta da pessoa e segue [modelagem de contas e identidades](../identidade-e-acesso/02-modelagem-de-contas-e-identidades.md). Porque: unicidade por tenant é o que o produto espera; unicidade global revela a existência de dados de outro tenant (colisão = informação) e impede dois tenants de usarem o mesmo código.
 11. **DEVERIA** liderar os índices secundários com o discriminador (`(tenant_id, coluna)`), exceto quando houver motivo medido. Porque: toda consulta filtra por tenant; o índice poda para a faixa do tenant e evita varredura de linhas de outros.
 12. **DEVE** garantir que toda consulta, atualização e exclusão filtre por tenant, e que junções incluam o discriminador nos dois lados. Porque: a consulta que ainda funciona ao acrescentar "e tenant = X" em cada tabela é a consulta correta para o modelo (e o mecanismo contra vazamento está em [garantia do isolamento](./04-garantia-de-isolamento-e-prevencao-de-vazamento.md)).
-13. **DEVE** usar identificadores internos que não dependam de unicidade global implícita entre tenants quando o identificador for exposto (por exemplo: o id é único só por tenant); resolver sempre o par (tenant, id). Porque: um identificador sequencial único globalmente permite enumeração; um único por tenant exige o par para localizar o registro.
+13. **DEVE** localizar todo registro pelo par (tenant, id), mesmo quando o id for globalmente único; o identificador exposto DEVERIA ser não adivinhável. Porque: o par impede que um id de outro tenant seja resolvido, e um id sequencial, global ou por tenant, permite enumerar e revela volume.
 14. **DEVERIA** manter tabelas de referência compartilhadas (países, moedas, catálogo do produto) separadas, sem discriminador, e somente leitura para tenants. Porque: não são dado de tenant e duplicá-las por tenant desperdiça espaço e complica a migração.
 15. **DEVERIA** criar índices parciais por tenant apenas para tenants grandes com padrão de acesso próprio. Porque: índice global para uma necessidade de um tenant penaliza escrita de todos.
 16. **EVITAR** o discriminador como coluna nula, ou com valor "global" misturado nas linhas de tenant. Porque: o valor especial vaza com facilidade em filtros "OU" e dificulta a política de isolamento.
@@ -111,7 +113,7 @@ Por isso o guia de armazenamento de um grande fornecedor de nuvem classifica **t
 
 25. **DEVE** definir, antes de escolher o modelo, o RTO e o RPO por tenant e como se restaura **um** tenant. Porque: em modelos compartilhados a restauração individual exige restaurar o banco inteiro em área separada e extrair as linhas, o que pode ser inaceitável.
 26. **DEVERIA** oferecer exportação lógica por tenant (extração por discriminador, com ordem de dependências) como capacidade de primeira classe. Porque: serve a restauração pontual, a portabilidade, a movimentação entre bancos e o encerramento do tenant.
-27. **DEVERIA** projetar a movimentação de um tenant entre bancos (copiar, sincronizar, congelar, trocar o roteamento, validar, apagar a origem), mesmo que o primeiro release não a automatize. Porque: é a ponte entre compartilhado e dedicado; ver [posicionamento](./07-posicionamento-e-roteamento-de-tenants.md).
+27. **DEVERIA** projetar a movimentação de um tenant entre bancos (instantâneo com escritas liberadas, sincronização contínua, congelamento curto, verificação, corte atômico, janela de reversão, só depois limpeza da origem), mesmo que o primeiro release não a automatize. Porque: é a ponte entre compartilhado e dedicado; ver [posicionamento](./07-posicionamento-e-roteamento-de-tenants.md).
 
 **Armazenamentos fora do banco relacional**
 
@@ -144,7 +146,7 @@ Por isso o guia de armazenamento de um grande fornecedor de nuvem classifica **t
 
 > Nota (posição minoritária): parte dos praticantes recomenda **schema por tenant como padrão** para B2B de médio porte, por dar fronteira de permissão sem filtro de linha e por permitir restauração e movimentação mais simples que as linhas compartilhadas. A posição dominante nos guias de nuvem e de arquitetura SaaS é que o schema por tenant não escala em catálogo e operação e só se justifica em faixa estreita (centenas de tenants, aplicação legada); os ceilings numéricos citados (de centenas a poucos milhares) são estimativas de prática, não benchmarks.
 
-> Nota (posição minoritária): a política de segurança por linha do banco é recomendada como segunda barreira, mas parte dos guias de arquitetura observa que muitas soluções multi-tenant não a usam, pela complexidade de propagar o contexto de usuário e tenant até o banco e pelo custo de desempenho. Ver [garantia do isolamento](./04-garantia-de-isolamento-e-prevencao-de-vazamento.md).
+> Nota (posição minoritária): a política de segurança por linha do banco é recomendada como segunda barreira contra filtro esquecido (não contra consulta escrita por terceiro), mas parte dos guias de arquitetura observa que muitas soluções multi-tenant não a usam, pela complexidade de propagar o contexto de usuário e tenant até o banco e pelo custo de desempenho. Ver [garantia do isolamento](./04-garantia-de-isolamento-e-prevencao-de-vazamento.md).
 
 ## Checklist
 
@@ -179,7 +181,7 @@ Por isso o guia de armazenamento de um grande fornecedor de nuvem classifica **t
 |---|---|
 | Milhares de tabelas por tenant no mesmo banco; DDL e backup lentos; catálogo gigante | Migrar para discriminador com particionamento ou para banco por tenant com pool de recursos |
 | Chave primária simples (`id`) e FK sem tenant; linha de um tenant aponta para pai de outro | Chaves compostas com o tenant na frente, FKs compostas; corrigir dados cruzados |
-| Unicidade global de e-mail ou código que revela dados de outro tenant | Incluir o tenant na restrição, ou expor mensagem genérica quando a regra for global |
+| Unicidade global de código ou documento de negócio que revela dados de outro tenant | Incluir o tenant na restrição, ou expor mensagem genérica quando a regra for global |
 | Índices que começam por data ou status, e a consulta sempre filtra por tenant | Reordenar com o tenant primeiro; manter o outro como segunda coluna |
 | Coluna "extra_cliente_x" adicionada à tabela compartilhada | Mecanismo de extensão; migrar a coluna |
 | Migração aplicada manualmente em cada banco, sem registro de versão | Orquestrador com tabela de estado por tenant e lotes |
@@ -201,13 +203,21 @@ Esquema neutro para o modelo de linhas compartilhadas, com discriminador líder,
 CREATE TABLE tenant (
   tenant_id   UUID PRIMARY KEY,
   tier        TEXT NOT NULL,             -- compartilhado | dedicado
-  placement   TEXT NOT NULL              -- identificador do banco/shard
+  placement   TEXT NOT NULL,             -- identificador do banco/shard
+  epoca       INT  NOT NULL              -- sobe a cada corte de movimentação
+);
+
+-- em cada banco: quem decide se ele ainda é dono do tenant é ele mesmo
+CREATE TABLE posse_local (
+  tenant_id   UUID PRIMARY KEY,
+  epoca       INT  NOT NULL,
+  modo        TEXT NOT NULL              -- dono | congelado | nao_dono
 );
 
 CREATE TABLE cliente (
   tenant_id   UUID NOT NULL REFERENCES tenant(tenant_id),
   cliente_id  UUID NOT NULL,
-  email       TEXT NOT NULL,
+  email       TEXT NOT NULL,             -- contato do cliente do tenant, não login
   extras      DOCUMENT NOT NULL DEFAULT '{}',  -- extensão por tenant
   PRIMARY KEY (tenant_id, cliente_id),
   UNIQUE (tenant_id, email)                    -- unicidade por tenant
@@ -233,27 +243,41 @@ WHERE p.tenant_id = :tenant_atual
   AND c.email = :email;
 ```
 
-Pseudocódigo do acesso e da movimentação em modelo híbrido:
+Pseudocódigo do acesso e da movimentação em modelo híbrido (a versão completa da movimentação, com replicação reversa, está em [posicionamento](./07-posicionamento-e-roteamento-de-tenants.md)):
 
 ```text
 função executar(requisicao):
-    tenant = resolver_tenant(requisicao)              // ver 03-resolucao-...
-    destino = catalogo.buscar(tenant.id).placement    // banco ou shard
-    conexao = pool_por_destino(destino).obter()
-    transacao = conexao.iniciar()
-    transacao.definir_contexto_local("tenant", tenant.id)  // por transação
-    resultado = logica(transacao, tenant.id)               // todo predicado filtra por tenant
-    transacao.confirmar()
-    conexao.devolver_limpa()                               // sem estado de tenant na conexão
-    retornar resultado
+    tenant  = resolver_tenant(requisicao)                  // ver 03-resolucao-...
+    rota    = catalogo_em_cache.buscar(tenant.id)          // placement e época
+    conexao = pool_por_destino(rota.placement).obter()
+    tentar:
+        transacao = conexao.iniciar()
+        transacao.definir_contexto_local("tenant", tenant.id)   // por transação
+        // trava compartilhada até o fim da transação: o corte espera as escritas em curso
+        posse = transacao.ler_posse_local(tenant.id, trava = compartilhada)
+        se posse é nula ou posse.modo == "nao_dono" ou posse.epoca != rota.epoca:
+            lançar ROTA_OBSOLETA                           // reler o catálogo e repetir uma vez
+        se requisicao.escreve e posse.modo != "dono":
+            lançar TENTE_DE_NOVO                           // congelado: pausa curta do corte
+        resultado = logica(transacao, tenant.id)           // todo predicado filtra por tenant
+        transacao.confirmar()
+        retornar resultado
+    capturar erro:
+        transacao.desfazer()
+        relançar erro
+    finalmente:
+        conexao.devolver_limpa()                           // sem transação nem contexto na conexão
 
-função mover_tenant(tenant, destino_novo):
-    catalogo.marcar(tenant, "em_movimentacao")      // escritas bloqueadas ou enfileiradas
-    copiar_por_discriminador(tenant, origem, destino_novo)   // em ordem de dependência
-    sincronizar_delta_e_validar(tenant, origem, destino_novo)
-    catalogo.atualizar_placement(tenant, destino_novo)
-    catalogo.marcar(tenant, "ativo")
-    apagar_por_discriminador(tenant, origem)        // após período de retenção
+// Cada passo grava a etapa concluída em uma tabela de movimentação e pode ser reexecutado.
+função mover_tenant(mov):                                  // mov: tenant, origem, destino, etapa
+    copiar_instantaneo(mov)                                // escritas liberadas; grava por chave, repetir não duplica
+    sincronizar_ate_atraso_pequeno(mov)
+    origem.posse_local(mov.tenant).modo = "congelado"      // trava exclusiva: espera as transações em curso
+    aplicar_o_resto_e_verificar(mov)                       // divergiu: origem volta a "dono" e aborta
+    em uma transação do catálogo: placement = destino, epoca = epoca + 1, mov.etapa = "cortado"
+    origem.posse_local(mov.tenant).modo = "nao_dono"
+    destino.posse_local(mov.tenant) = (epoca nova, "dono") // só agora o destino aceita escrita
+    agendar_limpeza_da_origem(mov)                         // outro job, depois da janela de reversão
 ```
 
 Chaves nos demais armazenamentos:
@@ -286,7 +310,8 @@ chave-valor: partição = "TENANT#<id>" (ou "TENANT#<id>#<0..N-1>" para tenant g
 
 - Azure Architecture Center, *Architectural approaches for storage and data in multitenant solutions* — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data — embasa: antipadrões (tabela por tenant, coluna por tenant, mudança manual de schema, dependência de versão única), compartilhado/shard/dedicado, restauração por tenant, relatórios agregados, armazenamento de objetos compartilhado.
 - Azure Architecture Center, *Tenancy models for a multitenant solution* — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models — embasa: isolamento como espectro, tenants versus implantações, partição vertical e horizontal, híbrido.
-- Azure SQL Database, *Multitenant SaaS patterns* — https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-tenancy-app-design-patterns — embasa: escala por modelo (banco por tenant até dezenas de milhares, fragmentado quase ilimitado), tenant líder da chave primária, modelo híbrido, restauração pontual por tenant, pool de recursos.
+- Azure SQL Database, *Multitenant SaaS patterns* — https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-tenancy-app-design-patterns — embasa: escala por modelo (banco por tenant até a ordem de centenas de milhares, fragmentado quase ilimitado), tenant líder da chave primária, modelo híbrido, restauração pontual por tenant, pool de recursos.
+- AWS Prescriptive Guidance, *Matriz de decisão* e *Modelo de ponte* do guia de PostgreSQL gerenciado para SaaS — https://docs.aws.amazon.com/pt_br/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/matrix.html — embasa: silo como instância ou cluster por tenant; ponte como banco ou schema por tenant em uma única instância; pool como tabelas compartilhadas; a ponte sofre dos mesmos problemas de vizinho barulhento do pool. (tradução oficial; a versão em inglês respondeu 404)
 - Azure Architecture Center, *Guidance for using Azure Database for PostgreSQL in a multitenant solution* — https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/service/postgresql — embasa: tabela comparativa servidor/banco ou schema/tabelas compartilhadas, contexto de tenant por transação com multiplexação, papéis que contornam a política de linha, backup em nível de servidor, fragmentação por linha versus por schema.
 - Documentação do Citus, *Multi-tenant Applications* — https://docs.citusdata.com/en/stable/use_cases/multi_tenant.html — embasa: chaves primárias e estrangeiras compostas com a coluna de tenant, filtro de tenant em toda consulta, colunas de documento para personalização, isolamento de tenant grande.
 - Documentação do Citus, *Multi-Tenant Data Modeling* — https://docs.citusdata.com/en/stable/sharding/data_modeling.html — embasa: tenant em toda tabela, chave primária liderada pelo tenant, tenant em restrições de unicidade e junções, tabelas de referência.

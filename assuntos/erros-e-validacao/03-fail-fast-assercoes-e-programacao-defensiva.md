@@ -157,25 +157,34 @@ função limiteDeConexoes():
 Camadas de verificação numa operação:
 
 ```
-operação transferir(origem, destino, valor, usuário):
+operação transferir(idOrigem, idDestino, valor, usuário):
     # 1. validação de entrada externa: erro esperado, recuperável
     se valor <= 0: retornar Erro(ValorInválido, campo="valor")
+    se idOrigem == idDestino: retornar Erro(ContasIguais, campo="destino")
 
-    # 2. pré-condições (contrato com o chamador interno): antes de qualquer efeito
-    exigir(origem != nulo e destino != nulo, "transferir chamado sem conta")
-    exigir(origem.id != destino.id, "transferir: origem igual ao destino")
+    # 2. pré-condição (contrato com o chamador interno): antes de qualquer efeito
+    exigir(usuário != nulo, "transferir chamado sem usuário")
 
-    # 3. regra de negócio dependente de estado: erro esperado
-    se origem.saldo < valor: retornar Erro(SaldoInsuficiente)
+    emTransação:                              # confirma ao chegar ao fim; retorno de Erro, asserção ou falha desfazem
+        # leitura e checagem dentro da transação, com as contas travadas em ordem fixa de id
+        contas = repositório.carregarParaAtualizar(idOrigem, idDestino)
+        se falta alguma conta: retornar Erro(ContaInexistente)
+        origem = contas[idOrigem]; destino = contas[idDestino]
 
-    iniciarTransação()
+        # 3. regra de negócio dependente de estado: erro esperado
+        se origem.saldo < valor: retornar Erro(SaldoInsuficiente)
+
+        somaAntes = origem.saldo + destino.saldo
         origem.debitar(valor)
         destino.creditar(valor)
-        # 4. invariante: se falhar, é defeito. Abandonar e desfazer.
-        afirmar(soma(origem, destino) == somaAntes,
-                "transferir: soma mudou; origem=" + origem.id + " destino=" + destino.id)
-    confirmarTransação()
+        # 4. invariante: se falhar, é defeito. Abandonar; a transação é desfeita.
+        afirmar(origem.saldo + destino.saldo == somaAntes,
+                "transferir: soma mudou; origem=" + idOrigem + " destino=" + idDestino)
+        repositório.salvar(origem, destino)
+    retornar Ok
 ```
+
+"Origem igual ao destino" é validação porque os identificadores vêm da escolha do usuário; só vira pré-condição (`exigir`) quando a fronteira já garantiu que são diferentes. Se a confirmação falhar, o resultado é desconhecido, e repetir exige chave de idempotência: ver o exemplo de [fundamentos](./01-fundamentos-de-erros-e-validacao.md).
 
 Manipulador de última instância por unidade de trabalho:
 

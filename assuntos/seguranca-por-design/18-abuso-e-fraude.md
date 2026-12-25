@@ -1,6 +1,6 @@
 ---
 assunto: seguranca-por-design
-topico: 18-abuso-e-fraude
+topico: abuso-e-fraude
 resumo: "Defesa contra o uso malicioso de funcionalidades legítimas (robôs, credenciais vazadas, contas falsas, tomada de conta, raspagem, abuso de promoções, fraude de pagamento) com sinais de risco, fricção adaptativa, regras e pontuação, revisão manual e medição do custo para o usuário honesto."
 quando_ler: "ao desenhar cadastro, login, recuperação de conta, checkout, promoções, envio de mensagens, conteúdo gerado por usuário ou qualquer função que entregue valor sem custo ou com custo baixo."
 relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-por-design/02-modelagem-de-ameacas, seguranca-por-design/03-owasp-top-ten-e-catalogos-de-riscos, seguranca-por-design/07-seguranca-de-uploads, seguranca-por-design/16-trilha-de-auditoria-e-deteccao, seguranca-por-design/19-privacidade-por-design]
@@ -217,10 +217,11 @@ function decidirAcao(ctx):
     pontos += peso("muitos_instrumentos")      * (sinais.instrumentosPorConta24h > 3)
     pontos += peso("estouro_limite")           * tamanho(estouros)
     pontos += peso("valor_alto")               * (ctx.valor > limiarValor(ctx.acao))
-    pontos -= peso("historico_bom")            * sinais.mesesSemIncidente
+    if not sinais.mudancaRecente:              # credencial, contato ou dispositivo: conta antiga pode ter sido tomada
+        pontos -= min(peso("historico_bom")    * sinais.mesesSemIncidente, TETO_HISTORICO)
 
-    # regras duras antes da faixa de pontuacao
-    if em_lista_de_bloqueio(ctx) or regraDura(ctx, sinais):
+    # regras duras antes da faixa de pontuacao; so as versoes ativas decidem
+    if em_lista_de_bloqueio(ctx) or regraDura(ctx, sinais, regrasAtivas()):
         faixa = "BLOQUEAR"
     else:
         faixa = faixaDe(pontos, ctx.acao)      # BAIXO, MEDIO, ALTO, MUITO_ALTO
@@ -233,26 +234,33 @@ function decidirAcao(ctx):
 
     registrarDecisao({                          # nunca devolver estes campos ao cliente
         acao: ctx.acao, entidades: ids(ctx), pontos, faixa, resposta,
-        regras: regrasDisparadas(), versaoRegras, modoSombra: modoSombra(ctx.acao)
-    })
-    if modoSombra(ctx.acao): resposta = "PERMITIR"   # calcula e registra, nao age
+        regras: regrasDisparadas(), versaoRegras,
+        sombra: avaliarCandidatas(ctx, sinais)  # regra ou modelo em teste: registra o que faria, nao age
+    })                                          # o modo sombra e por regra: as ja ativas continuam valendo
 
     return respostaUniforme(resposta)           # mesma forma e codigo para causas distintas
 
 # verificacao da prova do desafio: sempre no servidor
 function verificarDesafio(prova, ctx):
-    if not tokenValido(prova) or tokenJaUsado(prova) or prova.acao != ctx.acao or expirado(prova):
+    if not tokenValido(prova) or expirado(prova) or prova.acao != ctx.acao:
         return FALHA
-    marcarUsado(prova)
+    if prova.sujeito not in [ctx.conta, ctx.sessao]: return FALHA   # prova resolvida para outra conta nao serve
+    # consumo atomico: insercao unica do id da prova; so uma requisicao concorrente vence
+    if not consumir(prova.id, ate=prova.expiraEm): return FALHA     # ja usada, ou erro ao gravar
     return OK
 
 # concessao de valor com atomicidade e teto
 function resgatarCupom(conta, cupom):
-    linhas = executar("UPDATE cupom SET usos = usos + 1
-                       WHERE id = :id AND usos < limite AND estado = 'ATIVO'")
-    if linhas == 0: return recusa_generica()
-    inserir_unico(resgate(conta, cupom))       # restricao de unicidade conta+cupom
-    liberarValorComAtraso(conta, cupom)        # valor so utilizavel apos acao que custa algo real
+    em uma transacao:                          # qualquer saida antes do fim, ou queda, desfaz tudo
+        # unicidade conta+cupom primeiro: quem ja resgatou nao consome uso
+        if not inserir_unico(resgate(conta, cupom, estado="A_LIBERAR")):
+            return resgateExistente(conta, cupom)      # repeticao apos resposta perdida: mesmo resultado
+        linhas = executar("UPDATE cupom SET usos = usos + 1
+                           WHERE id = :id AND usos < limite AND estado = 'ATIVO'")
+        if linhas == 0: desfazer e return recusa_generica()
+    return resgate aceito
+# tarefa periodica: passa resgates de A_LIBERAR para LIBERADO (atualizacao condicional ao estado)
+# quando a acao que custa algo real tiver ocorrido
 
 # ciclo de medicao
 semanalmente():

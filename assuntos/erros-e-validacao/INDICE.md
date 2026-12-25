@@ -54,7 +54,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 | 20 | [Registro e agregação de erros](20-registro-e-agregacao-de-erros.md) | Registro único, severidade, contexto, dados sensíveis, assinatura de agrupamento, alerta | Definir política de log e alerta de erros |
 | 21 | [Redução de casos de erro por design](21-reducao-de-casos-de-erro-por-design.md) | Redefinir, mascarar, agregar, tipos que impedem estados inválidos | Simplificar uma interface cheia de casos de erro |
 | 22 | [Verificação dos caminhos de erro](22-verificacao-dos-caminhos-de-erro.md) | Injeção de falhas, matriz de falhas, classes e fronteiras, análise estática | Planejar testes e revisão dos caminhos de erro |
-| 23 | [Antipadrões e critérios de escolha](23-antipadroes-e-criterios-de-escolha-em-erros-e-validacao.md) | Roteiro de decisão, 17 antipadrões, convenções de equipe | Revisão de código, fechar desenho, convenções do time |
+| 23 | [Antipadrões e critérios de escolha](23-antipadroes-e-criterios-de-escolha-em-erros-e-validacao.md) | Roteiro de decisão, 18 antipadrões, convenções de equipe | Revisão de código, fechar desenho, convenções do time |
 
 ## Ordem de leitura sugerida
 

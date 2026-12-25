@@ -64,7 +64,7 @@ Pontos de projeto que todo modelo compartilha: identificador ou segredo imprevis
 ### Logout, revogação e encerramento
 
 19. **DEVE** invalidar a sessão no servidor no logout, e revogar todos os segredos da sessão lógica, inclusive os de rotação e os em janela de tolerância. Porque: apagar o cookie no cliente não encerra o segredo copiado.
-20. **DEVE** invalidar a sessão atual ou todas as demais após troca de senha, reset de senha por recuperação e remoção de fator, e oferecer ao usuário a opção de encerrar as outras sessões. Porque: troca de senha após suspeita é inútil se a sessão do atacante continua válida. Referência: [Recuperação de conta e verificação de contato](./05-recuperacao-de-conta-e-verificacao-de-contato.md).
+20. **DEVE** encerrar todas as outras sessões e famílias de renovação na troca de senha, na redefinição e na remoção de fator. A sessão que fez a troca, com reautenticação, continua com segredo novo; na redefinição por recuperação, nenhuma continua. Porque: troca de senha após suspeita é inútil se a sessão do atacante continua válida. Referências: [Renovação e revogação](./11-renovacao-e-revogacao-de-credenciais.md) e [Recuperação de conta e verificação de contato](./05-recuperacao-de-conta-e-verificacao-de-contato.md).
 21. **DEVE** permitir ao usuário listar as sessões e dispositivos ativos (rótulo do dispositivo, criação, último uso, local aproximado) e encerrar qualquer uma ou todas, exigindo reautenticação para o encerramento em massa. Porque: dá ao titular controle sobre acessos esquecidos e é o único meio de reação do usuário.
 22. **DEVE** ter encerramento administrativo de sessões de um usuário, protegido por privilégio forte e registrado em auditoria. Porque: resposta a incidente e desligamento de pessoas.
 23. **DEVE** definir explicitamente o alcance do logout: local (só este dispositivo), global (todos os dispositivos da conta) e, em logon único, também o encerramento da sessão do provedor de identidade e a propagação às demais aplicações. Porque: expectativas conflitantes sobre "sair" geram sessões órfãs.
@@ -101,7 +101,7 @@ Pontos de projeto que todo modelo compartilha: identificador ou segredo imprevis
 | Recurso "manter conectado" | Segredo separado de longa vida, de uso restrito a reemitir sessões, com rotação e vinculação ao dispositivo, e reautenticação periódica | Sem recurso, sessão curta |
 | Cliente suporta vinculação por chave de dispositivo | Credencial curta + renovação por prova de posse | Sessão com sinais de risco e detecção de bifurcação |
 | Login único corporativo | Sessão própria da aplicação com limites próprios; logout local + canal de logout propagado | Aceite que sair da aplicação não sai do provedor e informe o usuário |
-| Troca ou reset de senha, remoção de fator | Encerrar todas as outras sessões (obrigatório em reset por recuperação) | Oferecer como opção na troca voluntária |
+| Troca de senha, redefinição ou remoção de fator | Encerrar todas as outras sessões; a que fez a troca continua com segredo novo | Redefinição por recuperação: encerrar todas, sem exceção |
 | Várias instâncias da aplicação | Armazenamento replicado com TTL e índice por usuário | Credencial autocontida |
 
 **Referência normativa para limites de reautenticação** (níveis de garantia de autenticação, valores máximos de referência):
@@ -112,9 +112,11 @@ Pontos de projeto que todo modelo compartilha: identificador ou segredo imprevis
 | Intermediário (2) | no máximo 24 horas (recomendado) | no máximo 1 hora (recomendado) |
 | Alto (3) | no máximo 12 horas (exigido) | no máximo 15 minutos (recomendado) |
 
-O padrão de verificação de aplicações pede, nos níveis 2 e 3, 12 horas ou 30 minutos de inatividade e 12 horas ou 15 minutos, respectivamente, com segundo fator. Os valores dependem do valor protegido, do risco da fraude, do tipo de dispositivo (compartilhado ou pessoal) e do custo de nova autenticação para o usuário; documente-os.
+O padrão de verificação de aplicações, na edição vigente, não fixa números: pede que os prazos de inatividade e absoluto venham de análise de risco documentada, com justificativa para cada desvio da norma acima. Os valores dependem do valor protegido, do risco da fraude, do tipo de dispositivo (compartilhado ou pessoal) e do custo de nova autenticação para o usuário; documente-os.
 
 > Nota (posição minoritária): parte da literatura defende credenciais autocontidas como padrão para escalar sem estado no servidor. A posição dominante em guias de segurança de aplicações é manter o significado da sessão no servidor e usar credenciais autocontidas apenas com vida curta e renovação contra o servidor. Empresas em grande escala combinam os dois: credencial autocontida nos gateways mais um conjunto de revogações distribuído, mantido só pela janela de validade.
+
+> Nota (posição minoritária): o padrão de verificação de aplicações pede apenas oferecer ao usuário a opção de encerrar as outras sessões depois de trocar um fator. Este tópico encerra sempre, porque quem troca a senha por suspeita não deve depender de marcar uma caixa.
 
 > Nota (posição minoritária): vincular a sessão ao endereço de rede é recomendado por alguns guias como controle padrão; a prática atual o trata como sinal de risco, porque usuários móveis trocam de rede com frequência.
 
@@ -158,7 +160,7 @@ O padrão de verificação de aplicações pede, nos níveis 2 e 3, 12 horas ou 
 | Credencial autocontida de dias ou semanas sem lista de revogação | Vida de minutos com renovação contra registro de sessão, ou lista de revogação |
 | Só há expiração por inatividade | Adicionar limite absoluto |
 | Só há expiração absoluta e nenhuma por inatividade | Adicionar limite por inatividade |
-| Troca de senha não encerra sessões antigas | Encerrar demais sessões e oferecer escolha ao usuário |
+| Troca de senha não encerra sessões antigas | Encerrar as demais sessões sempre, sem depender de escolha do usuário |
 | Sessão guardada na memória de uma instância com afinidade | Armazenamento compartilhado ou credencial autocontida |
 | Armazenamento de sessões é ponto único sem replicação | Replicar, definir falha fechada, dimensionar capacidade de leitura |
 | Armazenamento guarda o segredo em claro | Guardar identificador público + resumo do verificador |
@@ -182,7 +184,7 @@ tabela sessao (
   versao_usuario    inteiro,              -- cópia de usuario.versao_sessoes na criação
   criada_em         instante,
   ultimo_uso        instante,
-  expira_absoluta   instante,             -- criada_em + limite absoluto
+  expira_absoluta   instante,             -- última autenticação + limite absoluto
   rotulo_dispositivo texto,
   contexto          json,                 -- sinais de risco no login (rede aproximada, agente)
   revogada_em       instante nulo
@@ -190,11 +192,11 @@ tabela sessao (
 indice sessao(id_usuario)
 tabela usuario ( ..., versao_sessoes inteiro )   -- incrementar = logout global
 
-função criar_sessao(usuario, contexto, nivel_autenticacao):
+função criar_sessao(usuario, contexto, nivel_autenticacao, expira_absoluta):
     id       = aleatorio_criptografico(16 bytes)
     segredo  = aleatorio_criptografico(24 bytes)
     gravar sessao(id, hash(segredo), usuario.id, usuario.versao_sessoes,
-                  agora, agora, agora + LIMITE_ABSOLUTO[nivel_autenticacao], ...)
+                  agora, agora, expira_absoluta, ...)
     retornar id + "." + segredo        -- ao cliente, uma única vez
 
 função validar_sessao(segredo_recebido):
@@ -209,17 +211,29 @@ função validar_sessao(segredo_recebido):
     se agora - s.ultimo_uso > INTERVALO_ATUALIZACAO: s.ultimo_uso = agora   -- não gravar toda vez
     retornar s
 
-função elevar_privilegio(sessao, ...):         -- login, mudança de papel, reautenticação
-    revogar(sessao)                            -- o segredo antigo morre
-    retornar criar_sessao(sessao.id_usuario, contexto_atual, novo_nivel)
+-- login: criar_sessao(..., expira_absoluta = agora + LIMITE_ABSOLUTO[nivel])
+
+função trocar_segredo(sessao, nivel, reautenticou):    -- elevação, mudança de papel ou de organização
+    em transação:
+        se revogar_se_ativa(sessao) não alterou linha: negar        -- já encerrada por logout paralelo
+        prazo = reautenticou ? agora + LIMITE_ABSOLUTO[nivel] : sessao.expira_absoluta   -- sem prova nova, herda
+        retornar criar_sessao(usuario, contexto_atual, nivel, prazo)
 
 função logout_local(sessao):  sessao.revogada_em = agora
 função logout_global(usuario_id):
-    usuario.versao_sessoes += 1                -- invalida todas, inclusive credenciais em voo
-    marcar todas as sessao do usuario como revogadas   -- limpeza e listagem
+    em transação:
+        usuario.versao_sessoes += 1            -- invalida todas, inclusive credenciais em voo
+        marcar todas as sessao do usuario como revogadas   -- limpeza e listagem
 
-função trocar_senha(usuario, sessao_atual):
-    atualizar credencial; logout_global(usuario); criar_sessao(...)  -- nova sessão só para este dispositivo
+função trocar_senha(usuario, sessao_atual, senha_atual, senha_nova):
+    exigir senha_atual correta                 -- reautenticação na hora
+    em transação, com a linha do usuario travada:
+        exigir sessao_atual ainda ativa
+        gravar credencial nova
+        logout_global(usuario)                 -- derruba também a sessão atual
+        nova = criar_sessao(usuario, contexto_atual, nivel, agora + LIMITE_ABSOLUTO[nivel])   -- lê a versão já incrementada
+        inserir_saida("credencial_alterada", usuario)      -- aviso e propagação, ver tópico 11
+    retornar nova                              -- resposta perdida: o usuário entra com a senha nova
 
 função emitir_credencial_acesso(sessao):       -- vida curta, para os demais serviços
     retornar assinar({sub: usuario, sid: sessao.id, ver: sessao.versao_usuario,
@@ -250,5 +264,5 @@ Efeitos: logout local e global valem na próxima validação de sessão; serviç
 **Sites/guias de referência**
 
 - OWASP, *Session Management Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html — embasa: propriedades do identificador, armazenamento de verificador, modo estrito, renovação em mudança de privilégio, expirações (valores sugeridos), logout, sessões simultâneas, vinculação e detecção.
-- OWASP, *Application Security Verification Standard 4.0.3, capítulo V3 Gestão de sessão* — https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V3-Session-management.md — embasa: requisitos 3.2.x a 3.7.x (novo segredo na autenticação, encerramento das demais sessões após troca de senha, listagem e encerramento de dispositivos, tokens sem estado com proteção contra adulteração e repetição).
+- OWASP, *Application Security Verification Standard 5.0.0 (maio de 2025), capítulo V7 Gestão de sessão* — https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/en/0x16-V7-Session-Management.md — embasa: requisitos 7.1.1 e 7.3.x (prazos por análise de risco documentada), 7.2.3 e 7.2.4 (128 bits de entropia, segredo novo na autenticação e na reautenticação), 7.4.x (encerramento no servidor, ao desativar a conta, opção de encerrar as demais sessões após troca de fator, encerramento administrativo) e 7.5.2 (ver e encerrar sessões).
 - MDN Web Docs, *Using HTTP cookies* — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies — embasa: cookies de sessão versus persistentes, expiração no cliente não confiável, regeneração do cookie ao autenticar contra fixação.

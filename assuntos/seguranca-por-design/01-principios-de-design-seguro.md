@@ -195,7 +195,8 @@ function decidir(ator, acao, recurso):
         concessoes = obterConcessoes(ator, tempoMax = 200ms)
     except (Tempo esgotado, ErroDeComunicacao, RespostaInvalida):
         registrarEventoSeguranca("decisao_indisponivel", ator, acao, recurso)
-        return classe(recurso) == PUBLICO and acao == LER ? PERMITIR_DEGRADADO : NEGAR
+        // classeLocal não depende do serviço que caiu; erro ou recurso sem classe devolve DESCONHECIDA
+        return classeLocal(recurso) == PUBLICO and acao == LER ? PERMITIR_DEGRADADO : NEGAR
     if (acao, recurso) in concessoes:
         return PERMITIR
     return NEGAR                      // padrão: sem concessão explícita
@@ -203,9 +204,12 @@ function decidir(ator, acao, recurso):
 function tratarRequisicao(req):
     ator = autenticar(req)            // fronteira: nada vem confiável
     entrada = validar(req)            // validação no lado receptor
-    if decidir(ator, req.acao, req.recurso) != PERMITIR:
-        registrarEventoSeguranca("negado", ator, req.acao, req.recurso)
+    d = decidir(ator, entrada.acao, entrada.recurso)   // decide sobre o mesmo valor que será executado
+    if d not in (PERMITIR, PERMITIR_DEGRADADO):
+        registrarEventoSeguranca("negado", ator, entrada.acao, entrada.recurso)
         return erroGenerico(403)      // sem revelar estrutura interna
+    if d == PERMITIR_DEGRADADO:
+        alertarOperador("leitura pública sem serviço de decisão", entrada.recurso)
     return executar(entrada)
 ```
 

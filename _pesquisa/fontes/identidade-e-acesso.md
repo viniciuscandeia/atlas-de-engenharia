@@ -29,14 +29,11 @@ Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agr
 
 ## Artigos
 
-- https://pages.nist.gov/800-63-3/sp800-63-3.html | 01 | Definições, IAL/AAL/FAL, modelo de identidade digital
-- https://pages.nist.gov/800-63-3/sp800-63b.html | 01 | Requisitos por AAL, reautenticação, resistência a phishing
-- https://pages.nist.gov/800-63-4/sp800-63.html | 01 | Mudanças da revisão vigente
-- https://pages.nist.gov/800-63-4/sp800-63b.html | 03, 04, 05, 06, 07, 08, 09, 25, 28 | NIST SP 800-63B-4: senhas, tentativas, recuperação, MFA, resistência a phishing, sessão, limites por AAL (leitura parcial, até ~200 mil de 289 mil caracteres)
+- https://pages.nist.gov/800-63-4/sp800-63.html | 01 | Definições, IAL/AAL/FAL, modelo de identidade digital (agosto de 2025, substitui a 63-3)
+- https://pages.nist.gov/800-63-4/sp800-63b.html | 01, 03, 04, 05, 06, 07, 08, 09, 25, 28 | NIST SP 800-63B-4: senhas, tentativas, recuperação, MFA, resistência a phishing, sessão, limites por AAL (leitura parcial, até ~200 mil de 289 mil caracteres)
 - https://pages.nist.gov/800-63-4/sp800-63b/session/ | 09 | Segredo de 64 bits, tempos limite, vínculo, federação
 - https://pages.nist.gov/800-63-4/sp800-63a.html | 25 | Inscrição, unicidade, menores, política pós-morte, reverificação
-- https://pages.nist.gov/800-63-3/sp800-63c.html | 14 | Audiência, validade, repetição, canais, níveis de garantia
-- https://pages.nist.gov/800-63-4/sp800-63c.html | 15 | Papéis IdP/RP, asserções, dependência de disponibilidade, privacidade
+- https://pages.nist.gov/800-63-4/sp800-63c.html | 01, 14, 15 | Níveis de garantia de federação, audiência, validade, repetição, canais; papéis IdP/RP, asserções, dependência de disponibilidade, privacidade
 - https://web.mit.edu/Saltzer/www/publications/protection/Basic.html | 01, 16 | Oito princípios de proteção, ACL versus capacidades
 - https://web.mit.edu/Saltzer/www/publications/protection/ | 01 | Definições de autenticar e autorizar
 - https://css.csail.mit.edu/6.5660/2011/readings/confused-deputy.html | 01 | Deputado confuso e capacidades
@@ -60,14 +57,14 @@ Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agr
 - https://www.rfc-editor.org/rfc/rfc7662 | 10 | Introspecção
 - https://www.rfc-editor.org/rfc/rfc9449 | 10 | DPoP, prova de posse (leitura parcial, 100 mil de 111 mil)
 - https://www.rfc-editor.org/rfc/rfc8705 | 10 | Tokens vinculados a certificado
-- https://www.rfc-editor.org/rfc/rfc9700.html | 11, 28 | Boas práticas de segurança OAuth: rotação ou vínculo, expiração por inatividade, PKCE, redirecionamento exato
+- https://www.rfc-editor.org/rfc/rfc9700.html | 11, 14, 28 | Boas práticas de segurança OAuth: rotação ou vínculo, mix-up (§4.4), expiração por inatividade, PKCE, redirecionamento exato
 - https://datatracker.ietf.org/doc/html/rfc9700 | 13 | Melhores práticas e mitigação de ataques (leitura parcial)
 - https://www.rfc-editor.org/rfc/rfc7009.html | 11 | Revogação, limite com tokens autocontidos, idempotência
 - https://www.rfc-editor.org/rfc/rfc8417.html | 11 | Eventos de segurança como fatos
 - https://datatracker.ietf.org/doc/html/draft-parecki-oauth-global-token-revocation | 11 | Revogação global por sujeito (rascunho expirado)
 - https://www.rfc-editor.org/rfc/rfc8252 | 12 | OAuth em aplicativos nativos: agente externo, redirecionamentos, PKCE
 - https://www.rfc-editor.org/rfc/rfc8628 | 12 | Fluxo de dispositivo: parâmetros, intervalo, slow_down, riscos
-- https://datatracker.ietf.org/doc/html/draft-ietf-oauth-browser-based-apps | 12 | BFF, ameaças de XSS, token de renovação (leitura parcial, 100 mil de 177 mil)
+- https://www.rfc-editor.org/rfc/rfc10017.html | 12 | OAuth 2.0 para aplicações de navegador (BCP 212, agosto de 2026): BFF, cookies, ameaças de XSS, token de renovação
 - https://datatracker.ietf.org/doc/html/rfc7636 | 13 | PKCE
 - https://datatracker.ietf.org/doc/html/rfc6749 | 13 | Modelo base, escopo, redirecionamento, código (leitura parcial)
 - https://www.rfc-editor.org/rfc/rfc6749.html#section-4.4 | 24 | Credenciais do cliente e autenticação de cliente
@@ -84,8 +81,7 @@ Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agr
 - https://datatracker.ietf.org/doc/html/draft-zhu-oauth-async-delegation-00 | 23 | Identidade em fluxos assíncronos, alça de delegação (rascunho)
 - https://www.rfc-editor.org/rfc/rfc9421.html | 24 | Assinatura de requisição HTTP (leitura parcial, 100 mil de 266 mil)
 - https://www.rfc-editor.org/rfc/rfc8959.html | 24 | Prefixo reconhecível de segredo para detecção de vazamento
-- https://www.w3.org/TR/webauthn-2/ | 07 | Passos de verificação, armazenamento, credenciais descobríveis, RP ID
-- https://www.w3.org/TR/webauthn-3/ | 07 | Flags BE/BS, backupEligible/backupState
+- https://www.w3.org/TR/webauthn-3/ | 07 | Level 3 (Recomendação, 25/08/2026): passos de verificação (§7.1, §7.2), credenciais descobríveis, RP ID, enumeração de usuários (§14.6.2), flags BE/BS, backupEligible/backupState
 - https://www.cl.cam.ac.uk/~fms27/papers/2012-BonneauHerOorSta-password--oakland.pdf | 07 | Quadro de avaliação de alternativas à senha (só estrutura legível)
 - https://www.microsoft.com/en-us/research/publication/pre-hijacked-accounts-an-empirical-study-of-security-failures-in-user-account-creation-on-the-web/ | 02 | Pré-sequestro de conta
 - https://arxiv.org/pdf/2205.10174 | 02 | Classes de ataque de pré-sequestro, truque da troca de e-mail
@@ -172,6 +168,7 @@ Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agr
 
 - https://bok.idpro.org/ | 01 | Corpo de conhecimento neutro de identidade
 - https://bok.idpro.org/article/id/119/ | 27 | Certificação de acesso: frequência por risco, armadilhas
+- https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/en/0x16-V7-Session-Management.md | 09 | ASVS 5.0.0, V7: gestão de sessão
 - https://asvs.owasp.org/ | 01 | Padrão de verificação de segurança de aplicações
 - https://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V3-Session-management.md | 09 | Requisitos V3 do ASVS (sessões)
 - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html | 02, 03, 04, 05, 08, 15, 25 | Política, enumeração, troca de e-mail, reautenticação, protocolos padrão
@@ -233,6 +230,8 @@ Registro bruto das URLs abertas na pesquisa dos 28 tópicos, sem duplicatas, agr
 - https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/ | 22 | Nome de identidade, domínio de confiança, documentos, rotação
 - https://spiffe.io/docs/latest/spire-about/spire-concepts/ | 22 | Atestação de nó e de carga, seletores, registro
 - https://datatracker.ietf.org/wg/wimse/about/ | 22 | Identidade entre cargas, token de aplicação, troca de token
+- https://docs.github.com/en/actions/reference/security/oidc | 22 | Formato do sujeito com identificadores imutáveis do dono e do repositório, declarações repository_id e repository_owner_id
+- https://developers.google.com/identity/openid-connect/openid-connect | 14 | Emissor compartilhado: conferir a declaração `hd` no token
 - https://docs.github.com/en/actions/concepts/security/openid-connect | 22 | Federação de esteira com a nuvem sem chaves estáticas
 - https://docs.stripe.com/keys | 24 | Tipos de chave, prefixos, rotação com sobreposição
 - https://docs.stripe.com/keys-best-practices | 24 | Guarda, rotação, auditoria, exposição

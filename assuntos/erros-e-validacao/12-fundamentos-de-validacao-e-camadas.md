@@ -142,12 +142,13 @@ Fluxo de uma operação "reservar período" mostrando níveis, camadas e tipos p
 
 ```
 // ---------- BORDA ----------
-funcao tratar_requisicao(bytes_brutos, credencial):
+funcao tratar_requisicao(requisicao, credencial):
     // 1. Origem
     se nao origem_permitida(credencial): devolver erro(NAO_AUTENTICADO)
 
-    // 2. Tamanho (antes de qualquer parser)
-    se tamanho(bytes_brutos) > LIMITE_CORPO: devolver erro(TAMANHO_EXCEDIDO)
+    // 2. Tamanho: a leitura para ao passar do limite, sem confiar no tamanho declarado
+    bytes_brutos = ler_corpo(requisicao, max = LIMITE_CORPO)
+    se estourou o limite: devolver erro(TAMANHO_EXCEDIDO)
 
     // 3-4. Léxico e sintaxe: parser com limite de profundidade
     documento = analisar(bytes_brutos, profundidade_max = 5)
@@ -177,14 +178,16 @@ funcao caso_de_uso_reservar(comando, ator):
     periodo = Periodo.criar(comando.inicio, comando.fim)  // falha se fim <= inicio
     se periodo falhou: devolver erro(PERIODO_INVALIDO)
 
-    transacao:
-        sala = repositorio.obter(comando.id_sala)
+    transacao:                                   // qualquer devolução de erro desfaz
+        sala = repositorio.obterParaAtualizar(comando.id_sala)   // trava a sala: reservas concorrentes entram em fila
         se sala nao existe: devolver erro(SALA_INEXISTENTE)
 
-        // 6. Regra dependente de estado: dentro da transação
+        // 6. Regra dependente de estado: dentro da transação, com a sala travada
         reserva = sala.reservar(periodo, ator)   // domínio decide
         se reserva falhou: devolver erro(REGRA_DE_NEGOCIO, reserva.motivo)
         repositorio.salvar(sala)
+            em violacao da restrição de sobreposição: devolver erro(REGRA_DE_NEGOCIO, SOBREPOSTO)
+    devolver ok(reserva)
 
 // ---------- DOMÍNIO ----------
 classe Sala:
@@ -194,7 +197,7 @@ classe Sala:
         // nada foi alterado até aqui; só muda após todas as checagens
         nova = lista_de_reservas + [Reserva(periodo, ator)]
         this.reservas = nova
-        devolver ok
+        devolver ok(a reserva criada)
 
 // Tipo de valor: existir prova validade
 classe IdSala:
@@ -203,11 +206,12 @@ classe IdSala:
         devolver ok(IdSala(texto))
 
 // ---------- ARMAZENAMENTO ----------
-// restrição declarativa: unicidade de (sala, inicio) e referência a sala existente
+// restrição declarativa: exclusão de períodos sobrepostos por sala e referência a sala existente
+// (unicidade de (sala, inicio) não serve: 10h-12h e 11h-13h têm inícios diferentes)
 // barreira final contra escrita concorrente por outro caminho
 ```
 
-Observações: (1) os níveis 1 a 4 acontecem antes de qualquer leitura de estado; (2) o domínio recebe só `Periodo` e `IdSala`, nunca texto, então não repete checagem de formato; (3) a sobreposição é invariante da sala e também é validada de forma atômica dentro da transação; (4) o armazenamento repete a unicidade como barreira, não como único mecanismo.
+Observações: (1) os níveis 1 a 4 acontecem antes de qualquer leitura de estado; (2) o domínio recebe só `Periodo` e `IdSala`, nunca texto, então não repete checagem de formato; (3) a sobreposição é invariante da sala, e a checagem só é atômica porque a sala é lida com trava; as alternativas são versão esperada no `salvar`, com repetição do bloco inteiro em conflito, ou isolamento serializável ([15](./15-validacao-semantica-e-regras-de-negocio.md)); (4) o armazenamento repete a invariante com restrição de exclusão sobre o período, ou mecanismo transacional equivalente ([padrões de modelagem](../banco-de-dados/07-padroes-de-modelagem-recorrentes.md)), como barreira contra outro caminho de escrita; (5) quem repete depois de um tempo esgotado recebe `SOBREPOSTO` por causa da própria reserva: para distinguir, a requisição leva [chave de idempotência](../apis-e-contratos/12-idempotency-keys.md).
 
 ## Referências
 

@@ -38,7 +38,7 @@ relacionados: [erros-e-validacao/01-fundamentos-de-erros-e-validacao, erros-e-va
 7. **DEVE** concentrar o mapeamento erro interno → categoria externa em **um único lugar** na borda (tabela ou função de mapeamento), com categoria padrão segura para erro desconhecido. Porque: regras espalhadas por rotas ou controladores divergem e deixam um erro novo cair em resposta inadequada.
 8. **DEVE** garantir que o mapeamento da borda não copie mensagem, texto da causa nem rastro para o cliente; a resposta usa categoria, código estável e mensagem pensada para a audiência (ver [19](./19-mensagens-de-erro-por-audiencia.md)). Porque: causa e rastro revelam estrutura interna e são superfície de ataque.
 9. **DEVE** traduzir erros de dependências na fronteira do adaptador/cliente que as encapsula, usando o vocabulário do domínio local (por exemplo, "indisponível, tentar de novo", "rejeitado por regra", "não encontrado"), e nunca repassar códigos ou tipos do terceiro para camadas superiores. Porque: o vocabulário externo muda sem aviso e acopla o domínio ao fornecedor.
-10. **DEVERIA** classificar o erro traduzido por **propriedades de decisão** (recuperável/fatal, transitório/permanente, culpa do chamador/culpa do sistema; ver [02](./02-taxonomia-de-erros.md)), preservando essas propriedades na tradução. Porque: quem trata precisa saber se vale repetir, avisar o usuário ou abortar; perder essa informação força o chamador a inspecionar a causa.
+10. **DEVERIA** classificar o erro traduzido por **propriedades de decisão** (recuperável/fatal, transitório/permanente, culpa do chamador/culpa do sistema; ver [02](./02-taxonomia-de-erros.md)), preservando essas propriedades na tradução. "Transitório" não basta para repetir: a decisão também depende da operação (idempotência ou chave), e efeito possivelmente já aplicado é um erro distinto de indisponibilidade. Porque: quem trata precisa saber se vale repetir, avisar o usuário ou abortar; perder essa informação força o chamador a inspecionar a causa.
 11. **DEVERIA** permitir que o chamador teste **comportamento** do erro (ex.: "é transitório?") em vez de tipo ou valor específico do erro. Porque: comportamento é estável sob troca de implementação; tipos e valores concretos acoplam.
 12. **DEVERIA** preferir **eliminar** o erro por definição da operação (semântica que cobre o caso, ou mascarar no nível baixo) a traduzi-lo e propagá-lo por várias camadas (ver [21](./21-reducao-de-casos-de-erro-por-design.md)). Porque: cada erro novo na interface é um ponto a mais de tratamento e tradução.
 13. **DEVERIA** deixar passar sem tradução (apenas anotar) erros que a camada superior já entende no mesmo vocabulário, como violação de pré-condição do próprio chamador. Porque: tradução redundante só adiciona camadas de erro sem ganho de abstração.
@@ -118,7 +118,9 @@ Três camadas: repositório (acesso a dados), serviço de aplicação e borda. P
 // Contrato de erros do domínio (vocabulário próprio)
 Erro DominioNaoEncontrado { recurso, id }
 Erro DominioConflito      { recurso, id, motivo }
-Erro DominioIndisponivel  { operacao, transitorio: true }     // propriedade de decisão
+Erro DominioRejeitado     { motivo }                          // regra de negócio recusou; repetir igual não muda
+Erro DominioIndisponivel  { operacao, transitorio: true }     // esta chamada comprovadamente não teve efeito
+Erro DominioResultadoDesconhecido { operacao, chave }         // pode ter tido efeito: consultar pela chave ou repetir com a MESMA chave
 Erro DominioInterno       { operacao }                        // bug ou falha não classificada
 
 // Todo erro tem: causa (opcional, opaca), contexto (lista de chave=valor), propriedades de decisão.
@@ -129,7 +131,7 @@ funcao repositorio.buscarCliente(id):
         linha = armazenamento.consultar("clientes", id)
     capture falha de armazenamento f:
         se f.ehTimeout() ou f.ehConexaoPerdida():
-            lance DominioIndisponivel(operacao="buscarCliente", causa=f)
+            lance DominioIndisponivel(operacao="buscarCliente", causa=f)   // leitura: sem efeito a desfazer
         senão:
             lance DominioInterno(operacao="buscarCliente", causa=f)
     se linha vazio:
@@ -146,13 +148,22 @@ funcao servico.atualizarEndereco(idCliente, novoEndereco):
 
 // --- Cliente de dependência externa: tradução na fronteira do adaptador ---
 funcao adaptadorPagamento.cobrar(pedido):
-    resposta = terceiro.cobrar(pedido)
+    chave = pedido.id + ":" + pedido.tentativaDeCobranca      // gravada antes da chamada; igual em toda repetição
+    tente:
+        resposta = terceiro.cobrar(pedido, chave)
+    capture falha ao conectar f:                              // nada foi enviado
+        lance DominioIndisponivel(operacao="cobrar", causa=f)
+    capture falha de transporte depois do envio f:            // tempo esgotado, conexão interrompida
+        lance DominioResultadoDesconhecido(operacao="cobrar", chave=chave, causa=f)
     escolha resposta.codigo:
         "OK":                    retorne ComprovanteDePagamento(...)
         "SALDO_INSUF", "LIMITE": lance DominioRejeitado(motivo="fundos_insuficientes", causa=resposta)
-        "SERVICO_FORA", "TIMEOUT": lance DominioIndisponivel(operacao="cobrar", causa=resposta)
-        padrão:                  lance DominioInterno(operacao="cobrar", causa=resposta)
+        "SERVICO_FORA":          lance DominioIndisponivel(operacao="cobrar", causa=resposta)   // o contrato do terceiro diz: recusado antes de processar
+        padrão:                  lance DominioResultadoDesconhecido(operacao="cobrar", chave=chave, causa=resposta)
+                                 // "TIMEOUT", erro interno ou código não mapeado não provam que a cobrança não ocorreu
     // o código do terceiro vive apenas na causa; o domínio nunca o lê
+    // se uma chamada anterior com a mesma chave ficou desconhecida, só consulta ou resposta conclusiva a resolve;
+    // um DominioIndisponivel posterior fala apenas da chamada atual
 
 // --- Borda: tabela única, categoria padrão segura, sem vazar causa ---
 TABELA_BORDA = {
@@ -160,6 +171,7 @@ TABELA_BORDA = {
     DominioConflito      -> categoria "conflito",
     DominioRejeitado     -> categoria "regra_de_negocio",
     DominioIndisponivel  -> categoria "indisponivel_tentar_depois",
+    DominioResultadoDesconhecido -> categoria "em_verificacao",       // não convida a refazer o pedido
     DominioInterno       -> categoria "falha_interna",
 }
 PADRAO = categoria "falha_interna"
@@ -171,7 +183,7 @@ funcao borda.tratar(erro):
     // mensagem e causa originais nunca entram na resposta
 ```
 
-Pontos que o exemplo ilustra: a propriedade `transitorio` sobrevive à tradução (regra 10); a ausência é tratada como resultado do domínio e não como falha técnica; o código do terceiro só existe na causa; o log acontece uma única vez, na borda; erro fora da tabela cai no padrão seguro.
+Pontos que o exemplo ilustra: a propriedade `transitorio` sobrevive à tradução (regra 10), mas só marca a chamada que comprovadamente não teve efeito; tempo esgotado em cobrança é resultado desconhecido, com a chave que permite resolver (ver [consumo de APIs de terceiros](../integracao-e-legado/06-consumo-de-apis-de-terceiros.md)); a ausência é tratada como resultado do domínio e não como falha técnica; o código do terceiro só existe na causa; o log acontece uma única vez, na borda; erro fora da tabela cai no padrão seguro.
 
 ## Referências
 

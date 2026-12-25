@@ -164,7 +164,8 @@ ResultadoLote {
   aplicados:     inteiro
   rejeitados:    inteiro
   nao_tentados:  inteiro            // aplicados + rejeitados + nao_tentados == total
-  abortado_por:  nulo | LIMIAR | ERRO_SISTEMICO
+  encerrado:     booleano           // falso com o lote em execução ou após queda no meio
+  abortado_por:  nulo | LIMIAR | PRAZO | ERRO_SISTEMICO | DEFEITO
   contagem_por_codigo: mapa<codigo, inteiro>
   itens:         lista<ResultadoItem>   // ou referência paginada se grande
   global:        TODOS_APLICADOS | PARCIAL | TODOS_FALHARAM
@@ -176,48 +177,58 @@ Processamento com limiar, isolamento e idempotência:
 ```
 funcao processar_lote(itens, politica):
     validar_envelope(itens)                       // tamanho, duplicatas, escopo: erro aqui aborta tudo
-    resultado = novo ResultadoLote(total = tamanho(itens))
-    processados = 0
+    id_lote = criar_lote(itens, politica)         // antes de qualquer efeito, grava a entrada e um
+                                                  // ResultadoItem NAO_TENTADO por item, com indice e chave
+    retornar executar(id_lote)
 
-    para i, item em enumerar(itens):
-        se abortar(resultado, politica, processados):
-            marcar_nao_tentados(resultado, de = i)
-            resultado.abortado_por = LIMIAR
-            parar
+funcao executar(id_lote):                         // uma execução por lote de cada vez (reserva com prazo)
+    politica = politica_do(id_lote)
+    prazo = novo Prazo(politica.tempo_total)
+    pendentes = itens do lote NAO_TENTADO, ou REJEITADO com classe RETENTAVEL, em ordem de indice
+    processados = 0; rejeitados = 0               // o limiar conta só esta execução
+    abortado_por = nulo
 
+    tentar:
+        para x em pendentes:
+            se prazo.expirado:                              abortado_por = PRAZO;  parar
+            se abortar(politica, processados, rejeitados):  abortado_por = LIMIAR; parar
+            se aplicar_item(id_lote, x, politica, prazo) == REJEITADO: rejeitados += 1
+            processados += 1
+    capturar erro_sistemico como e:
+        registrar(e, id_lote); abortado_por = ERRO_SISTEMICO
+    capturar qualquer outro erro:                 // defeito
+        abortado_por = DEFEITO; relançar
+    finalmente:
+        // contadores e global derivam dos itens já gravados; os não alcançados continuam NAO_TENTADO.
+        // Se esta gravação falhar, o erro é anexado ao original e o lote fica com encerrado = falso
+        encerrar_lote(id_lote, abortado_por)
+    retornar carregar(id_lote)
+
+funcao aplicar_item(id_lote, x, politica, prazo):
+    para tentativa em 1..politica.max_tentativas:
         tentar:
-            iniciar_transacao_propria()
-            aplicar_idempotente(item, chave_operacao = item.chave)   // repetir não duplica
-            confirmar()
-            resultado.registrar(i, item.chave, APLICADO)
-        capturar erro_do_item como e:
-            reverter()
-            se e.classe == RETENTAVEL e tentativas(item) < politica.max_tentativas:
-                repetir item com espera crescente
-            senao:
-                resultado.registrar(i, item.chave, REJEITADO, e, e.classe)
-        capturar erro_sistemico como e:
-            reverter()
-            marcar_nao_tentados(resultado, de = i)
-            resultado.abortado_por = ERRO_SISTEMICO
-            parar
-        processados += 1
+            transacao:                            // qualquer erro desfaz o efeito e o desfecho
+                aplicar_idempotente(entrada(id_lote, x.indice), chave_operacao = x.chave)    // repetir não duplica
+                gravar_desfecho(id_lote, x.indice, APLICADO)
+            retornar APLICADO
+        capturar erro_do_item como e:             // erro sistêmico e defeito sobem; o item continua como estava
+            espera = espera_crescente(tentativa)
+            se e.classe == RETENTAVEL e tentativa < politica.max_tentativas e prazo.restante > espera:
+                esperar(espera); continuar
+            gravar_desfecho(id_lote, x.indice, REJEITADO, e, e.classe)
+            retornar REJEITADO
 
-    resultado.global = derivar_global(resultado)   // todos falharam => falha da operação
-    persistir(resultado)                           // base para reexecução seletiva
-    retornar resultado
-
-funcao abortar(resultado, politica, processados):
-    se politica.max_erros e resultado.rejeitados > politica.max_erros: retornar verdadeiro
+funcao abortar(politica, processados, rejeitados):
+    se politica.max_erros definido e rejeitados > politica.max_erros: retornar verdadeiro
     se processados >= politica.amostra_minima e
-       resultado.rejeitados / processados > politica.taxa_maxima:     retornar verdadeiro
+       rejeitados / processados > politica.taxa_maxima:               retornar verdadeiro
     retornar falso
 
-funcao reexecutar(id_lote):
-    anterior = carregar(id_lote)
-    pendentes = [x.item para x em anterior.itens se x.desfecho != APLICADO e x.classe != TERMINAL]
-    retornar processar_lote(pendentes, politica)    // mesma chave por item: sem duplicar
+funcao reexecutar(id_lote):                       // também retoma o lote interrompido por queda
+    retornar executar(id_lote)                    // mesmo lote, mesmos índices e chaves
 ```
+
+Percurso sob falha: queda entre dois itens deixa cada desfecho gravado junto com o seu efeito, e `reexecutar` continua do primeiro pendente; queda no meio de um item desfaz os dois. Item `CORRIGIVEL` ou `TERMINAL` não volta por `reexecutar`: o corrigível entra por novo envio do chamador, com o dado corrigido.
 
 Relato agregado entregue ao chamador: `global = PARCIAL; aplicados = 9_870; rejeitados = 130; contagem_por_codigo = {DADO_INVALIDO: 120, CONFLITO: 10}; itens` limitados aos primeiros K rejeitados, com referência ao relatório completo.
 

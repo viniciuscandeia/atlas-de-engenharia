@@ -150,11 +150,11 @@ Fora deste assunto, por serem tratados em outro lugar:
 2. **DEVE** tratar defeito de programação como não recuperável no ponto de ocorrência: detectar cedo, abortar a menor unidade isolável e registrar diagnóstico completo. Porque: após um bug o estado é suspeito e continuar espalha o dano.
 3. **DEVE** tratar rejeição de entrada inválida como resultado normal, com resposta clara ao originador e sem acionar alertas operacionais. Porque: entrada inválida é o sistema funcionando; tratá-la como incidente gera ruído e esconde incidentes reais.
 4. **DEVE** tratar falhas esperadas do ambiente como parte do projeto: definir para cada dependência o que fazer quando ela falha (repetir, alternativa, degradar, propagar com contexto). Porque: elas ocorrerão e o improviso em produção é a origem das falhas catastróficas.
-5. **DEVE** tornar impossível ignorar um erro por omissão: ignorar exige ato explícito e justificado. Porque: erros engolidos são a categoria mais comum de falha catastrófica e a mais barata de detectar.
+5. **DEVE** tornar impossível ignorar um erro por omissão: ignorar exige ato explícito e justificado. Porque: erro engolido é o padrão trivial mais comum (25% das falhas catastróficas do estudo citado acima) e é barato de detectar.
 6. **DEVE** garantir que, após qualquer erro tratado, os invariantes do sistema se mantenham; quando não for possível garantir, abortar a unidade em vez de continuar. Porque: continuar sobre estado inconsistente transforma um erro local em corrupção de dados.
 7. **DEVE** preservar a causa original e o contexto relevante em todo erro propagado. Porque: diagnóstico depende da causa, não do último sintoma.
 8. **DEVE** validar toda entrada que cruza uma fronteira de confiança na própria fronteira, e usar asserções apenas para invariantes internos. Porque: misturar os dois faz entrada do usuário derrubar o processo ou bug interno virar mensagem de formulário.
-9. **DEVE** cobrir o código de tratamento de erro com testes que induzam a falha, no mínimo cobertura de instruções dos handlers. Porque: a maioria das falhas catastróficas observadas estava em handlers simples e nunca executados.
+9. **DEVE** cobrir o código de tratamento de erro com testes que induzam a falha, no mínimo cobertura de instruções dos handlers. Porque: em 58% das falhas catastróficas estudadas, um teste simples do código de tratamento teria achado o defeito.
 10. **DEVERIA** definir o tratamento de erros no design (interfaces, camadas, pontos de decisão) antes de implementar o caminho feliz. Porque: tratamento improvisado fica inconsistente e custa mais para mudar depois.
 11. **DEVERIA** reduzir o número de condições de erro de uma operação antes de tratá-las, tornando a operação total quando a semântica natural permitir. Porque: cada condição a mais complica a interface e multiplica o código raramente exercitado.
 12. **DEVERIA** definir para cada erro seu destinatário e a ação possível. Porque: erro sem ação possível é ruído propagado.
@@ -232,7 +232,7 @@ Operação de transferência entre contas, mostrando as três categorias e o pon
 ```
 // FRONTEIRA (validação): entrada externa nunca é confiável
 function handleTransfer(request):
-    result = parseTransfer(request)              // forma: tipos, campos, faixas
+    result = parseTransfer(request)              // forma: tipos, faixas, from != to, chave de idempotência presente
     if result.isInvalid:
         return rejection(code="INVALID_INPUT", details=result.problems)   // resultado normal, sem alerta
 
@@ -242,25 +242,31 @@ function handleTransfer(request):
     match outcome:
         Ok:                   return success()
         Rejected(reason):     return rejection(code=reason)              // saldo insuficiente, conta bloqueada
-        Unavailable(cause):   log(cause, context); return temporaryFailure()   // falha esperada
+        Unavailable(cause):   log(cause, context); return temporaryFailure()        // nada foi efetivado
+        OutcomeUnknown(cause): log(cause, context); return outcomeUnknown(cmd.key)  // pode ter sido efetivada
+        // nos dois casos o cliente repete com a MESMA chave; nunca com uma chave nova
 
 // NÚCLEO: confia nos invariantes e verifica contratos internos
 function transfer(cmd):
-    assert cmd.amount > 0                        // violação = defeito, não mensagem ao usuário
+    assert cmd.amount > 0 and cmd.from != cmd.to // a fronteira já garantiu: violação = defeito, não mensagem ao usuário
 
     try:
-        begin atomic unit                        // preserva invariante: tudo ou nada
-            from = accounts.load(cmd.from)
-            to   = accounts.load(cmd.to)
-            if from.balance < cmd.amount:
-                rollback; return Rejected("INSUFFICIENT_FUNDS")   // regra dependente de estado
-            from.debit(cmd.amount); to.credit(cmd.amount)
-            accounts.save(from, to)
-        commit
-        return Ok
-    catch StorageUnavailable as e:               // falha esperada do ambiente
-        rollback
-        return Unavailable(cause=e)              // causa original preservada
+        return atomic:                           // o return confirma; qualquer erro, inclusive defeito, desfaz tudo
+            if not operations.insertIfAbsent(cmd.key, hash(cmd)):       // cópia simultânea espera esta unidade terminar
+                return operations.previousOutcome(cmd.key, hash(cmd))   // chave com outros dados: Rejected("KEY_REUSED")
+
+            (from, to) = accounts.loadForUpdate(cmd.from, cmd.to)       // travadas em ordem fixa de id: evita impasse
+            if from or to is missing:           outcome = Rejected("ACCOUNT_NOT_FOUND")
+            else if from.balance < cmd.amount:  outcome = Rejected("INSUFFICIENT_FUNDS")   // regra dependente de estado
+            else:
+                from.debit(cmd.amount); to.credit(cmd.amount)
+                accounts.save(from, to)
+                outcome = Ok
+            operations.saveOutcome(cmd.key, outcome)                    // a rejeição também fica gravada
+            return outcome
+    catch StorageUnavailable as e:               // falha esperada do ambiente; causa original preservada
+        if e.duringCommit: return OutcomeUnknown(cause=e)
+        return Unavailable(cause=e)
     // Nenhum catch genérico: qualquer outra coisa é defeito e sobe até a unidade isolada,
     // que aborta com diagnóstico completo (pilha, entradas relevantes, correlação).
 
@@ -273,7 +279,7 @@ function unitRoot(request):
         return genericFailure(correlationId)     // sem detalhes internos
 ```
 
-Leitura: a validação rejeita sem alarme; a falha do ambiente recebe política definida e preserva causa; a violação de contrato aborta a unidade; o estado persistente só muda dentro de unidade atômica, logo qualquer caminho de erro termina em estado válido.
+Leitura: a validação rejeita sem alarme; a falha do ambiente recebe política definida e preserva causa; a violação de contrato aborta a unidade; o estado persistente só muda dentro de unidade atômica que desfaz em qualquer saída por erro, com as contas travadas, logo qualquer caminho de erro termina em estado válido. Falha na confirmação é resultado desconhecido: a chave gravada na mesma unidade faz a repetição devolver o desfecho anterior em vez de transferir de novo (ver [idempotência](../resiliencia-e-tolerancia-a-falhas/06-idempotencia-conceito.md)).
 
 ## Referências
 

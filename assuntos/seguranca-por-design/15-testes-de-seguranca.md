@@ -197,7 +197,10 @@ em cada mudança (rápido, minutos):
         achados_novos = achados - linha_de_base
         bloqueia se achados_novos com severidade >= ALTA
     composicao_dependencias(manifesto)
-        bloqueia se vulnerabilidade conhecida, alcançável, severidade >= ALTA
+        bloqueia se vulnerabilidade conhecida com severidade >= ALTA ou em catálogo de exploradas,
+            salvo exceção registrada com análise de alcance, dono e expiração
+        # a ferramenta não prova alcance: alcance desconhecido conta como alcançável
+        # ferramenta fora do ar ou base de vulnerabilidades desatualizada também bloqueia
     iac(definicoes)                       -> bloqueia se exposição pública indevida
     testes_de_regressao_de_seguranca()    -> bloqueia se falhar
     fuzz_corpus_curto(alvos, 60 s cada)   -> reproduz corpus e entradas que já falharam

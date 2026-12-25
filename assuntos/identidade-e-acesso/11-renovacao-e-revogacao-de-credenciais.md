@@ -56,7 +56,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 7. **DEVE** recalcular as afirmações do novo token de acesso a partir do estado atual da conta e das permissões no momento da renovação, e não copiá-las do token anterior. Porque: é o ponto natural de convergência após mudança de permissão ou desativação.
 8. **DEVE** recusar a renovação quando a conta estiver desativada, bloqueada ou a credencial tiver sido trocada depois da emissão da família. Porque: sem essa checagem, a conta desativada continua ativa indefinidamente.
 9. **DEVE** invalidar no servidor, no logout, todas as credenciais da mesma sessão lógica (identificador atual, anteriores em período de tolerância, família de renovação), inclusive as que estejam em renovação em curso. Porque: logout que só apaga o cookie local não revoga nada.
-10. **DEVE** revogar, na troca ou redefinição de senha, as sessões e famílias de renovação existentes, preservando no máximo a sessão que originou a troca (com identificador novo). Porque: a troca de senha costuma ser reação a suspeita de comprometimento; sessões do invasor precisam cair.
+10. **DEVE** revogar, na troca ou redefinição de senha, as sessões e famílias de renovação existentes, preservando no máximo a sessão que originou a troca, e só se ela reautenticou com a senha atual: essa sessão recebe identificador, token de renovação e token de acesso novos na resposta da troca, e as credenciais antigas dela também caem. Na redefinição por recuperação, nenhuma é preservada. Porque: a troca de senha costuma ser reação a suspeita de comprometimento; sessões do invasor precisam cair, e sem credencial nova a sessão preservada seria derrubada pelo próprio corte.
 11. **DEVE** revogar tudo da conta e publicar evento na desativação, suspensão ou exclusão. Porque: a desativação precisa valer em minutos, não ao fim do ciclo de vida do token mais longo.
 12. **DEVE** regenerar o identificador de sessão após login, elevação de privilégio e troca de papel. Porque: impede fixação de sessão e reaproveitamento de identificador anterior.
 13. **DEVE** tornar a revogação idempotente e sempre responder sucesso quando o token já estiver inválido ou for desconhecido, sem revelar existência ou dono. Porque: evita enumeração e permite repetição segura em falha de rede.
@@ -66,7 +66,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 17. **DEVE** descartar da lista de negação entradas cujo token já expirou. Porque: tamanho do estado fica limitado por (taxa de revogação × vida do token).
 18. **DEVE** exigir identificador único (`jti` ou equivalente) em todo token que possa ser revogado individualmente. Porque: token sem identificador não pode ser listado.
 19. **DEVE** tornar o tratamento de renovação concorrente explícito: operação atômica de "consumir se ainda ativo" no armazenamento, mais uma política de tolerância ou serialização no cliente (ver Decisões). Porque: sem isso, duas abas ou duas requisições paralelas disparam falso positivo de reuso e deslogam o usuário.
-20. **DEVERIA** limitar a tolerância de reuso a uma janela de segundos e a uma única repetição do mesmo token pelo mesmo cliente, devolvendo o mesmo sucessor já emitido, sem criar um segundo ramo. Porque: janela larga ou repetições ilimitadas anulam a detecção de roubo.
+20. **DEVERIA** limitar a tolerância de reuso a uma janela de segundos e a uma única repetição do mesmo token pelo mesmo cliente, devolvendo o mesmo sucessor já emitido, sem criar um segundo ramo, e só enquanto o sucessor não tiver sido usado. Em cliente público sem prova de posse, a janela deve ficar em poucos segundos: o identificador do cliente é conhecido, e "mesmo cliente" não distingue o atacante. Porque: janela larga ou repetições ilimitadas anulam a detecção de roubo.
 21. **DEVERIA** serializar a renovação no cliente (uma renovação em voo por vez, as demais aguardam o resultado). Porque: elimina a causa da corrida na origem, e funciona com a rotação estrita.
 22. **DEVERIA** permitir ao usuário listar suas sessões e dispositivos (origem, agente, início, último uso) e encerrá-las remotamente, e alertá-lo de novos logins. Porque: é a revogação que o próprio usuário consegue acionar ao suspeitar.
 23. **DEVERIA** usar uma consulta de estado (introspecção ou verificação de versão) só nas operações sensíveis e deixar o resto em validação local. Porque: concentra o custo onde a janela de exposição é inaceitável.
@@ -90,7 +90,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 | Precisa derrubar tudo da conta (senha trocada, desativação, incidente) | Incremento da versão da conta + revogação das famílias + evento | Lista de negação em massa (não escala) |
 | Cliente público (aplicação de página única, móvel, desktop) usa renovação | Rotação com detecção de reuso, ou prova de posse por cliente | Cliente confidencial autenticado: renovação restrita ao cliente autenticado, rotação opcional |
 | Duas abas ou requisições paralelas renovam o mesmo token | Renovação serializada no cliente + tolerância curta no servidor | Rotação estrita sem tolerância e aceitar logout ocasional (só se o cliente é sempre único) |
-| Reuso detectado dentro da janela de tolerância, mesmo cliente | Devolver o mesmo sucessor já emitido | Reuso fora da janela, ou de outro cliente/origem: revogar a família |
+| Primeira repetição dentro da janela de tolerância, mesmo cliente, sucessor ainda não usado | Devolver o mesmo sucessor já emitido | Segunda repetição, reuso fora da janela ou de outro cliente: revogar a família |
 | Reuso detectado | Revogar família, registrar, notificar o usuário, exigir autenticação | Nunca apenas ignorar |
 | Permissões de um usuário mudaram | Efeito na próxima renovação (≤ vida do acesso); para urgência, evento + versão de conta | Reduzir a vida do acesso para operações críticas |
 | Conta desativada | Revogar famílias, incrementar versão, publicar evento, bloquear renovação | Nada é opcional aqui |
@@ -98,7 +98,7 @@ A escolha é função do dano de uma janela de N minutos, não de preferência t
 | Receptor de evento não consegue garantir recebimento | Manter expiração curta como teto + verificação periódica do canal | Consulta ativa (polling) do emissor |
 | Sessão longa ("manter conectado") | Família de renovação com ocioso longo e absoluto limitado; reautenticar para operações sensíveis | Sessão curta sem persistência |
 
-**Janelas típicas de partida** (heurísticas, calibre pelo risco): acesso 5–15 min; sessão web ociosa 15–30 min em risco baixo e 2–5 min em alto valor; absoluta de sessão web 4–8 h; renovação persistente: ociosa de dias a poucas semanas e absoluta de semanas a poucos meses.
+**Janelas típicas de partida** (heurísticas, calibre pelo risco): acesso 5–15 min; sessão web ociosa 15–30 min em risco baixo e 2–15 min em alto valor (2–5 min nos guias de aplicação; 15 min é o máximo recomendado pela norma no nível mais alto); absoluta de sessão web 4–8 h; renovação persistente: ociosa de dias a poucas semanas e absoluta de semanas a poucos meses.
 
 > Nota (posição minoritária): parte da literatura prefere acesso curto e renovação sem lista de negação alguma, argumentando que qualquer consulta a estado anula a vantagem do token autocontido, e que então se deveria usar sessão opaca. A posição dominante em produção é híbrida: validação local como regra e consulta de estado só onde a janela importa.
 
@@ -171,8 +171,8 @@ CREATE TABLE concessao (
   conta_id           UUID NOT NULL,
   cliente_id         UUID NOT NULL,
   escopo             TEXT NOT NULL,
-  autenticado_em     TIMESTAMP NOT NULL,   -- âncora do prazo absoluto
-  expira_absoluto_em TIMESTAMP NOT NULL,
+  autenticado_em     TIMESTAMP NOT NULL,   -- última autenticação com a credencial
+  expira_absoluto_em TIMESTAMP NOT NULL,   -- fixado na criação; renovação não estende
   revogada_em        TIMESTAMP NULL,
   motivo_revogacao   TEXT NULL
 );
@@ -185,102 +185,166 @@ CREATE TABLE token_renovacao (
   emitido_em        TIMESTAMP NOT NULL,
   expira_ocioso_em  TIMESTAMP NOT NULL,
   consumido_em      TIMESTAMP NULL,
-  sucessor_hash     BYTEA NULL             -- para repetição tolerada
+  sucessor_hash     BYTEA NULL,
+  sucessor_cifrado  BYTEA NULL,            -- valor do sucessor; chave fora do banco; apagado na 1ª repetição ou ao fim da tolerância
+  repeticoes        INTEGER NOT NULL DEFAULT 0
 );
 
 -- Estado da conta consultado na renovação
--- conta.versao_credencial  INTEGER   (sobe em troca de senha, desativação, incidente)
--- conta.situacao           TEXT      (ATIVA | BLOQUEADA | DESATIVADA)
+-- conta.versao_credencial     INTEGER   (sobe em troca de senha, desativação, incidente)
+-- conta.credencial_trocada_em TIMESTAMP
+-- conta.situacao              TEXT      (ATIVA | BLOQUEADA | DESATIVADA)
 ```
 
+Três convenções valem para todas as funções abaixo:
+
+- **Decidir, gravar, confirmar e só então responder.** Rejeitar de dentro da transação a desfaz, e com ela a revogação.
+- **Travas sempre na ordem conta → concessão → token.** Ordem única evita impasse entre renovação, troca de senha e desativação.
+- **Evento sai por tabela de saída** gravada na mesma transação (ver [escrita dupla e outbox](../sistemas-distribuidos-e-consistencia/14-escrita-dupla-e-outbox.md)), nunca por publicação direta.
+
 ```
-TOLERANCIA_SEG = 10
-OCIOSO         = 14 dias
-ACESSO_TTL     = 10 min
+TOLERANCIA = 10 s
+OCIOSO     = 14 dias
+ACESSO_TTL = 10 min
 
 funcao renovar(valor_apresentado, cliente_id):
-    h = hash(valor_apresentado)
-    iniciar transacao
-        t = SELECT * FROM token_renovacao WHERE hash_token = h FOR UPDATE
-        se t nulo: rejeitar("invalido")                       // desconhecido: nenhuma informação extra
-        c = SELECT * FROM concessao WHERE id = t.concessao_id
+    h   = hash(valor_apresentado)
+    ref = localizar(h)                          // leitura sem trava: só conta_id e concessao_id, imutáveis
+    se ref nulo: responder ERRO("invalido")     // desconhecido: nenhuma informação extra
 
-        se c.revogada_em != nulo ou agora >= c.expira_absoluto_em: rejeitar("invalido")
-        se c.cliente_id != cliente_id: revogar_familia(c, "cliente_diferente"); rejeitar("invalido")
+    iniciar transacao                           // qualquer falha até confirmar: desfaz tudo e responde indisponível, sem credencial
+        conta = SELECT * FROM conta           WHERE id = ref.conta_id       FOR SHARE
+        c     = SELECT * FROM concessao       WHERE id = ref.concessao_id   FOR UPDATE
+        t     = SELECT * FROM token_renovacao WHERE hash_token = h          FOR UPDATE
+        agora = instante_atual()                // depois das travas; um só valor para tudo
+        resposta = ERRO("invalido")
 
-        conta = carregar_conta(c.conta_id)
-        se conta.situacao != ATIVA: revogar_familia(c, "conta_inativa"); rejeitar("invalido")
-        se c.autenticado_em < conta.credencial_trocada_em: revogar_familia(c, "senha_trocada"); rejeitar("invalido")
-
-        se t.estado == CONSUMIDO:
-            se agora - t.consumido_em <= TOLERANCIA_SEG e t.sucessor_hash existe:
-                // repetição legítima (corrida ou resposta perdida): mesmo sucessor, nenhum ramo novo
-                retornar reemitir_sucessor(t)                 // ver nota abaixo
-            senão:
-                revogar_familia(c, "reuso_detectado")
-                registrar_evento_seguranca(c.conta_id, c.id, "reuso_detectado")
-                notificar_usuario(c.conta_id)
-                rejeitar("invalido")
-
-        se t.estado != ATIVO ou agora >= t.expira_ocioso_em: rejeitar("invalido")
-
-        novo_valor = gerar_aleatorio_seguro()
-        INSERT token_renovacao(hash(novo_valor), c.id, ATIVO, agora, agora + OCIOSO, NULL, NULL)
-        UPDATE token_renovacao SET estado=CONSUMIDO, consumido_em=agora,
-               sucessor_hash=hash(novo_valor) WHERE hash_token = h
-        acesso = emitir_acesso(
-            sub        = c.conta_id,
-            escopo     = c.escopo ∩ permissoes_atuais(conta),   // recalculado, nunca ampliado
-            versao     = conta.versao_credencial,
-            id_token   = novo_id(),
-            expira_em  = agora + ACESSO_TTL
-        )
+        escolher decidir(t, c, conta, cliente_id, agora):
+            NEGAR:            nada a gravar
+            REVOGAR(motivo):  revogar_familia(c, motivo, agora)
+            REPETIR:          // corrida ou resposta perdida: mesmo sucessor, nenhum ramo novo
+                valor = decifrar(t.sucessor_cifrado)
+                UPDATE token_renovacao SET repeticoes = 1, sucessor_cifrado = NULL WHERE hash_token = h
+                resposta = OK(emitir_acesso(c, conta, agora), valor)
+            GIRAR:
+                (novo_valor, novo_hash) = inserir_token_ativo(c, agora)
+                UPDATE token_renovacao SET estado = CONSUMIDO, consumido_em = agora,
+                       sucessor_hash = novo_hash, sucessor_cifrado = cifrar(novo_valor) WHERE hash_token = h
+                resposta = OK(emitir_acesso(c, conta, agora), novo_valor)
     confirmar transacao
-    retornar (acesso, novo_valor)
+    responder resposta                          // só aqui, com a revogação ou o giro já gravados
+
+funcao decidir(t, c, conta, cliente_id, agora):
+    se c.revogada_em != nulo ou t.estado == REVOGADO:           retornar NEGAR
+    se agora >= c.expira_absoluto_em:                           retornar NEGAR
+    se c.cliente_id != cliente_id:                              retornar REVOGAR("cliente_diferente")
+    se conta.situacao != ATIVA:                                 retornar REVOGAR("conta_inativa")
+    se c.autenticado_em < conta.credencial_trocada_em:          retornar REVOGAR("senha_trocada")
+    se t.estado == CONSUMIDO:
+        tolerada = agora - t.consumido_em <= TOLERANCIA e t.repeticoes == 0
+                   e t.sucessor_cifrado != nulo e estado_de(t.sucessor_hash) == ATIVO
+        retornar REPETIR se tolerada, senão REVOGAR("reuso_detectado")
+    se agora >= t.expira_ocioso_em:                             retornar NEGAR
+    retornar GIRAR
+
+funcao inserir_token_ativo(c, agora):
+    valor = gerar_aleatorio_seguro()
+    INSERT token_renovacao(hash(valor), c.id, ATIVO, emitido_em = agora, expira_ocioso_em = agora + OCIOSO)
+    retornar (valor, hash(valor))
+
+funcao emitir_acesso(c, conta, agora):
+    retornar assinar(sub = conta.id, sid = c.id,
+                     escopo = c.escopo ∩ permissoes_atuais(conta),   // recalculado, nunca ampliado
+                     versao = conta.versao_credencial, jti = novo_id(),
+                     emitido_em = agora, expira_em = agora + ACESSO_TTL)
 ```
 
-Nota sobre repetição tolerada: reemitir o sucessor exige ter o valor dele disponível. Duas formas: guardar o valor do sucessor cifrado por poucos segundos, ou, mais simples, tratar a repetição como "emite um irmão" ligado ao mesmo sucessor e marcar ambos para que o primeiro uso de qualquer um consuma o outro. Com cliente que serializa renovações (regra 21), a tolerância é só rede de segurança para resposta perdida.
+O que acontece em cada falha:
+
+- **Duas renovações simultâneas:** a segunda espera a trava, encontra `CONSUMIDO` e recebe o mesmo sucessor. Uma terceira revoga a família; por isso o cliente serializa (regra 21).
+- **Resposta perdida:** a repetição em até 10 s recebe o mesmo sucessor; depois disso, o usuário faz login de novo.
+- **Queda antes de confirmar:** nada foi gravado e o token apresentado continua `ATIVO`.
+- **Copiador que repete dentro da janela:** recebe o mesmo sucessor do cliente legítimo. Quando um dos dois girar esse sucessor, a apresentação dele pelo outro revoga a família, salvo se cair de novo na janela. A tolerância atrasa a detecção: quem não aceita isso usa rotação estrita ou prova de posse.
 
 ```
-funcao revogar_familia(concessao, motivo):
-    UPDATE concessao SET revogada_em = agora, motivo_revogacao = motivo WHERE id = concessao.id
-    UPDATE token_renovacao SET estado = REVOGADO WHERE concessao_id = concessao.id AND estado = ATIVO
-    publicar_evento("sessao_revogada", sujeito = {conta, concessao}, causa = motivo)
+// Sempre chamada dentro da transação do chamador, com conta e concessão já travadas.
+funcao revogar_familia(c, motivo, agora):
+    linhas = UPDATE concessao SET revogada_em = agora, motivo_revogacao = motivo
+             WHERE id = c.id AND revogada_em IS NULL
+    se linhas == 0: retornar                    // já revogada: sem segundo evento nem segundo aviso
+    UPDATE token_renovacao SET estado = REVOGADO, sucessor_cifrado = NULL WHERE concessao_id = c.id
+    inserir_saida("sessao_revogada", conta = c.conta_id, sid = c.id, causa = motivo, instante = agora)
+    // o consumidor de "reuso_detectado" registra o incidente e notifica o usuário
 
-funcao ao_trocar_senha(conta, concessao_atual):
-    conta.versao_credencial += 1
-    conta.credencial_trocada_em = agora
-    para cada c em concessoes_ativas(conta) onde c != concessao_atual:
-        revogar_familia(c, "senha_trocada")
-    publicar_evento("credencial_alterada", sujeito = conta)
+funcao trocar_senha(conta_id, sid_atual, senha_atual, senha_nova):
+    lida = carregar_conta(conta_id)
+    se nao verificar_senha(senha_atual, lida): responder ERRO("credencial inválida")   // com os limites do tópico 04
+    novo_hash = derivar(senha_nova)             // caro: fora da transação
 
-funcao ao_desativar(conta):
-    conta.situacao = DESATIVADA
-    conta.versao_credencial += 1
-    para cada c em concessoes_ativas(conta): revogar_familia(c, "conta_desativada")
-    publicar_evento("conta_desativada", sujeito = conta)
+    iniciar transacao
+        conta = SELECT * FROM conta WHERE id = conta_id FOR UPDATE
+        c     = SELECT * FROM concessao WHERE id = sid_atual E conta_id = conta.id FOR UPDATE
+        agora = instante_atual()
+        valida = conta.situacao == ATIVA e conta.versao_credencial == lida.versao_credencial
+                 e c existe e c.revogada_em == nulo e agora < c.expira_absoluto_em
+        resposta = ERRO("refaça o login")
+        se valida:
+            conta.hash_senha = novo_hash
+            conta.versao_credencial += 1
+            conta.credencial_trocada_em = agora
+            para cada x em concessoes_ativas(conta) FOR UPDATE, por id, onde x.id != c.id:
+                revogar_familia(x, "senha_trocada", agora)
+            // sessão preservada: reautenticou agora; troca todas as credenciais dela
+            UPDATE concessao SET autenticado_em = agora WHERE id = c.id
+            UPDATE token_renovacao SET estado = REVOGADO, sucessor_cifrado = NULL WHERE concessao_id = c.id
+            (valor, _) = inserir_token_ativo(c, agora)
+            inserir_saida("credencial_alterada", conta = conta.id, sid_preservado = c.id, instante = agora)
+            resposta = OK(emitir_acesso(c, conta, agora), valor)
+    confirmar transacao
+    responder resposta
+
+funcao desativar(conta_id):
+    iniciar transacao
+        conta = SELECT * FROM conta WHERE id = conta_id FOR UPDATE
+        se conta.situacao != DESATIVADA:
+            agora = instante_atual()
+            conta.situacao = DESATIVADA
+            conta.versao_credencial += 1
+            para cada c em concessoes_ativas(conta) FOR UPDATE, por id: revogar_familia(c, "conta_desativada", agora)
+            inserir_saida("conta_desativada", conta = conta.id, instante = agora)
+    confirmar transacao
 ```
+
+Na troca de senha, os tokens antigos da sessão preservada ficam `REVOGADO`, e não `CONSUMIDO`: se a resposta se perder, a nova tentativa com o token velho recebe "invalido" e o usuário entra com a senha nova, sem falso alerta de reuso. A redefinição por recuperação usa o mesmo corpo sem sessão preservada: revoga todas as concessões e não devolve credencial.
 
 Lado do recurso (token autocontido de 10 min):
 
 ```
 funcao autorizar(token, operacao):
-    verificar assinatura, emissor, destinatário e expiração localmente
-    corte = estado_local.corte_por_sujeito[token.sub]          // alimentado por eventos
-    se corte existe e token.emitido_em < corte:  negar
-    se token.versao < cache_versao(token.sub, ttl = 30 s):      negar
+    se assinatura, emissor, destinatário ou expiração inválidos:                       negar
+    se corte_por_sessao[token.sid] existe:                                             negar   // sessão revogada não volta
+    se corte_por_conta[token.sub] existe e token.emitido_em < corte_por_conta[token.sub]: negar
+    versao = cache_versao(token.sub, ttl = 30 s)
+    se versao disponível e token.versao < versao:                                      negar
     se operacao é sensivel:
-        se nao introspectar(token.id).ativo:                    negar    // fail-closed
-    permitir
+        se versao indisponível:                                                        negar
+        se nao (introspectar(token.jti) respondeu ativo):                         negar   // erro ou tempo esgotado também nega
+    permitir                                                                           // leitura comum sem versão: teto é o exp
 
 funcao ao_receber_evento(ev):
     se ev invalido (assinatura, emissor, tipo): descartar
-    corte = max(estado_local.corte_por_sujeito[ev.sujeito], ev.instante)   // idempotente e comutativo
-    estado_local.corte_por_sujeito[ev.sujeito] = corte
-    para sessoes locais derivadas do sujeito com inicio < corte: encerrar
+    se ev.tipo == "sessao_revogada":
+        corte_por_sessao[ev.sid] = ev.instante                       // guardar por ACESSO_TTL basta
+        encerrar sessoes locais derivadas de ev.sid
+    senão:                                                           // credencial_alterada, conta_desativada
+        corte = max(corte_por_conta[ev.conta], ev.instante)          // idempotente e comutativo
+        corte_por_conta[ev.conta] = corte
+        encerrar sessoes locais da conta com inicio < corte, exceto as derivadas de ev.sid_preservado
 ```
 
-Janela de efeito resultante: logout ou desativação cortam a renovação na hora; acesso já emitido cai em ≤ 10 min no pior caso (evento perdido), em segundos com evento entregue, e na hora em operações sensíveis.
+`emitido_em` e `instante` usam o mesmo relógio e a mesma resolução. O token novo da sessão preservada tem `emitido_em` igual ao corte e passa (comparação estrita); um token antigo emitido no mesmo segundo é barrado pela versão.
+
+Janela de efeito resultante: logout, troca de senha e desativação cortam a renovação na hora. O acesso já emitido cai em segundos com o evento entregue (só o da sessão, no logout; o da conta inteira, nos outros dois), em ≤ 10 min no pior caso (evento perdido) e na hora em operações sensíveis.
 
 ## Referências
 

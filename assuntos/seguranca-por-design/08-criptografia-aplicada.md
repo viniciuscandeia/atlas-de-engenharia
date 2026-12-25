@@ -35,7 +35,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 - **Tempo constante.** Operação cujo tempo e acessos a memória não dependem de valores secretos. Comparar etiquetas, MACs e tokens com `==` vaza informação por tempo.
 - **Cadeia de confiança.** Certificado de folha assinado por intermediária assinada por âncora de confiança presente no cliente. Validar é checar assinatura, validade temporal, nome, finalidade e revogação.
 - **Agilidade criptográfica.** Capacidade de trocar algoritmo, tamanho de chave ou biblioteca sem reescrever o sistema, pela identificação versionada de algoritmo nos dados e protocolos. Não significa deixar o chamador negociar algoritmos fracos.
-- **Ameaça quântica.** Computador quântico suficientemente grande quebra RSA, DH e curvas elípticas (afeta troca de chaves e assinaturas). Afeta pouco criptografia simétrica e resumos (dobrar o tamanho de chave simétrica cobre). Risco imediato: "coletar agora, decifrar depois" sobre tráfego de longa vida. Troca de chaves híbrida (clássica + pós-quântica) já é implantada em larga escala. Assinaturas e certificados pós-quânticos ainda estão em fase inicial de implantação.
+- **Ameaça quântica.** Computador quântico suficientemente grande quebra RSA, DH e curvas elípticas (afeta troca de chaves e assinaturas). Afeta pouco criptografia simétrica e resumos (dobrar o tamanho de chave simétrica cobre). Risco imediato: "coletar agora, decifrar depois" sobre tráfego de longa vida. Troca de chaves híbrida (clássica + pós-quântica) já é implantada em larga escala. Para assinaturas, os algoritmos têm padrão desde 2024 e o formato de certificado desde 2025; falta sobretudo suporte nos clientes. O prazo que importa é quanto tempo a chave pública escolhida hoje continuará sendo aceita: dias em um certificado de servidor, décadas em uma raiz de confiança gravada em dispositivo.
 
 **Fora de escopo, com ponteiros.** Ciclo de vida, rotação, custódia e hierarquia de chaves: [09-gestao-de-chaves-criptograficas](./09-gestao-de-chaves-criptograficas.md). Armazenamento e injeção de segredos: [10-gestao-de-segredos](./10-gestao-de-segredos.md). Criptografia em repouso no banco: [12-seguranca-da-camada-de-dados](./12-seguranca-da-camada-de-dados.md). Armazenamento de senhas e formato de tokens de autenticação: ver [identidade-e-acesso](../identidade-e-acesso/).
 
@@ -89,9 +89,9 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 **Dados em trânsito**
 
 31. **DEVE** proteger todo tráfego, interno e externo, com canal autenticado e cifrado: TLS 1.3 por padrão, TLS 1.2 só por compatibilidade, nada abaixo. Porque: redes internas não são confiáveis (princípio de [01-principios-de-design-seguro](./01-principios-de-design-seguro.md)).
-32. **DEVE** deixar o cliente validar o certificado do servidor: cadeia até âncora confiável, validade, nome pretendido (SAN, e não só CN), finalidade e revogação. **NUNCA** desligar a verificação "para funcionar em teste ou desenvolvimento". Porque: sem validação o canal é cifrado para o atacante.
+32. **DEVE** deixar o cliente validar o certificado do servidor: cadeia até âncora confiável, validade, nome pretendido (SAN, e não só CN) e finalidade, além da revogação onde o cliente a consulta de forma confiável. Onde não consulta, ou onde a consulta falha aberta, a defesa é certificado de vida curta mais a possibilidade de trocar a âncora. **NUNCA** desligar a verificação "para funcionar em teste ou desenvolvimento". Porque: sem validação o canal é cifrado para o atacante.
 33. **DEVE** usar suítes AEAD com troca efêmera, desabilitar compressão, renegociação insegura, transporte por chave RSA estática, suítes nulas, anônimas, de exportação e CBC. Porque: cada item tem ataque documentado, e TLS 1.3 já os removeu.
-34. **DEVE** manter a renovação de certificados automatizada e com validade curta, e monitorar expiração. Porque: expiração é a principal causa de indisponibilidade por criptografia.
+34. **DEVE** manter a renovação de certificados automatizada e com validade curta, monitorar expiração e ensaiar a troca de autoridade emissora. Porque: certificado expirado derruba o serviço, e o teto de validade dos certificados públicos de servidor está em queda: 200 dias desde 15/03/2026, 100 dias a partir de 15/03/2027 e 47 dias a partir de 15/03/2029, prazos em que renovar à mão deixa de ser viável.
 35. **DEVE** habilitar política de transporte estrito (HSTS) em origens web e recusar, em APIs, requisições em texto claro em vez de redirecioná-las. Porque: o redirecionamento deixa a primeira requisição exposta. Detalhes de navegador em [05-seguranca-no-navegador](./05-seguranca-no-navegador.md).
 36. **DEVERIA** manter dados enviados antes do fim do handshake (0-RTT/early data) desabilitados, ou limitados a requisições idempotentes e sem efeito colateral. Porque: não há garantia de não repetição entre conexões.
 37. **DEVE** restringir quais autoridades podem emitir certificados do domínio (registro de autorização de emissão) e usar certificado curinga somente onde necessário, nunca compartilhado entre níveis de confiança diferentes. Porque: chave de curinga vazada permite personificar todo o domínio.
@@ -105,8 +105,8 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 42. **DEVE** aceitar um conjunto fechado e curto de algoritmos, escolhido pelo emissor, e **EVITAR** deixar o remetente ou o dado escolherem livremente (negociação aberta ou campo "alg" confiável). Porque: negociação aberta abre ataques de rebaixamento e de confusão de algoritmo.
 43. **DEVE** manter um inventário de onde cada primitiva é usada (serviço, versão, finalidade, vida útil do dado) e um plano de retirada para cada uma. Porque: não se troca o que não se localiza.
 44. **DEVE** encapsular chamadas criptográficas atrás de uma interface própria e pequena (cifrar, decifrar, assinar, verificar, derivar), com testes de vetor conhecido e suporte a leitura de formatos antigos e escrita no formato novo. Porque: a troca fica local.
-45. **DEVERIA** planejar a migração pós-quântica começando pela troca de chaves de tráfego com dados de longa confidencialidade (híbrida: clássica + pós-quântica), pelo suporte a certificados e cadeias maiores e por automação de emissão, e deixar assinaturas pós-quânticas para quando houver padrão de certificado e suporte de clientes. Porque: o risco de "coletar agora, decifrar depois" já é real, o de forjar assinaturas só existe quando o computador existir.
-46. **EVITAR** substituir algoritmo clássico por pós-quântico isolado, sem híbrido, em produção. Porque: os esquemas novos têm menos histórico de análise e de implementação.
+45. **DEVERIA** planejar a migração pós-quântica por caso: (i) tráfego com dados de longa confidencialidade: troca de chaves híbrida (clássica + pós-quântica) já; (ii) assinatura de vida curta e trocável, como certificado de servidor: esperar o suporte dos clientes, com a emissão automatizada e cadeias maiores já testadas; (iii) assinatura que precisa valer por décadas, ou raiz de confiança que não se troca em campo (firmware, inicialização verificada): adotar já assinatura dupla ou, quando o verificador não comportar duas, esquema pós-quântico padronizado. Porque: "coletar agora, decifrar depois" já é risco real; forjar assinatura depende de o computador existir, mas a chave do caso (iii) ainda estará em uso quando ele existir.
+46. **EVITAR** substituir algoritmo clássico por pós-quântico isolado, sem híbrido ou assinatura dupla, em produção, salvo no caso (iii) da regra 45 quando o verificador não comportar os dois. Porque: os esquemas novos têm menos histórico de análise e de implementação.
 
 **Implementação**
 
@@ -132,7 +132,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 | Serviço a serviço, sensível | mTLS ou identidade de carga de trabalho, certificados curtos com rotação automática | Token assinado de curta duração sobre TLS comum, se mTLS é inviável |
 | Cliente legado só fala protocolo antigo | Endpoint isolado sem acesso a dados sensíveis e prazo de retirada | Nunca baixar o padrão do endpoint principal |
 | Dado precisa permanecer confidencial por muitos anos | Troca de chaves híbrida pós-quântica no canal e AEAD de 256 bits | Planejar retirada por inventário |
-| Precisa assinar com validade de décadas | Assinatura com identificação de algoritmo e plano de reassinatura ou carimbo de tempo | Reavaliar quando houver padrão pós-quântico de certificado |
+| Precisa assinar com validade de décadas, ou gravar raiz de confiança que não se troca em campo | Assinatura dupla (clássica + pós-quântica padronizada), com identificação de algoritmo, carimbo de tempo e plano de reassinatura | Assinatura de vida curta e trocável: clássica, com agilidade pronta para migrar (regra 45) |
 | Conformidade exige algoritmo específico | Usar o permitido por regulamento, atrás da interface própria | Manter configuração por política, não por código |
 
 > Nota (posição minoritária): a preferência por AES-GCM versus ChaCha20-Poly1305 versus construções de nonce estendido varia. Um guia de práticas recomenda nonce estendido aleatório e considera AES-GCM "marginal" com nonces aleatórios. Um guia de armazenamento criptográfico e a especificação de AEAD listam GCM/CCM como primeira escolha, com condição de unicidade garantida. Adote o que a biblioteca da plataforma oferece como padrão seguro e aplique as regras 10 a 13.
@@ -232,11 +232,20 @@ Verificação de MAC de webhook com tempo constante.
 
 ```text
 function verificar_webhook(segredo, corpo_bruto, tag_recebida, timestamp):
-    se abs(agora() - timestamp) > JANELA: rejeitar("fora_da_janela")   # anti-repeticao
     esperado = MAC(segredo, serializar_canonico(timestamp, corpo_bruto))
     se nao comparar_tempo_constante(esperado, tag_recebida): rejeitar("invalido")
-    aceitar()
+    se abs(agora() - timestamp) > JANELA: rejeitar("fora_da_janela")   # so limita por quanto tempo da para repetir
+    evento = interpretar(corpo_bruto)                    # o id vem do corpo que o MAC cobre, nunca de cabecalho solto
+    se evento.id ausente: rejeitar("invalido")
+
+    em uma transacao:                                    # erro em qualquer passo desfaz tudo e rejeita; o emissor reenvia
+        expira = maximo(timestamp + JANELA, agora() + PRAZO_DE_REENVIO_DO_EMISSOR) + folga
+        se nao inserir_unico(emissor, evento.id, expira): retornar sucesso   # repeticao: sem novo efeito
+        aplicar_efeito(evento)                           # ou gravar na fila de saida da mesma base
+    retornar sucesso
 ```
+
+A unicidade vem do identificador do evento, não da janela. O desenho completo está em [consumidores idempotentes e deduplicação](../mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao.md).
 
 Cliente de serviço com validação completa e identidade mútua.
 
@@ -275,4 +284,7 @@ canal = abrir_canal_seguro(
 - OWASP, *Cryptographic Storage Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html — embasa: AEAD, unicidade de IV, CSPRNG, cifragem híbrida, tamanhos mínimos, agilidade, pós-quântico e inventário.
 - OWASP, *Transport Layer Security Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html — embasa: versões e suítes, certificados e curingas, autorização de emissão, HSTS, 0-RTT, autenticação mútua, fixação.
 - NIST, *What Is Post-Quantum Cryptography?* — https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography — embasa: padrões publicados em 2024, "coletar agora, decifrar depois", prazos longos de migração, inventário.
+- NIST, *IR 8547: Transition to Post-Quantum Cryptography Standards* (final, outubro de 2026) — https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf — embasa: assinaturas e trocas de chave clássicas depreciadas após 2030 e proibidas nos padrões do órgão após 2035, assinatura dupla e troca híbrida como medidas de transição (regras 45 e 46).
+- IETF, *RFC 9881: Algorithm Identifiers for ML-DSA in X.509* — https://www.rfc-editor.org/info/rfc9881 — embasa: padrão de certificado com assinatura pós-quântica, de outubro de 2025.
+- CA/Browser Forum, *Baseline Requirements for TLS Server Certificates*, seção 6.3.2 — https://github.com/cabforum/servercert/blob/main/docs/BR.md — embasa: teto de validade de 200, 100 e 47 dias e as datas de cada etapa (regra 34).
 - BearSSL, *Constant-Time Crypto* — https://www.bearssl.org/constanttime.html — embasa: por que tempo constante importa, operações inseguras sobre segredos, comparação sem saída antecipada.

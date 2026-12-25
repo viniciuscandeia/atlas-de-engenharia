@@ -1,6 +1,6 @@
 ---
 assunto: seguranca-por-design
-topico: 06-ssrf-e-controle-de-saida
+topico: ssrf-e-controle-de-saida
 resumo: "Como impedir que o servidor seja usado como ponte para redes internas e serviços de metadados: destino fixo, resolução e conexão ao mesmo endereço validado, proxy de saída dedicado e tráfego de saída negado por padrão."
 quando_ler: "ao projetar qualquer funcionalidade em que o servidor busca uma URL ou host informado pelo usuário (pré-visualização de links, importação por URL, chamadas de retorno, imagens remotas, feeds), ao desenhar a política de saída de rede, ou ao revisar um cliente HTTP do servidor"
 relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-por-design/02-modelagem-de-ameacas, seguranca-por-design/03-owasp-top-ten-e-catalogos-de-riscos, seguranca-por-design/04-validacao-como-defesa-e-injecao, seguranca-por-design/05-seguranca-no-navegador, seguranca-por-design/07-seguranca-de-uploads, seguranca-por-design/11-menor-privilegio-e-isolamento, seguranca-por-design/16-trilha-de-auditoria-e-deteccao, apis-e-contratos, infraestrutura-e-runtime, integracao-e-legado]
@@ -49,7 +49,7 @@ Conclusão de modelo mental: a única decisão confiável é tomada sobre o **en
 5. **DEVE** desabilitar o seguimento automático de redirecionamentos no cliente HTTP do servidor. Se o produto exigir, seguir manualmente, com limite pequeno de saltos, aplicando a política completa (esquema, porta, resolução, IP) a cada salto. Porque: redirecionamento ignora a validação feita sobre a URL inicial.
 6. **DEVE** resolver o nome uma única vez, validar **todos** os endereços retornados, e conectar apenas a endereço validado (fixar o endereço), mantendo o nome original para o cabeçalho de host, indicação de nome no TLS e verificação do certificado. Rejeitar a requisição se qualquer resposta for proibida. Porque: elimina a religação de DNS e a janela entre checagem e uso.
 7. **DEVE** aplicar a checagem de IP no momento da conexão (gancho do conector/dialer após a resolução, ou proxy que resolve), não em uma pré-checagem separada. Aplicar a mesma política a novas tentativas, endereços de reserva e conexões subsequentes. Porque: pré-checagem separada reintroduz o TOCTOU.
-8. **DEVE** bloquear, na checagem de IP, ao menos: loopback, não especificado, faixas privadas, link-local (inclui metadados e credenciais de contêiner), multicast, ULA, IPv4 mapeado em IPv6 e prefixos de tradução NAT64, após normalizar para a forma canônica (IPv4 embutido extraído). Comparar o valor **analisado**, nunca a string de entrada. Porque: formas alternativas e embutidas representam o mesmo endereço proibido.
+8. **DEVE** conectar, na checagem de IP, só a endereço de unicast global e recusar o resto. A ordem importa: (i) extrair o IPv4 embutido em endereço mapeado ou de tradução NAT64 e checar esse IPv4; (ii) recusar o que o registro oficial de endereços de uso especial não marcar como globalmente alcançável: loopback, não especificado, privadas, link-local, ULA, espaço compartilhado `100.64.0.0/10`, documentação, testes, reservadas e túneis de transição; (iii) recusar multicast, que fica fora desse registro. Comparar o valor **analisado**, nunca a string de entrada, e conferir o endereço de metadados do provedor em uso, que nem sempre é link-local. Porque: formas embutidas representam o mesmo endereço proibido (o prefixo público de tradução consta como alcançável no registro), e lista de faixas escrita de memória esquece alguma.
 9. **DEVE** usar um único analisador de URL na aplicação: analisar uma vez, extrair componentes e passar adiante os componentes, não a string. Rejeitar a URL se componentes divergirem entre analisadores em uso. Porque: a divergência entre analisador e cliente é a raiz dos desvios por sintaxe.
 10. **DEVE** rejeitar CR, LF e caracteres de controle em qualquer parte que componha a requisição. Porque: impede injeção de protocolo e de cabeçalhos.
 11. **DEVE** operar saída de rede **negada por padrão** para cargas que processam entrada do usuário, liberando explicitamente destinos e portas. Porque: bloqueia a exploração mesmo com bug na aplicação.
@@ -105,7 +105,7 @@ Conclusão de modelo mental: a única decisão confiável é tomada sobre o **en
 - [ ] O cliente HTTP do servidor segue redirecionamentos? Se sim, cada salto passa pela política completa?
 - [ ] A validação e a conexão usam o mesmo analisador de URL e o mesmo endereço resolvido?
 - [ ] A checagem de IP roda no momento da conexão e cobre todos os endereços retornados (IPv4 e IPv6)?
-- [ ] Endereços IPv4 mapeados em IPv6, NAT64, formas numéricas alternativas e `localhost` estão cobertos por testes?
+- [ ] Endereços IPv4 mapeados em IPv6, NAT64, formas numéricas alternativas, `localhost` e faixas de uso especial, inclusive `100.64.0.0/10`, estão cobertos por testes?
 - [ ] Esquemas e portas estão em lista de permissão?
 - [ ] O componente que busca URLs arbitrárias tem rota para redes internas, para o serviço de metadados ou credenciais de plataforma? Deve responder "não".
 - [ ] A saída de rede do componente é negada por padrão? Existe teste automatizado que tenta alcançar um destino interno e um destino fora da lista e falha?
@@ -122,7 +122,7 @@ Conclusão de modelo mental: a única decisão confiável é tomada sobre o **en
 | Função `validarUrl` com regex e lista de nomes proibidos (`localhost`, `127.0.0.1`) | Lista de permissão; analisar com biblioteca; validar o IP resolvido; negar por rede |
 | Valida o host resolvendo o nome e depois chama o cliente HTTP com a URL original | Conectar ao IP validado (fixação) ou checar no conector após a resolução |
 | Cliente HTTP com redirecionamento automático, ligado a entrada do usuário | Desligar; seguir manualmente reaplicando a política |
-| Bloqueia só `127.0.0.1` e a faixa privada mais comum | Cobrir loopback, privadas, link-local, multicast, ULA, mapeado e NAT64, após normalizar |
+| Bloqueia só `127.0.0.1` e a faixa privada mais comum | Aceitar só unicast global, pelo registro de endereços de uso especial, depois de extrair o IPv4 embutido (regra 8) |
 | Compara a string de entrada com a lista de bloqueio | Comparar o IP analisado e normalizado |
 | Permite qualquer esquema aceito pela biblioteca | Lista de permissão com HTTP e HTTPS |
 | Domínio permitido por `termina com` ou `contém` | Comparar host analisado por igualdade exata (ou sufixo com ponto, e só em listas controladas) |
@@ -149,11 +149,16 @@ CONSTANTES
   TEMPO_TOTAL         = 5s
   MAX_CORPO           = 1 MiB
 
-FAIXAS_PROIBIDAS = [
-  loopback, nao_especificado, privadas_rfc1918, ula,
-  link_local (inclui metadados), multicast,
-  ipv4_mapeado_em_ipv6, prefixos_nat64, documentacao, reservadas
-]
+REGISTRO_USO_ESPECIAL = copia versionada do registro oficial (IPv4 e IPv6), atualizada por tarefa
+METADADOS             = enderecos de metadados do provedor em uso
+
+funcao destino_publico(ip):                                // erro ou forma desconhecida => falso
+  se ip e' IPv4 mapeado ou esta em prefixo NAT64 (o publico ou o da propria rede):
+    ip = ipv4_embutido(ip)                                 // antes do registro: o prefixo publico consta como alcancavel
+  se ip em METADADOS ou ip e' multicast: retornar falso
+  bloco = bloco mais especifico de REGISTRO_USO_ESPECIAL que contem ip
+  se bloco existe: retornar bloco.globalmente_alcancavel == "sim"   // "nao" e "nao se aplica" recusam
+  retornar ip e' unicast global
 
 funcao buscar(entrada_usuario, politica_destinos):
   partes = analisar_url_uma_vez(entrada_usuario)          // um único analisador
@@ -167,8 +172,7 @@ funcao buscar(entrada_usuario, politica_destinos):
     enderecos = resolver(partes.host)                      // uma resolução por salto
     se enderecos vazio: rejeitar
     para cada ip em enderecos:
-      ip = normalizar(ip)                                  // extrai IPv4 embutido
-      se ip em FAIXAS_PROIBIDAS: rejeitar toda a requisição
+      se nao destino_publico(ip): rejeitar toda a requisição
 
     conexao = conectar(ip = enderecos[0], porta = partes.porta,
                        nome_para_tls_e_host = partes.host) // conecta ao IP validado
@@ -176,7 +180,7 @@ funcao buscar(entrada_usuario, politica_destinos):
 
     se resp.status e' redirecionamento:
       partes = analisar_url_uma_vez(resp.cabecalho_local, base = partes)
-      repetir as checagens de esquema, porta e politica_destinos
+      repetir todas as checagens feitas antes do laço
       continuar
     retornar extrair_campos_tipados(resp)                  // nunca o corpo cru
 
@@ -208,7 +212,8 @@ proxy-de-saida:
 Teste de regressão (esperado: todos falham com recusa):
 
 ```
-para alvo em [loopback, privado, link_local_metadados, ipv4_mapeado_de_privado,
+para alvo em [loopback, privado, link_local_metadados, espaco_compartilhado_100_64, metadados_do_provedor,
+              multicast, ipv4_mapeado_de_privado, nat64_de_privado,
               dominio_do_atacante_que_resolve_para_interno,
               redirecionamento_para_interno, esquema_nao_http, porta_nao_permitida]:
   resultado = buscar(alvo)
@@ -233,6 +238,8 @@ para alvo em [loopback, privado, link_local_metadados, ipv4_mapeado_de_privado,
 
 **Sites/guias de referência**
 
+- IANA, registros de endereços de uso especial — https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml e https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml — embasa: coluna "Globally Reachable", `100.64.0.0/10` como não alcançável, prefixo `64:ff9b::/96` como alcançável (regra 8).
+- Alibaba Cloud, *View instance metadata* — https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata — embasa: serviço de metadados em `100.100.100.200`, dentro do espaço compartilhado e fora do link-local (regra 8).
 - OWASP, *Server-Side Request Forgery Prevention Cheat Sheet* — https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html — embasa: dois casos (lista de permissão possível ou não), camadas de aplicação e rede, IPs normalizados (mapeado, NAT64), fixação de DNS, redirecionamentos, esquemas, metadados em nuvem, faixas a bloquear.
 - OWASP Top 10:2021, A10 Server-Side Request Forgery — https://top10.owasp.org/2021/A10_2021-Server-Side_Request_Forgery_%28SSRF%29 — embasa: prevenção em rede (isolar a busca, negado por padrão, registrar), em aplicação (lista de permissão, desabilitar redirecionamento, consistência de resolução) e cenários de ataque.
 - PortSwigger Web Security Academy, *Server-side request forgery (SSRF)* — https://portswigger.net/web-security/ssrf — embasa: ataques ao próprio servidor e a retaguarda, contornos de lista de bloqueio e de permissão, redirecionamento aberto, superfície escondida.

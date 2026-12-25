@@ -43,7 +43,7 @@ O estudo empírico de ataques reais (centenas de pacotes maliciosos em registros
 
 **Proveniência** é um registro verificável de como um artefato foi construído: identificadores das saídas (hash), entradas (commit de origem, dependências, ferramentas), comando e parâmetros de construção, ambiente e entidade que executou. Só tem valor se for **autêntica** (assinada por identidade conhecida), **vinculada ao artefato** (o hash confere) e **verificada contra expectativas** (origem canônica, esteira oficial, parâmetros esperados). Proveniência não assinada ou nunca verificada é só documentação.
 
-**Níveis de garantia de construção.** Modelo de referência com quatro níveis:
+**Níveis de garantia.** O modelo de referência tem duas trilhas independentes. A de construção tem quatro níveis:
 
 | Nível | Exigência | Protege contra |
 |---|---|---|
@@ -53,6 +53,8 @@ O estudo empírico de ataques reais (centenas de pacotes maliciosos em registros
 | L3 | Plataforma endurecida: execuções isoladas entre si, material de assinatura inacessível aos passos definidos pelo projeto | Adulteração durante a construção, inclusive por insiders, credenciais comprometidas ou outros inquilinos |
 
 O nível do artefato é determinado pela identidade da plataforma de construção que o produziu, e não por declaração do próprio artefato.
+
+A trilha de fonte mede como cada revisão do código foi produzida: código versionado (L1), histórico protegido e com proveniência (L2), controles técnicos contínuos nos ramos protegidos (L3) e revisão por duas pessoas (L4). As regras 49 a 52 são os controles dessa trilha.
 
 **Construção hermética, reprodutível e verificável** são propriedades distintas:
 
@@ -80,10 +82,10 @@ O nível do artefato é determinado pela identidade da plataforma de construçã
 6. **DEVE** instalar a partir do arquivo de travamento de forma estrita: falhar se ele divergir do manifesto, nunca resolver de novo em construção de release. Porque: resolução livre reintroduz a flutuação que o travamento eliminou.
 7. **DEVE** consumir dependências por um repositório de pacotes interno controlado (proxy ou espelho), com regras explícitas por origem: nomes internos só resolvem no repositório interno, e o repositório interno nunca recorre ao público para nomes que reivindica. Porque: previne confusão de dependências, em que um nome interno é satisfeito por um pacote público de versão maior.
 8. **DEVE** reservar, nos registros públicos, os nomes dos pacotes internos que poderiam colidir, ou usar espaço de nomes controlado pela organização. Porque: remove o espaço para o atacante registrar o nome primeiro.
-9. **DEVE** conferir nomes de pacotes novos (grafia exata, publicador, idade, uso) antes de adicioná-los e revisar o diff do arquivo de travamento em todo pedido de mudança. Porque: nomes parecidos e dependências transitivas novas são o vetor mais barato do atacante.
+9. **DEVE** conferir nomes de pacotes novos (grafia exata, publicador, idade, uso) antes de adicioná-los e verificar o diff do arquivo de travamento em todo pedido de mudança. A verificação pode ser automática, sem revisão humana, só quando a mudança cumpre todas as condições de aceitação automática da regra 10 de [ciclo de vida e atualização de dependências](../decisoes-e-documentacao/15-ciclo-de-vida-e-atualizacao-de-dependencias.md): entre elas, o diff traz apenas a versão proposta, sem transitiva nova ou alterada nem troca de origem, a quarentena foi cumprida e os testes que cobrem o uso passaram. Fora disso, ou se a verificação falhar, a revisão é humana. Porque: nomes parecidos e dependências transitivas novas são o vetor mais barato do atacante, e o que muda na trava (nome, versão, origem, hash) uma máquina confere melhor que uma pessoa.
 10. **DEVERIA** desabilitar a execução automática de scripts de instalação de dependências, ou executá-la só em ambiente sem credenciais e sem rede de saída além do repositório interno. Porque: o gatilho de instalação é um ponto de execução por onde passa boa parte dos pacotes maliciosos conhecidos.
-11. **DEVERIA** impor uma quarentena de idade mínima para versões novas de dependências (por exemplo, dias) antes de serem aceitas, exceto correções de segurança. Porque: pacotes comprometidos costumam ser detectados e retirados em horas ou dias; esperar elimina a maior parte da exposição.
-12. **DEVE** atualizar dependências por um processo contínuo e automatizado (pedidos de mudança gerados por ferramenta), com revisão do diff entre versões, execução da suíte de testes e correção de segurança sem adiamento. Porque: atualização esquecida é a falha mais cara e comum (vulnerabilidade conhecida e não corrigida); atualização cega é o vetor do comprometimento de mantenedor.
+11. **DEVERIA** impor uma quarentena de idade mínima para versões novas de dependências, diretas e transitivas, com prazo definido na política do repositório e dispensa só para correção de segurança com aviso publicado. Imponha-a na resolução (gerenciador de pacotes ou repositório interno), não só na ferramenta que propõe a atualização. Porque: a espera dá tempo de a versão comprometida ser detectada e retirada; a instalação manual contorna um controle que só existe no robô, e "é correção de segurança" sem aviso é alegação do próprio pacote. Nenhuma das normas consultadas fixa o prazo; as Referências trazem valores padrão de ferramentas, só como comparação.
+12. **DEVE** atualizar dependências por um processo contínuo e automatizado (pedidos de mudança gerados por ferramenta), com verificação da trava (regra 9), execução da suíte de testes, revisão do código que mudou entre versões nas dependências de maior risco (regra 14) e correção de segurança sem adiamento. Porque: atualização esquecida é a falha mais cara e comum (vulnerabilidade conhecida e não corrigida); atualização cega é o vetor do comprometimento de mantenedor.
 13. **DEVERIA** monitorar continuamente: novas dependências transitivas, dependências sem uso, projetos abandonados e mudança de mantenedor, e reavaliar periodicamente se o pacote ainda se justifica. Porque: o risco muda depois da adoção.
 14. **DEVE** tratar código de terceiros de alta criticidade conforme a confiança no fornecedor: com confiança total, como código próprio; com menos confiança ou sem revisão no projeto de origem, manter cópia interna e revisar patches do upstream. Porque: o nível de revisão deve ser proporcional à confiança.
 15. **DEVERIA** executar com isolamento (processo separado, sandbox, privilégios mínimos) a dependência que faz trabalho arriscado, como interpretar formatos complexos ou entrada não confiável. Porque: contém o efeito de uma falha ou comprometimento; ver [menor privilégio e isolamento](./11-menor-privilegio-e-isolamento.md).
@@ -112,7 +114,7 @@ O nível do artefato é determinado pela identidade da plataforma de construçã
 29. **DEVE** definir prazos de correção por classe de prioridade (por exemplo, em catálogo de exploração ativa e exposto: horas ou dias; demais críticos: dias; restante: ciclo normal) e medir o cumprimento. Porque: sem prazo e medida o alerta vira ruído.
 30. **DEVERIA** reduzir o ruído com análise de alcance (a função vulnerável é chamada?), com declarações de explorabilidade justificadas e com expirar exceções (aceitação de risco com dono, motivo e data de revisão). Porque: alertas irrelevantes ensinam a equipe a ignorar os relevantes.
 31. **DEVE** preferir corrigir pela atualização; quando não houver correção, mitigar (desabilitar o recurso afetado, regra de borda, isolamento), substituir o componente ou remover a dependência. Porque: aceitar sem mitigação deixa a janela aberta.
-32. **EVITAR** bloquear toda construção por qualquer alerta. Bloquear por regra clara de alta prioridade (exploração ativa, alcançável, sem exceção válida) e monitorar o resto. Porque: bloqueio indiscriminado leva a desativar o controle.
+32. **EVITAR** bloquear toda construção por qualquer alerta. Bloquear por regra clara de alta prioridade (exploração ativa, sem exceção válida, com alcance desconhecido contado como alcançável) e monitorar o resto. Porque: bloqueio indiscriminado leva a desativar o controle.
 
 Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabilidades e resposta a incidentes](./17-gestao-de-vulnerabilidades-e-resposta-a-incidentes.md).
 
@@ -140,8 +142,8 @@ Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabil
 
 ### Fonte e revisão
 
-49. **DEVE** exigir revisão por pelo menos uma pessoa que não seja a autora para toda mudança em código, em configuração e na definição da esteira, aceitando mudanças no ramo de release só pelo sistema de revisão (sem envio direto). Porque: sem revisão obrigatória, o atacante também escolhe não ter revisão.
-50. **DEVE** garantir que o revisor entenda a mudança; mudanças grandes ou opacas (binários, código gerado, arquivos de travamento) exigem verificação específica. Porque: revisão que degenera em aprovação automática dá falsa sensação de controle.
+49. **DEVE** exigir revisão por pelo menos uma pessoa que não seja a autora para toda mudança em código, em configuração e na definição da esteira, aceitando mudanças no ramo de release só pelo sistema de revisão (sem envio direto). Única exceção: atualização de dependência gerada por automação que cumpra a regra 9; aí a política de aceitação automática, ela própria revisada por outra pessoa, faz o papel do segundo par de olhos. Porque: sem revisão obrigatória, o atacante também escolhe não ter revisão.
+50. **DEVE** garantir que o revisor entenda a mudança; mudanças grandes ou opacas (binários, código gerado, arquivos de travamento) exigem verificação específica, que no arquivo de travamento pode ser automática (regra 9). Porque: revisão que degenera em aprovação automática dá falsa sensação de controle.
 51. **DEVE** proteger o ramo principal e os de release: bloquear reescrita de histórico e exclusão, exigir verificações de estado, impedir que o autor aprove a própria mudança e que administradores contornem sem registro. Porque: o repositório é o primeiro elo e a fonte da proveniência.
 52. **DEVERIA** exigir commits assinados por identidade verificada e autenticação resistente a phishing, com segundo fator forte, para contas com poder de escrita e para mantenedores de pacotes publicados. Porque: conta de mantenedor tomada é o vetor de comprometimento mais produtivo.
 53. **DEVERIA** limitar quem pode publicar pacotes e exigir mais de uma pessoa ou publicação automatizada pela esteira, com credenciais de curta duração. Porque: uma credencial de publicação de longa duração é um ponto único de falha.
@@ -178,7 +180,7 @@ Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabil
 |---|---|---|
 | Vai adicionar uma dependência | Avaliar (manutenção, mantenedores, histórico, transitivas, licença), fixar versão e hash, abstrair atrás de interface | Se a necessidade é pequena e estável, copiar o trecho ou escrever |
 | Dependência tem nome interno possível de colidir com o público | Roteamento por origem no repositório interno e reserva do nome | Não consumir direto do registro público |
-| Dependência com versão nova fora de correção de segurança | Esperar a quarentena e revisar o diff | Antecipar só se a correção for de segurança de alta prioridade |
+| Dependência com versão nova fora de correção de segurança | Esperar a quarentena e verificar a trava; aceitar sem humano só com todas as condições da regra 9 | Antecipar só se for correção de segurança com aviso publicado |
 | Alerta de vulnerabilidade em componente | Priorizar por exploração ativa, probabilidade, alcance e exposição | Se baixo e não alcançável, registrar com declaração de explorabilidade e revisar na cadência normal |
 | Vulnerabilidade sem correção disponível | Mitigar (desabilitar recurso, isolamento, regra de borda) com prazo de revisão | Substituir ou remover o componente |
 | Vulnerabilidade presente em catálogo de exploração ativa e componente exposto | Corrigir ou mitigar em horas ou dias, com exceção só com justificativa | — |
@@ -198,7 +200,7 @@ Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabil
 
 > Nota (posição minoritária): alguns defendem fixar versões sem automatizar atualizações, para evitar mudanças inesperadas. A posição dominante é fixar e atualizar de modo contínuo e revisado: fixar sem atualizar apenas congela vulnerabilidades conhecidas.
 
-> Nota (limite do modelo): as especificações de referência de proveniência ainda tratam apenas de forma limitada a ameaça de fonte (autor com acesso legítimo, repositório comprometido) e de dependências de execução; esses riscos pedem controles complementares (revisão, proteção de conta, verificação recursiva em melhor esforço) e não são cobertos só por subir de nível de construção.
+> Nota (limite do modelo): a especificação de referência cobre construção e fonte. A trilha de fonte só mitiga ameaças de fonte quando o consumidor verifica a origem contra expectativas, e não cobre a exploração da própria plataforma de código. Nomes parecidos e ameaças de dependência ficam fora do modelo: pedem os controles das regras 1 a 16 e a verificação da regra 38, e subir de nível não os resolve.
 
 ## Checklist
 
@@ -221,7 +223,7 @@ Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabil
 
 - [ ] Toda dependência (direta e transitiva) está fixada, com hash verificado, e a instalação falha se o arquivo de travamento divergir do manifesto.
 - [ ] Nenhuma referência flutuante (faixa aberta, "mais recente", etiqueta mutável) em dependência, imagem, ferramenta ou componente de esteira.
-- [ ] Diff do arquivo de travamento foi revisado; novas transitivas e nomes novos foram conferidos.
+- [ ] Diff do arquivo de travamento foi verificado, por automação que cumpre a regra 9 ou por pessoa; transitivas e nomes novos passaram por pessoa.
 - [ ] Nomes internos não resolvem no registro público.
 - [ ] Scripts de instalação de dependências não rodam com credenciais.
 - [ ] O inventário é gerado da construção real, por artefato, com identificador estável, e está consultável.
@@ -243,7 +245,7 @@ Fluxo de resposta a incidente de componente comprometido: [gestão de vulnerabil
 | Construção de release resolve dependências "do zero" | Instalar apenas pelo arquivo de travamento, de espelho interno |
 | Nome de pacote interno não está reservado nem roteado por origem | Reservar o nome e rotear por origem no repositório interno |
 | Dependência adicionada sem exame (copiada de tutorial) | Critérios de adoção, revisão no pedido de mudança, preferir copiar trecho pequeno |
-| Atualização automática que mescla sem teste ou revisão | Atualização por pedido de mudança com testes, revisão do diff e quarentena |
+| Atualização automática que mescla sem teste nem verificação da trava | Atualização por pedido de mudança com testes, trava verificada (regra 9) e quarentena; revisão humana quando faltar uma condição |
 | Dependências nunca atualizadas "para não quebrar" | Atualização contínua e pequena; correção de segurança com prazo |
 | Instalação com scripts rodando com segredos disponíveis | Instalar sem credenciais, ou desabilitar scripts de instalação |
 | Imagem base referenciada por etiqueta mutável | Fixar por hash, espelhar e reconstruir em cadência |
@@ -280,42 +282,73 @@ POLITICA producao:
   idade_maxima_proveniencia = 90 dias
   varredura_maxima        = 7 dias
 
-funcao admitir(artefato, proveniencia_anexa):
-  # 1. autenticidade
-  se nao assinatura_valida(proveniencia_anexa, assinantes_aceitos):
-    negar("proveniencia sem assinatura de assinante aceito")
+# Chamado a cada criacao de instancia: versao nova, reinicio, escalonamento, troca de no.
+funcao admitir(artefato, p):                         # p = proveniencia anexa
+  h = hash(artefato); resultado = "admitido"
+  tentar:
+    anterior = decisoes.vigente(h, "producao")       # admitido, revogado, ou emergencia ainda nao vencida
+    se anterior e revogacao:
+      motivo = "versao revogada"
+    senao se anterior existe:
+      motivo = nenhum                                # versao ja admitida: idade nao se reaplica
+      resultado = reinicio_de(anterior)              # nao renova nem promove: emergencia continua com o prazo dela
+    senao:
+      motivo = recusa_de_versao_nova(artefato, h, p)
+  em erro:                                           # base ilegivel, varredor fora, campo ausente
+    motivo = "avaliacao falhou"; alertar(operacao, h)
+  concluir(h, p, motivo, resultado)
+  se permitido: vigiar_em_operacao(artefato)         # falha aqui so alerta, nao recusa
 
-  # 2. aplica-se a este artefato
-  se hash(artefato) != proveniencia_anexa.saidas[0].hash:
-    negar("hash do artefato difere do registrado na proveniencia")
-
+funcao recusa_de_versao_nova(artefato, h, p):        # devolve o motivo da recusa, ou nenhum
+  # 1. autenticidade; 2. aplica-se a este artefato
+  se nao autentica_e_deste_artefato(h, p):
+    retornar "proveniencia sem assinante aceito ou hash fora das saidas registradas"
   # 3. regras
-  p = proveniencia_anexa
   se nivel_de(p.plataforma.id) < nivel_minimo_construcao:
-    negar("plataforma abaixo do nivel exigido")
+    retornar "plataforma abaixo do nivel exigido"
   se p.origem.repositorio != repositorio_canonico:
-    negar("origem nao canonica: " + p.origem.repositorio)
+    retornar "origem nao canonica: " + p.origem.repositorio
   se p.origem.ramo nao em ramos_de_release:
-    negar("construido de ramo nao permitido")
+    retornar "construido de ramo nao permitido"
   se existe campo em p.parametros_externos fora de parametros_esperados:
-    negar("parametro externo inesperado: " + campo)
-  se nao p.revisao_por_pares:
-    negar("commit sem revisao independente")
+    retornar "parametro externo inesperado: " + campo
+  se nao (p.revisao_por_pares ou p.aceitacao_automatica_conforme_regra_9):
+    retornar "commit sem revisao independente"
   se agora - p.data_construcao > idade_maxima_proveniencia:
-    negar("proveniencia antiga demais; reconstrua")
-  se agora - p.ultima_varredura > varredura_maxima:
-    negar("varredura de vulnerabilidades desatualizada")
-  se existe vuln em inventario_de(artefato) com exploracao_ativa e alcancavel e sem excecao_valida:
-    negar("componente vulneravel em exploracao ativa: " + vuln.id)
+    retornar "proveniencia antiga demais; reconstrua"
+  v = varredor.ultima_varredura(h)                   # a varredura e do artefato, nao da proveniencia
+  se agora - v.quando > varredura_maxima:
+    retornar "varredura de vulnerabilidades desatualizada"
+  se existe vuln em v com exploracao_ativa e alcance != "nao_alcancavel" e sem excecao_valida:
+    retornar "componente vulneravel em exploracao ativa: " + vuln.id
+  retornar nenhum
 
-  registrar_decisao(artefato, p, resultado = "admitido")   # log a prova de adulteracao
-  permitir()
+funcao autentica_e_deste_artefato(h, p):
+  retornar assinatura_valida(p, assinantes_aceitos) e h em { s.hash para cada s em p.saidas }
 
-# Caminho de emergencia: separado, com alarme e justificativa obrigatoria.
-funcao admitir_emergencia(artefato, justificativa, aprovador):
-  alarmar("uso de emergencia", artefato, justificativa, aprovador)
-  registrar_decisao(artefato, resultado = "emergencia")
-  permitir()
+funcao concluir(h, p, motivo, resultado):            # registra tambem as recusas, antes de responder
+  gravou = registrar_decisao(h, p, motivo ou resultado)      # log a prova de adulteracao
+  se motivo existe: negar(motivo)
+  se nao gravou: negar("decisao nao registrada")
+  permitir(h)                                        # o ambiente implanta por hash, nao por etiqueta
+
+# Reinicio nao e recusado por varredura vencida ou vulnerabilidade nova: isso vira alerta com dono
+# e prazo (regra 29). Para barrar uma versao ja admitida, registre a revogacao dela.
+funcao vigiar_em_operacao(artefato):
+  enfileirar(verificar_varredura_e_exploracao, artefato)     # assincrono; falha da verificacao tambem alerta
+
+# Caminho de emergencia: dispensa as regras do passo 3, nunca a assinatura e o hash.
+funcao admitir_emergencia(artefato, p, justificativa, solicitante, aprovador):
+  h = hash(artefato)
+  tentar:
+    motivo = nenhum
+    se nao autentica_e_deste_artefato(h, p):              motivo = "artefato sem procedencia"
+    se nao (autenticado(solicitante) e autenticado(aprovador) e pode_aprovar_emergencia(aprovador)
+            e aprovador != solicitante):                  motivo = "falta aprovador distinto e autorizado"
+    se vazia(justificativa):                              motivo = "falta justificativa"
+  em erro: motivo = "avaliacao falhou"
+  alarmar("uso de emergencia", h, justificativa, solicitante, aprovador, motivo)
+  concluir(h, p, motivo, emergencia(expira = agora + prazo_curto, justificativa, solicitante, aprovador))
 ```
 
 Priorização de vulnerabilidades (pseudocódigo):
@@ -327,11 +360,12 @@ funcao prioridade(vuln, componente, artefato):
   senao se vuln.severidade >= critica:          classe = "C"
   senao:                                        classe = "D"
 
-  se nao alcancavel(vuln.funcao, artefato):
-    se classe em {"C","D"}: registrar_declaracao_de_explorabilidade(vuln, justificativa)
-    rebaixar(classe, 1)    # nunca ignora classe A sem excecao expirável
-  se exposto_a_entrada_externa(componente):
-    subir(classe, 1)
+  alcance = analisar_alcance(vuln.funcao, artefato)   # alcancavel | nao_alcancavel | desconhecido (inclui erro)
+  se alcance = "nao_alcancavel" e classe em {"C","D"}:
+    registrar_declaracao_de_explorabilidade(vuln, justificativa)
+    classe = "D"           # A e B nao descem por analise de alcance: so por excecao registrada, com dono e expiracao
+  senao se exposto_a_entrada_externa(componente):
+    classe = uma_acima(classe)                        # teto em A
   retorna classe, prazo_por_classe[classe], dono(componente)
 ```
 
@@ -354,10 +388,14 @@ funcao prioridade(vuln, componente, artefato):
 
 **Sites/guias de referência**
 
-- SLSA, níveis de construção (v1.0) — https://slsa.dev/spec/v1.0/levels — embasa: níveis L0 a L3, requisitos do produtor e da plataforma. A página está marcada como retirada; a versão 1.2 é a atual.
-- SLSA, ameaças (v1.0) — https://slsa.dev/spec/v1.0/threats — embasa: ameaças A a H da fonte ao uso, incluindo typosquatting e limites do modelo.
-- SLSA, formato de proveniência (v1.0) — https://slsa.dev/spec/v1.0/provenance — embasa: campos de proveniência, parâmetros externos × dependências resolvidas, identidade da plataforma como determinante do nível.
-- SLSA, verificação de artefatos (v1.0) — https://slsa.dev/spec/v1.0/verifying-artifacts — embasa: passos de verificação, expectativas por nome de pacote, pontos de verificação, atestados de resumo.
+- SLSA, especificação v1.2 — https://slsa.dev/spec/v1.2/ — embasa: versão aprovada, com as trilhas de construção e de fonte.
+- SLSA v1.2, trilha de construção — https://slsa.dev/spec/v1.2/build-track-basics — embasa: níveis L0 a L3, requisitos do produtor e da plataforma.
+- SLSA v1.2, requisitos da trilha de fonte — https://slsa.dev/spec/v1.2/source-requirements — embasa: níveis L1 a L4 da fonte; seção "Trusted Robot Contributions", em que a organização dispensa da revisão por pessoas as contribuições de robô confiável (regras 9 e 49).
+- SLSA v1.2, ameaças — https://slsa.dev/spec/v1.2/threats — embasa: ameaças da fonte ao uso; nomes parecidos e ameaças de dependência declarados fora do modelo.
+- SLSA v1.2, formato de proveniência — https://slsa.dev/spec/v1.2/build-provenance — embasa: campos de proveniência, parâmetros externos × dependências resolvidas, identidade da plataforma como determinante do nível.
+- pnpm, *minimumReleaseAge* — https://pnpm.io/settings/dependency-resolution — embasa: quarentena imposta pelo gerenciador, inclusive para transitivas; padrão da ferramenta de 1440 minutos; a documentação afirma que a maioria das versões maliciosas sai do registro em até uma hora (regra 11).
+- Renovate, *Minimum Release Age* — https://docs.renovatebot.com/key-concepts/minimum-release-age/ — embasa: quarentena na ferramenta de atualização, com 7 e 14 dias como valores de exemplo, não como recomendação; atualizações de segurança dispensam a espera; orientação de configurar também o gerenciador (regra 11).
+- SLSA v1.2, verificação de artefatos — https://slsa.dev/spec/v1.2/verifying-artifacts — embasa: passos de verificação, expectativas por nome de pacote, pontos de verificação, atestados de resumo.
 - Reproducible Builds, definição — https://reproducible-builds.org/docs/definition/ — embasa: definição de construção reprodutível e comparação por hash.
 - Reproducible Builds, documentação — https://reproducible-builds.org/docs/ — embasa: lista de fontes de não determinismo (datas, fuso, locale, aleatoriedade, caminho, ordem, metadados de compactação).
 - OWASP, Top 10 CI/CD Security Risks — https://owasp.org/www-project-top-10-ci-cd-security-risks/ — embasa: riscos CICD-SEC-1 a 10 (apenas títulos abertos).

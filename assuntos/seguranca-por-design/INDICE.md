@@ -19,7 +19,7 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 7. DEVE restringir saída de rede: não aceitar URL completa, usar lista de permissão de destinos, validar o IP resolvido no conector, tratar redirecionamentos e negar saída por padrão em componente isolado, porque SSRF alcança metadados e serviços internos. Ver [06](06-ssrf-e-controle-de-saida.md).
 8. DEVE tratar upload como entrada hostil: decidir o tipo pelo conteúdo, gerar o nome no servidor, gravar em quarentena fora da raiz servida, varrer e reprocessar em ambiente isolado e servir de origem separada com nosniff, porque nenhuma checagem isolada basta. Ver [07](07-seguranca-de-uploads.md).
 9. DEVE cifrar com AEAD de biblioteca mantida, garantir unicidade de (chave, nonce), usar CSPRNG do sistema, comparar MAC em tempo constante e exigir TLS 1.3 com validação completa; EVITAR inventar algoritmo ou desligar verificação, porque cifra caseira ou sem autenticação quebra em silêncio. Ver [08](08-criptografia-aplicada.md).
-10. DEVE usar cifragem em envelope com versão e identificador de chave em cada dado, rotação sem parada e destruição com janela de espera, porque a chave é o ponto único que protege tudo. Ver [09](09-gestao-de-chaves-criptograficas.md).
+10. DEVE usar cifragem em envelope com versão e identificador de chave em cada dado, rotação sem parada, versão antiga retida enquanto houver cópia de segurança sob ela e destruição com janela de espera, porque a chave é o ponto único que protege tudo. Ver [09](09-gestao-de-chaves-criptograficas.md).
 11. DEVE manter código-fonte publicável sem expor credencial e preferir nenhum segredo (identidade de carga de trabalho), depois credencial efêmera, depois segredo estático em cofre; segredo exposto é segredo comprometido, revogue antes de limpar. Ver [10](10-gestao-de-segredos.md), [17](17-gestao-de-vulnerabilidades-e-resposta-a-incidentes.md).
 12. DEVE dar a cada carga de trabalho identidade própria, credencial temporária e permissão convergente ao uso medido; acesso humano a produção sob demanda, com prazo e aprovação, porque privilégio permanente amplia o raio de impacto. Ver [11](11-menor-privilegio-e-isolamento.md).
 13. DEVE escolher o nível de cifra em repouso pelo atacante (só cifra em nível de aplicação separa o dado do operador do banco), classificar dados antes de protegê-los e dar a cópias, réplicas, logs e ambientes de teste a sensibilidade da origem. Ver [12](12-seguranca-da-camada-de-dados.md), [19](19-privacidade-por-design.md).
@@ -77,14 +77,14 @@ Leia primeiro as regras-núcleo. Abra o tópico indicado só quando a tarefa toc
 - OWASP Cheat Sheet Series: https://cheatsheetseries.owasp.org/ (tópicos 01 a 18)
 - OWASP Top 10:2025: https://top10.owasp.org/2025/0x00_2025-Introduction (tópico 03)
 - OWASP ASVS: https://asvs.owasp.org/ (tópicos 01, 03, 07, 14, 15)
-- CWE Top 25 e metodologia: https://cwe.mitre.org/top25/archive/2024/2024_methodology.html (tópicos 03, 04)
+- CWE Top 25 e metodologia: https://cwe.mitre.org/top25/ (tópicos 03, 04)
 - PortSwigger Web Security Academy: https://portswigger.net/web-security/all-topics (tópicos 03 a 07)
 - Schneier, Attack Trees: https://www.schneier.com/academic/archives/1999/12/attack_trees.html (tópico 02)
 - Crosby e Wallach, Efficient Data Structures for Tamper-Evident Logging: https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf (tópico 16)
 - NIST SP 800-207, Zero Trust Architecture: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf (tópico 11)
 - NIST SP 800-53 r5: https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final (tópico 20)
 - NIST SP 800-57 e SP 800-218: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final e https://csrc.nist.gov/pubs/sp/800/218/final (tópicos 09, 13, 14)
-- SLSA, níveis de construção e proveniência: https://slsa.dev/spec/v1.0/levels (tópico 13)
+- SLSA v1.2, trilhas de construção e de fonte e proveniência: https://slsa.dev/spec/v1.2/ (tópico 13)
 - RFC 5116 (AEAD) e RFC 8446 (TLS 1.3): https://www.rfc-editor.org/rfc/rfc5116 e https://www.rfc-editor.org/rfc/rfc8446 (tópico 08)
 - Latacora, Cryptographic Right Answers: https://www.latacora.com/blog/cryptographic-right-answers/ (tópico 08)
 - Hoepman, Privacy Design Strategies: https://ar5iv.arxiv.org/html/1210.6621 (tópico 19)

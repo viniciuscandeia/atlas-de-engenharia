@@ -58,7 +58,19 @@ Nem todo evento é crise. Classifique como falso positivo, problema simples e co
 
 ### Notificação de violação como obrigação de design
 
-Legislações de proteção de dados exigem notificar a autoridade (tipicamente em até 72 horas após tomar conhecimento, quando houver risco aos titulares, com justificativa se atrasar) e, em casos de alto risco, os próprios afetados. O operador que trata dados em nome de outro deve avisar o controlador sem demora. O conteúdo mínimo: natureza da violação, categorias e número aproximado de titulares e registros, contato responsável, consequências prováveis, medidas adotadas. Pode ser enviado por etapas. Toda violação deve ser registrada, mesmo a não notificada. Isso significa que o sistema precisa **conseguir responder, em horas, quais titulares e quais dados foram acessados**, o que é requisito de projeto (registros de acesso, inventário de dados, segmentação), não de redação jurídica. Detalhes em [Privacidade por design](./19-privacidade-por-design.md) e [Frameworks de conformidade](./20-frameworks-de-conformidade.md).
+Legislações de proteção de dados exigem notificar violações, mas o gatilho, o prazo e quem deve ser avisado mudam por regime. Dois exemplos:
+
+| | Brasil (LGPD e regulamento da ANPD) | União Europeia (RGPD) |
+|---|---|---|
+| Autoridade | Três dias úteis, se o incidente puder acarretar risco ou dano relevante aos titulares | 72 horas, salvo se for improvável haver risco aos titulares; atraso exige justificativa |
+| Titulares | Mesmo gatilho e mesmo prazo da autoridade | Sem demora injustificada, só quando o risco for alto, com exceções previstas |
+| Início da contagem | Conhecimento, pelo controlador, de que o incidente afetou dados pessoais | Ciência da violação pelo controlador |
+| Informação incompleta | Complemento fundamentado em até vinte dias úteis após a comunicação | Envio em fases, sem demora adicional |
+| Registro interno | Todo incidente, inclusive o não comunicado, por no mínimo cinco anos | Toda violação, com fatos, efeitos e medidas |
+
+No Brasil, risco ou dano relevante exige que o incidente possa afetar significativamente direitos dos titulares e envolva ao menos uma categoria listada no regulamento (dados sensíveis, de crianças, adolescentes ou idosos, financeiros, de autenticação, sob sigilo ou em larga escala). Lei específica pode fixar outro prazo, e o prazo dobra para agentes de pequeno porte. Quais regimes se aplicam é decisão do jurídico, tomada antes do incidente.
+
+O operador que trata dados em nome de outro deve avisar o controlador sem demora. O conteúdo mínimo comum: natureza da violação, categorias e número aproximado de titulares, contato responsável, consequências prováveis, medidas adotadas. Isso significa que o sistema precisa **conseguir responder, em horas, quais titulares e quais dados foram acessados**, o que é requisito de projeto (registros de acesso, inventário de dados, segmentação), não de redação jurídica. Detalhes em [Privacidade por design](./19-privacidade-por-design.md) e [Frameworks de conformidade](./20-frameworks-de-conformidade.md).
 
 ## Regras
 
@@ -133,7 +145,7 @@ Legislações de proteção de dados exigem notificar a autoridade (tipicamente 
 52. **DEVE** rotacionar, após o escopo estar entendido, todas as credenciais potencialmente expostas: contas de usuários, de serviço e administrativas, chaves de acesso remoto, chaves de API, certificados e chaves privadas, chaves de cifragem em repouso e segredos de integração, inclusive os guardados em código ou arquivos locais. Porque: o atacante costuma operar com credenciais legítimas, e qualquer uma que ele tenha visto serve como porta de volta.
 53. **DEVE** ordenar a rotação: primeiro contas administrativas, contas comprovadamente comprometidas e as que acessam recursos sensíveis; depois o restante, em lotes. Porque: a rotação em massa causa grande disrupção e a ordem limita o risco enquanto ela avança.
 54. **DEVE** invalidar sessões e tokens emitidos antes do corte (revogação por época ou lista de revogação), além de trocar a credencial de origem. Porque: o token roubado continua válido depois da troca de senha.
-55. **DEVE** executar a rotação em duas etapas coordenadas quando houver dependências (emitir nova, implantar nos consumidores, revogar antiga), e verificar que a antiga deixou de funcionar. Porque: revogar antes de implantar derruba o serviço; esquecer de revogar mantém a porta aberta.
+55. **DEVE** executar a rotação em etapas coordenadas quando houver dependências: isolar o que está comprometido, emitir a nova, implantá-la só em consumidores íntegros, revogar a antiga e verificar que ela deixou de funcionar. Porque: entregar a nova a uma máquina comprometida a entrega ao atacante; revogar antes de implantar derruba o serviço; esquecer de revogar mantém a porta aberta.
 56. **DEVE** reconstruir sistemas comprometidos a partir de fontes conhecidamente íntegras (imagem limpa, código de fonte verificada, configuração versionada), não "limpar" no lugar. Porque: não há como provar a ausência de persistência em sistema comprometido.
 57. **DEVE** verificar a integridade de tudo que é restaurado: somas de verificação de binários contra cópias boas, assinatura de backups, consistência dos dados da aplicação, procedência dos artefatos. Porque: backup, imagem ou repositório podem conter alterações do atacante.
 58. **DEVE** determinar o ponto de início do comprometimento por logs e métricas e descartar backups posteriores a ele. Porque: restaurar backup já contaminado reintroduz o atacante.
@@ -146,10 +158,10 @@ Legislações de proteção de dados exigem notificar a autoridade (tipicamente 
 
 ### Notificação, encerramento e aprendizado
 
-65. **DEVE** acionar o jurídico no início e registrar o momento em que a organização "tomou conhecimento" da violação, com a base da decisão. Porque: o prazo de notificação conta a partir daí e precisa ser demonstrável.
-66. **DEVE** manter registro de todas as violações, notificadas ou não, com fatos, efeitos e medidas. Porque: a legislação exige e a autoridade pode verificar.
+65. **DEVE** acionar o jurídico no início e registrar o momento em que a organização soube que o incidente afetou dados pessoais, com a base da decisão, e aplicar o prazo e o gatilho de cada regime cabível, para a autoridade e para os titulares. Porque: o prazo conta a partir daí, precisa ser demonstrável, e avisar só a autoridade descumpre o regime que exige as duas comunicações juntas.
+66. **DEVE** manter registro de todas as violações, notificadas ou não, com fatos, efeitos, medidas e motivo de não comunicar, pelo maior prazo entre os regimes aplicáveis (no Brasil, no mínimo cinco anos a partir do registro). Porque: a legislação exige e a autoridade pode verificar.
 67. **DEVE** ter fluxo contratual e técnico para que fornecedores e operadores que tratam dados da organização avisem rapidamente sobre violações, e para que a organização avise seus clientes quando for operadora. Porque: o relógio do controlador corre mesmo quando a falha está no terceiro.
-68. **DEVERIA** enviar notificação em etapas (primeira comunicação com o que se sabe, complementos depois), em vez de esperar a investigação completa. Porque: a legislação admite e o atraso integral é a infração mais comum.
+68. **DEVERIA** enviar notificação em etapas (primeira comunicação com o que se sabe, complementos depois), em vez de esperar a investigação completa; a etapa não adia o prazo da primeira comunicação, e o complemento pode ter prazo próprio. Porque: a legislação admite o complemento, e quem espera saber tudo perde o prazo.
 69. **DEVE** encerrar o incidente por decisão formal do comandante, com aprovação de liderança e jurídico, quando as pistas se esgotarem e a remediação estiver concluída, com comunicação a todos os envolvidos. Porque: incidente sem fim declarado consome atenção e deixa ações abertas.
 70. **DEVE** conduzir revisão pós-incidente sem atribuição de culpa, com linha do tempo, causa raiz, o que funcionou, o que faltou, e ações de curto prazo (correções rápidas, autenticação mais forte) e de longo prazo (programa estrutural), cada ação com dono e prazo. Porque: sem ações rastreadas, o mesmo incidente se repete.
 71. **DEVERIA** alimentar o ciclo de projeto com o aprendizado: novos casos em [modelagem de ameaças](./02-modelagem-de-ameacas.md), novos testes de regressão, novas regras de detecção e novos requisitos de contenção. Porque: o incidente é o dado mais caro e mais fiel sobre o sistema real.
@@ -170,7 +182,7 @@ Legislações de proteção de dados exigem notificar a autoridade (tipicamente 
 | Máquina suspeita ainda necessária para análise | Capturar memória e disco, depois isolar na rede | Desligar só se não houver como capturar |
 | Credencial exposta, mas atacante não detectado ativo | Rotacione no momento coordenado com a remediação | Se uso ativo é confirmado, rotacione de imediato as de maior privilégio |
 | Sistema distribuidor de configuração ou de software comprometido | Inclua todos os destinatários no escopo e reconstrua | Verifique integridade por soma de verificação contra fonte limpa |
-| Dados pessoais possivelmente acessados | Acione jurídico, comece o relógio de notificação, envie primeira comunicação em etapas | Registre internamente a avaliação de "sem risco provável" |
+| Dados pessoais possivelmente acessados | Acione o jurídico, registre a ciência, avalie o gatilho de cada regime e comunique autoridade e titulares conforme ele, com complemento depois | Registre internamente a avaliação que concluiu por não comunicar |
 | Equipe de investigação e recuperação são as mesmas pessoas | Separar em subequipes, com sincronização frequente | Aceite apenas em incidente pequeno e curto |
 | Incidente longo (mais de um turno) | Turnos limitados, passagem estruturada, revezamento do comandante | Em incidente curto, mantenha o comandante |
 
@@ -199,7 +211,7 @@ Legislações de proteção de dados exigem notificar a autoridade (tipicamente 
 - [ ] Capacidade de isolar componente, conta, tenant ou segmento sem derrubar o todo.
 - [ ] Interruptores de funcionalidade por recurso e integração.
 - [ ] Capacidade de listar titulares e dados acessados por identidade e período.
-- [ ] Modelos de comunicação aprovados pelo jurídico; fluxo de notificação a autoridades, afetados e clientes definido.
+- [ ] Modelos de comunicação aprovados pelo jurídico; fluxo de notificação a autoridades, afetados e clientes definido, com gatilho e prazo de cada regime aplicável.
 - [ ] Contratos com fornecedores exigem aviso rápido de violação.
 - [ ] Backups imutáveis e assinados; infraestrutura de recuperação separada.
 - [ ] Exercício de mesa ao menos uma vez por ano e após mudanças relevantes; achados com dono e prazo.
@@ -215,7 +227,7 @@ Legislações de proteção de dados exigem notificar a autoridade (tipicamente 
 - [ ] Evidências foram preservadas antes de alterar sistemas.
 - [ ] Rotação cobriu usuários, serviços, administradores, chaves, certificados, segredos e sessões, e a antiga foi comprovadamente revogada.
 - [ ] Sistemas foram reconstruídos de fonte íntegra; backups posteriores ao início do comprometimento descartados.
-- [ ] Prazo de notificação contado a partir da ciência registrada; todas as violações registradas.
+- [ ] Prazo de notificação contado a partir da ciência registrada, para autoridade e titulares; todas as violações registradas e retidas pelo prazo legal.
 - [ ] Revisão pós-incidente gerou ações com dono, prazo e acompanhamento, e alimentou modelagem de ameaças e testes.
 
 ## Antipadrões
@@ -283,17 +295,22 @@ Plano mínimo de contenção e recuperação de comprometimento de credencial de
 2. canal limpo; preservar: capturar memória e disco do host, exportar registros
 3. delimitar escopo: consultar registros por identidade comprometida,
    listar recursos e titulares acessados no período
-4. preparar (sem executar): nova credencial, implantação nos consumidores,
-   reconstrução do host, revogação de sessões, regras de detecção do atacante
-5. janela coordenada:
-   a. emitir nova credencial e implantar nos consumidores
-   b. revogar antiga e sessões emitidas antes do corte
-   c. isolar e reconstruir o host de imagem limpa
-   d. corrigir a falha explorada; teste de regressão
-6. verificar: tentar usar a credencial antiga (deve falhar); integridade restaurada
+4. preparar (sem executar): emissão da nova credencial, implantação nos consumidores íntegros,
+   correção da falha explorada, imagem limpa já corrigida, revogação de sessões,
+   regras de detecção do atacante
+5. janela coordenada, nesta ordem (com dano em curso, vá direto a ela: regra 42):
+   a. isolar o host na rede; ele não recebe credencial nova
+   b. emitir a nova credencial e implantá-la só em consumidores verificados como íntegros
+   c. revogar a antiga e as sessões emitidas antes do corte; se (b) falhar ou passar do limite,
+      revogar assim mesmo e aceitar a indisponibilidade de quem não migrou
+   d. reconstruir o host da imagem limpa e corrigida, com teste de regressão da falha;
+      só então entregar-lhe uma credencial
+6. verificar: a credencial antiga e uma sessão antiga falham; a nova só aparece nos registros
+   a partir de origens esperadas (origem inesperada: voltar ao passo 3); integridade restaurada
 7. monitoramento reforçado por N dias
-8. avaliar notificação: dados pessoais acessados? registrar "ciência" e decisão;
-   se risco provável, notificar autoridade e, se alto, titulares (em etapas)
+8. em paralelo, desde o passo 3: dados pessoais afetados? registrar o momento da ciência e a decisão;
+   se o gatilho do regime aplicável for atingido, comunicar autoridade e titulares no prazo dele,
+   com complemento depois; se não for, registrar o motivo
 9. encerrar formalmente; revisão sem culpa; ações com dono e prazo
 ```
 
@@ -323,4 +340,8 @@ Plano mínimo de contenção e recuperação de comprometimento de credencial de
 - CISA, Known Exploited Vulnerabilities Catalog — https://www.cisa.gov/known-exploited-vulnerabilities-catalog — embasa: catálogo como fonte de exploração comprovada, prazos por entrada, exposição à internet como fator.
 - CISA, BOD 22-01 (revogada e substituída pela BOD 26-04) — https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities — embasa: exemplo de prazos (2 semanas, 6 meses para CVEs antigos), remoção ou isolamento do ativo quando não há correção, ausência de isenções.
 - CERT/CC, CERT Guide to Coordinated Vulnerability Disclosure — https://certcc.github.io/CERT-Guide-to-CVD/ e https://certcc.github.io/CERT-Guide-to-CVD/tutorials/cvd_in_a_nutshell/ — embasa: definição, seis fases, coordenação, embargo, vazamento, política de divulgação.
-- Regulamento Geral de Proteção de Dados da UE, art. 33 — https://gdpr-info.eu/art-33-gdpr/ — embasa: 72 horas, conteúdo mínimo, envio em etapas, registro de todas as violações, aviso do operador ao controlador. O art. 34 (comunicação ao titular) não foi lido.
+- Regulamento Geral de Proteção de Dados da UE, art. 33 — https://gdpr-info.eu/art-33-gdpr/ — embasa: 72 horas, conteúdo mínimo, envio em etapas, registro de todas as violações, aviso do operador ao controlador.
+- Regulamento Geral de Proteção de Dados da UE, art. 34 — https://gdpr-info.eu/art-34-gdpr/ — embasa: comunicação ao titular sem demora injustificada quando o risco for alto, e as exceções.
+- Brasil, Lei nº 13.709/2018 (LGPD), art. 48 — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — embasa: o controlador comunica à autoridade e ao titular o incidente que possa acarretar risco ou dano relevante, no prazo definido pela autoridade.
+- ANPD, Resolução CD/ANPD nº 15/2024, Regulamento de Comunicação de Incidente de Segurança — https://www.in.gov.br/en/web/dou/-/resolucao-cd/anpd-n-15-de-24-de-abril-de-2024-556243024 — embasa: critério de risco ou dano relevante (art. 5º), três dias úteis para autoridade e titular contados do conhecimento de que o incidente afetou dados pessoais (arts. 6º e 9º), complemento em vinte dias úteis, prazo em dobro para pequeno porte, registro por no mínimo cinco anos (art. 10).
+- ANPD, Comunicado de Incidente de Segurança — https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis — embasa: quem comunica, prazos e aviso do operador ao controlador sem demora injustificada.

@@ -21,7 +21,7 @@ Estados de referência (nomes ilustrativos; adapte ao domínio, mas mantenha a s
 | `ativa` | Operação normal | Sim | Mantidos |
 | `suspensa` | Retida por decisão do operador (risco, fraude, pedido do titular, inadimplência de política) | Não | Mantidos; identificador reservado |
 | `bloqueada` | Retida por controle automático (força bruta, comprometimento suspeito) | Não, até reverificação | Mantidos; identificador reservado |
-| `desativada` | Pausa reversível pedida pelo titular | Não, exceto o fluxo de reativação | Mantidos, ocultos |
+| `desativada` | Pausa reversível pedida pelo titular ou aplicada por inatividade | Não, exceto o fluxo de reativação | Mantidos, ocultos |
 | `em_encerramento` | Encerramento agendado, em período de carência | Não, exceto o fluxo de cancelamento | Mantidos até o fim da carência |
 | `encerrada` | Fim definitivo; sem retorno | Não | Registro mínimo (tombstone); dados pessoais tratados conforme [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/) |
 
@@ -139,30 +139,40 @@ Tabela de transições (esquema neutro) e função única de transição:
 ```
 -- estados: pendente, ativa, suspensa, bloqueada, desativada, em_encerramento, encerrada
 -- transicao(origem, destino, atores_permitidos, exige_reautenticacao, revoga_acesso)
+-- a chave inclui o ator: a mesma origem e destino podem ter exigências diferentes por ator
 pendente        -> ativa            [sistema (contato verificado), titular]        nao  nao
 pendente        -> encerrada        [sistema (expiracao)]                          nao  sim
 ativa           -> suspensa         [operador]                                     nao  sim
 ativa           -> bloqueada        [sistema]                                      nao  sim
 ativa           -> desativada       [titular]                                      sim  sim
+ativa           -> desativada       [sistema (inatividade)]                        nao  sim
 ativa           -> em_encerramento  [titular, operador]                            sim  sim
 suspensa        -> ativa            [operador (aprovador distinto do suspensor)]   sim  nao
 bloqueada       -> ativa            [titular (reverificacao), operador]            sim  nao
+suspensa        -> em_encerramento  [operador, titular (canal verificado)]         sim  sim
+bloqueada       -> em_encerramento  [titular (reverificacao)]                      sim  sim
+suspensa        -> encerrada        [operador (dupla aprovacao)]                   sim  sim
+bloqueada       -> encerrada        [operador (dupla aprovacao)]                   sim  sim
 desativada      -> ativa            [titular]                                      sim  nao
 desativada      -> em_encerramento  [titular, sistema (inatividade)]               nao  sim
-em_encerramento -> ativa            [titular (cancelar na carencia)]               sim  nao
+em_encerramento -> ativa            [titular (cancelar na carencia, veio de ativa ou desativada)]  sim  nao
+em_encerramento -> suspensa         [titular (cancelar na carencia, veio de suspensa ou bloqueada)] sim sim   -- encerrar e cancelar nao contorna a retencao
 em_encerramento -> encerrada        [sistema (fim da carencia)]                    nao  sim
 -- qualquer outra combinacao: rejeitar
 
-funcao transitar(conta_id, destino, ator, motivo):
+funcao transitar(conta_id, destino, ator, motivo, condicao = nenhuma):
   abrir transacao
     conta = ler_para_atualizar(conta_id)
-    regra = tabela[(conta.estado, destino)]
-    se regra nao existe ou ator nao em regra.atores: rejeitar
+    origem = conta.estado
+    regra = tabela[(origem, destino, tipo(ator))]
+    se regra nao existe ou qualificacao entre parenteses nao comprovada: rejeitar
+    se condicao existe e nao condicao(conta): rejeitar     -- reconferida com a linha travada
     se regra.exige_reautenticacao e nao reautenticacao_recente(ator): rejeitar
     conta.estado = destino
     conta.versao += 1
     inserir historico(conta_id, origem, destino, ator, motivo, agora)
     se regra.revoga_acesso:
+      conta.acesso_revogado_em = agora                     -- corte dos tokens autocontidos, ver validar_acesso
       revogar_sessoes(conta_id)
       revogar_tokens_de_renovacao(conta_id)
       invalidar_links_e_codigos_pendentes(conta_id)
@@ -181,14 +191,18 @@ funcao transitar(conta_id, destino, ator, motivo):
 funcao validar_acesso(sessao_ou_token):
   conta = ler(sessao_ou_token.conta_id)
   se conta.estado != ativa: negar
-  se sessao_ou_token.emitido_em < conta.acesso_revogado_em: negar
+  se sessao_ou_token.emitido_em <= conta.acesso_revogado_em: negar
 
 -- inatividade
 job inatividade_diario():
-  para conta ativa com ultima_atividade_autentica < agora - limite_aviso:
-    enviar_aviso(conta, canais_verificados)
-  para conta com aviso_enviado_ha > prazo_contestacao e sem obrigacao_ativa:
-    transitar(conta, desativada, sistema, "inatividade")
+  para conta ativa com ultima_atividade_autentica < agora - limite_aviso
+        e (aviso_enviado_em nulo ou aviso_enviado_em <= ultima_atividade_autentica):   -- um aviso por periodo parado
+    enviar_aviso(conta, canais_verificados)                -- repeticao inofensiva se cair antes da linha seguinte
+    conta.aviso_enviado_em = agora
+  para conta ativa com aviso_enviado_em < agora - prazo_contestacao e sem obrigacao_ativa:
+    transitar(conta, desativada, sistema, "inatividade",
+              condicao = c -> c.ultima_atividade_autentica < c.aviso_enviado_em e sem obrigacao_ativa)
+    -- quem voltou depois do aviso nao e desativado, mesmo que entre durante o job
 ```
 
 ## Referências

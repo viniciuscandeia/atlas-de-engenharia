@@ -37,7 +37,7 @@ relacionados: [erros-e-validacao/03-fail-fast-assercoes-e-programacao-defensiva,
 
 Uma operação com garantia forte é a atômica no escopo do processo: ou completa ou não deixa efeito observável. A garantia forte costuma custar desempenho (cópia) e nem toda operação consegue oferecê-la.
 
-**Preparar tudo, depois efetivar.** Técnica central da garantia forte: (1) fazer todo o trabalho que pode falhar sobre cópias, rascunhos ou objetos ainda não publicados; (2) efetivar com um passo único que não pode falhar (troca de referências, atribuição de ponteiro, renomeação atômica). Se qualquer passo da fase 1 falhar, o estado original nunca foi tocado e basta descartar o rascunho. Ordem importa: publicar um objeto (adicioná-lo a uma coleção, torná-lo visível) só depois de totalmente configurado.
+**Preparar tudo, depois efetivar.** Técnica central da garantia forte: (1) fazer todo o trabalho que pode falhar sobre cópias, rascunhos ou objetos ainda não publicados; (2) efetivar com um passo único que não pode falhar (troca de referências, atribuição de ponteiro, renomeação de arquivo no mesmo volume; esta última é atômica com o sistema em operação, não em queda da máquina). Se qualquer passo da fase 1 falhar, o estado original nunca foi tocado e basta descartar o rascunho. Ordem importa: publicar um objeto (adicioná-lo a uma coleção, torná-lo visível) só depois de totalmente configurado.
 
 **Operações que precisam ser sem falha.** A reversão e a limpeza dependem de operações que não podem falhar; senão não há onde parar. São candidatas: liberação de recurso (destruidor, fechar quando só descarta), troca de estado (swap), movimentação de ponteiros, e a reversão de passos já feitos.
 
@@ -50,7 +50,7 @@ Uma operação com garantia forte é a atômica no escopo do processo: ou comple
 3. **DEVE** registrar a limpeza imediatamente depois da aquisição bem-sucedida, antes de qualquer outra operação que possa falhar. Porque: qualquer instrução entre adquirir e registrar é um vazamento em potencial.
 4. **DEVE** impedir que a limpeza de um recurso interrompa a limpeza dos demais. Porque: se fechar o primeiro lançar erro e o segundo não for fechado, o segundo vaza.
 5. **DEVE** preservar o erro original quando a limpeza também falhar, anexando o erro da limpeza como suprimido (ou registrando-o em log com correlação). Porque: o erro de limpeza durante uma falha é consequência; substituir o original destrói o diagnóstico.
-6. **DEVE** propagar o erro da limpeza quando o bloco principal teve sucesso e só o fechamento falhou, em recursos em que o fechamento confirma persistência (escrita, flush, commit local). Porque: engolir esse erro transforma perda de dados em sucesso aparente.
+6. **DEVE** propagar o erro da limpeza quando o bloco principal teve sucesso e só o fechamento falhou, em recursos em que o fechamento confirma persistência (escrita, flush, commit local). Fechar não garante que o dado chegou ao disco: onde a durabilidade importa, sincronizar antes de fechar. Porque: engolir esse erro transforma perda de dados em sucesso aparente.
 7. **DEVE** tornar operações de liberação, troca de estado e reversão incapazes de falhar (ou ao menos de propagar erro para quem as chama durante o tratamento de outra falha). Porque: sem esse alicerce nenhuma garantia superior é construível; um erro propagado de dentro do desenrolar da pilha pode encerrar o processo.
 8. **DEVE** declarar explicitamente o nível de garantia de cada operação pública que muta estado (documentação do contrato: básica, forte ou sem falha). Porque: o chamador não sabe se pode reutilizar o objeto após a falha.
 9. **DEVE** oferecer no mínimo a garantia básica em todo código. Porque: sem ela, uma falha comum deixa vazamento ou invariante quebrada, e o programa não é confiável.
@@ -127,7 +127,7 @@ Uma operação com garantia forte é a atômica no escopo do processo: ou comple
 | `catch` genérico em toda função "por segurança" | Deixe propagar; trate no ponto de tratamento (ver [08](./08-pontos-de-tratamento-e-estrategias-de-recuperacao.md)) |
 | Contador, cache ou índice atualizado antes do passo falível | Atualize depois da efetivação |
 | Função documentada sem nível de garantia que falha e deixa objeto "meio atualizado" | Documente o nível; reinicialize ou descarte o objeto no tratamento |
-| Arquivo gravado direto no destino; falha deixa arquivo truncado | Grave em temporário no mesmo volume e renomeie atomicamente |
+| Arquivo gravado direto no destino; falha deixa arquivo truncado | Grave em temporário no mesmo volume, sincronize o temporário em disco, renomeie e sincronize o diretório. Sem as sincronizações, a troca só protege contra falha do processo; contra queda da máquina, confira também a garantia do sistema de arquivos e valide o conteúdo na leitura |
 | Esperar o coletor de lixo fechar conexões | Fechamento determinístico por escopo |
 | Lock adquirido e não liberado num caminho de erro | Guarda de escopo para travas (ver [concorrencia-e-estado](../concorrencia-e-estado/)) |
 
@@ -143,7 +143,7 @@ funcao copiarPrimeiraLinha(origem, destino):
     //   - escritor e leitor são fechados nesta ordem inversa
     //   - se o corpo falhou, o erro dele é propagado e erros de fechamento ficam anexados como suprimidos
     //   - se o corpo teve sucesso e fechar(escritor) falhou, esse erro é propagado
-    //     (o fechamento confirma persistência)
+    //     (o fechamento pode revelar escrita que não foi concluída)
 
 // 2. Garantia forte: preparar sobre rascunho, efetivar com passo sem falha
 funcao substituirItens(carrinho, novosItens):
@@ -177,6 +177,8 @@ funcao provisionar(spec):
         relancar erro
 ```
 
+A pilha em memória do exemplo 4 só cobre falha com o processo vivo e passo com resultado conhecido. O armazenamento e as tabelas sobrevivem ao processo: uma queda no meio, ou um tempo esgotado em `criarArmazenamento`, deixa recurso sem dono. Para recurso externo, registre a intenção antes de criar, marque o recurso com o identificador da operação e tenha rotina que retome ou remova o que ficou sem dono; ou torne cada passo idempotente e reexecute (ver [falha parcial em lote](./11-falha-parcial-em-operacoes-em-lote.md)).
+
 ## Referências
 
 **Livros**
@@ -192,6 +194,7 @@ funcao provisionar(spec):
 
 **Blogs**
 
+- Dan Luu, *Files are hard* — https://danluu.com/file-consistency/ — embasa: renomeação atômica só em operação normal, não em queda; sincronização do arquivo e do diretório pai.
 - Raymond Chen, *Cleaner, more elegant, and wrong* — https://devblogs.microsoft.com/oldnewthing/20040422-00/?p=39683 — embasa: estado pela metade após falha entre passos, ordem de passos, "adiar o commit até o dado estar pronto".
 - Raymond Chen, *Cleaner, more elegant, and harder to recognize* — https://devblogs.microsoft.com/oldnewthing/20050114-00/?p=36693 — embasa: dificuldade de verificar código com exceções, limpeza em caminhos de erro, ordem de configuração antes de publicar, a posição minoritária da nota.
 

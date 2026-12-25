@@ -35,6 +35,8 @@ O elo entre as duas é a relação *campo → atividade de tratamento*. Sem ele,
 | Origem/titular | De quem é? | cliente, funcionário, terceiro, menor | atendimento ao titular, regras de consentimento |
 | Residência | Pode sair da região? | região fixa, livre | replicação e backups |
 
+Identificador interno estável de pessoa (chave substituta, identificador de conta ou de dispositivo) é pseudonimizado, portanto dado pessoal, enquanto existir tabela ou chave que o ligue ao titular. Rotulá-lo como não pessoal tira do escopo de exclusão todas as tabelas e eventos que só carregam esse identificador.
+
 Rótulos de eixos diferentes não se fundem em um só. Reduzir tudo a "baixo/médio/alto" apaga a distinção entre "sensível mas retida 30 dias" e "pouco sensível mas retida por obrigação legal por dez anos", e as duas exigem tratamentos opostos.
 
 **Fatores de sensibilidade (impacto de confidencialidade).** Seis fatores recorrentes na literatura de proteção de informação pessoal: identificabilidade (quão fácil é apontar o indivíduo), quantidade (volume de titulares; nunca rebaixar o nível por haver poucos registros), sensibilidade do campo (e de combinações de campos), contexto de uso (o mesmo campo muda de nível conforme a finalidade), obrigação legal ou contratual de proteger e local/forma de acesso.
@@ -148,7 +150,7 @@ processing_activity {
 
 # Camada técnica: campos com rótulos, no próprio schema
 entity customer {
-  id           uuid       @label(identifiability=none,   sensitivity=internal,     retention="contrato+prazo_fiscal", activity="act-billing")
+  id           uuid       @label(identifiability=pseudonymous, sensitivity=internal, retention="contrato+prazo_fiscal", activity="act-billing")
   full_name    text       @label(identifiability=direct, sensitivity=confidential, retention="contrato+prazo_fiscal", activity="act-billing")
   national_id  text       @label(identifiability=direct, sensitivity=restricted,   retention="contrato+prazo_fiscal", activity="act-billing", subject="cliente")
   birth_date   date       @label(identifiability=quasi,  sensitivity=confidential, retention="contrato",             activity="act-billing")

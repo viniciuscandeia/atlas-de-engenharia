@@ -57,7 +57,7 @@ relacionados: [identidade-e-acesso/03-autenticacao-por-senha, identidade-e-acess
 12. **DEVE** usar biblioteca de servidor madura para decodificar e validar as estruturas binárias (CBOR, cadeias de atestação). Porque: erros de parsing e verificação criptográfica manual são fonte comum de vulnerabilidade.
 13. **DEVERIA** pedir atestação nenhuma por padrão. Porque: a maioria dos produtos não precisa conhecer o modelo; pedir mais reduz privacidade e pode reduzir conversão, pois alguns provedores sintéticos não fornecem atestação verificável.
 14. **DEVERIA** pedir atestação direta e validar contra âncoras de confiança apenas quando houver requisito regulatório ou de política de hardware (ex.: só chaves certificadas para papéis privilegiados). Porque: é o único uso em que a atestação protege algo.
-15. **DEVERIA** tratar contador de assinatura como indício, não como prova: se ambos forem zero, ignorar; se o novo valor não for maior que o armazenado, sinalizar possível clonagem e decidir por risco. Porque: credenciais sincronizadas costumam manter contador em zero e não oferecem detecção de clonagem por contador.
+15. **DEVERIA** tratar contador de assinatura como indício, não como prova: se ambos forem zero, ignorar; se o novo valor não for maior que o armazenado, sinalizar possível clonagem, decidir por risco (negar ou exigir outra prova) e não rebaixar o valor armazenado. Porque: credenciais sincronizadas costumam manter contador em zero e não oferecem detecção de clonagem por contador.
 16. **DEVERIA** permitir várias credenciais por conta, com nomes legíveis, rótulo sincronizada/presa ao dispositivo (pelas flags), data de último uso e remoção individual, impedindo remover a última credencial sem antes existir outro método de acesso válido. Porque: reduz bloqueio de conta e permite higiene de credenciais.
 17. **DEVERIA** sinalizar ao provedor de passkeys quando uma credencial deixa de existir no servidor (por remoção ou registro falho), onde a plataforma oferecer essa API. Porque: evita que o usuário veja uma passkey que sempre falha.
 18. **DEVERIA** oferecer o preenchimento automático (mediação condicional) no campo de identificador, com a chamada pendente cancelável. Porque: é o caminho de menor atrito e convive com o fluxo de senha existente.
@@ -66,6 +66,8 @@ relacionados: [identidade-e-acesso/03-autenticacao-por-senha, identidade-e-acess
 21. **EVITAR** tratar link ou código por e-mail ou SMS como equivalente a passkey ou como fator resistente a phishing. Porque: o segredo trafega por canal interceptável e pode ser repassado a impostor.
 22. **EVITAR** derivar o identificador de RP de entrada do cliente. Porque: o identificador e a origem esperados são configuração do servidor.
 23. **EVITAR** exigir credencial presa ao dispositivo para todo o público. Porque: eleva muito a taxa de perda de acesso; reservar a papéis que exigem o nível de assurance maior ([acesso privilegiado](./27-acesso-privilegiado-e-governanca-de-acessos.md)).
+24. **DEVERIA** preferir lista permitida vazia (credencial descobrível) no início da autenticação. Se o fluxo começar pelo identificador, **DEVE** devolver resposta indistinguível para conta inexistente ou sem passkey (identificadores de credencial fictícios, plausíveis e estáveis por identificador digitado, derivados com chave do servidor), limitar por origem e responder à falha sem dizer se a conta ou a assinatura estava errada. Porque: a lista de credenciais permitidas é devolvida antes de qualquer autenticação e revela quais contas existem.
+25. **DEVE** abrir a sessão só com a conta ativa e a credencial não revogada, conferidas depois da verificação criptográfica. Porque: assinatura válida prova posse da chave, não que a conta ainda pode entrar.
 
 ## Decisões
 
@@ -74,7 +76,7 @@ relacionados: [identidade-e-acesso/03-autenticacao-por-senha, identidade-e-acess
 | Produto de consumo, sem exigência regulatória de hardware | Aceite credenciais sincronizadas, atestação nenhuma | Defina política por papel e exija presa ao dispositivo onde necessário |
 | Papéis privilegiados ou nível de assurance máximo exigido | Exija credencial presa ao dispositivo (BE desligado), atestação direta validada, chave não exportável | Aceite sincronizada com UV exigido |
 | Usuário já tem senha e MFA | Ofereça passkey após login forte, mantenha senha como alternativa, mova a senha para "último recurso" gradualmente | Se conta nova, ofereça passkey no cadastro com recuperação definida |
-| Fluxo precisa funcionar sem saber quem é o usuário | Use credenciais descobríveis e lista permitida vazia | Fluxo começa pelo identificador: envie lista de credenciais permitidas daquele usuário |
+| Fluxo precisa funcionar sem saber quem é o usuário | Use credenciais descobríveis e lista permitida vazia | Fluxo começa pelo identificador: envie a lista daquele usuário ou uma lista fictícia indistinguível (regra 24) |
 | Login começa por campo de identificador | Habilite preenchimento automático com mediação condicional e, se falhar, siga ao fluxo por identificador | Botão explícito "entrar com passkey" |
 | Passkey do usuário só existe em outro dispositivo | Use autenticação entre dispositivos (QR, proximidade) | Mantenha método de acesso alternativo |
 | Verificação de usuário é requisito da política | Exija UV no pedido e confira o bit no servidor | Aceite UP apenas, e se UV for 0 peça segundo fator |
@@ -147,6 +149,7 @@ credencial(
   estado_backup        bool,              -- BS, atualizado a cada uso
   modelo_autenticador  uuid,              -- AAGUID
   nome                 texto,
+  estado               texto,             -- ativa | revogada
   criada_em, ultimo_uso_em  timestamp
 )
 conta.id_usuario_opaco bytes(<=64)        -- vai no autenticador
@@ -173,7 +176,7 @@ concluir_registro(sessao, resposta):
   exigir A.presenca; se politica_uv: exigir A.verificado
   exigir A.algoritmo in algoritmos_aceitos
   se atestacao_exigida: validar cadeia contra ancoras por A.modelo
-  exigir nao_existe(id_credencial) ou dono == conta
+  exigir nao_existe(id_credencial)          -- em nenhuma conta; restrição única no banco
   salvar credencial(A.id, A.chave_publica, A.contador, A.BE, A.BS, A.modelo, ...)
   notificar(conta, "nova passkey")
 ```
@@ -182,22 +185,34 @@ Autenticação:
 
 ```
 iniciar_autenticacao(identificador?):
-  desafio = aleatorio(32); guardar com expiração
-  permitidas = identificador ? ids_da_conta(identificador) : []  -- vazia: descobrível
+  limitar_por_origem()
+  se identificador ausente: permitidas = []                       -- preferido: credencial descobrível
+  senao:
+    permitidas = ids_ativos_da_conta(identificador)               -- mesma consulta exista ou não a conta
+    se permitidas vazia: permitidas = ids_ficticios(identificador)  -- derivados com chave do servidor: estáveis e plausíveis
+  desafio = aleatorio(32); guardar(desafio, permitidas, expira em minutos)
   retornar { desafio, rp_id, permitidas, verificacao_usuario }
 
-concluir_autenticacao(resposta):
-  c = buscar(resposta.id_credencial); exigir c existe
-  se permitidas nao vazia: exigir resposta.id in permitidas
-  exigir resposta.handle == c.conta.id_opaco (quando presente)
+concluir_autenticacao(resposta):          -- qualquer falha ou erro: a mesma resposta genérica, sem sessão
   C = json(resposta.dados_cliente)
-  exigir C.tipo == "obter", C.desafio consumido, C.origem in ORIGENS_ACEITAS
+  p = consumir(C.desafio); exigir p existe e nao expirou          -- atômico: um desafio, uma tentativa
+  c = buscar(resposta.id_credencial); exigir c existe
+  se p.permitidas nao vazia: exigir resposta.id_credencial in p.permitidas
+  senao:                     exigir resposta.handle presente      -- sem identificador, é ele que diz quem é
+  se resposta.handle presente: exigir resposta.handle == c.conta.id_opaco
+  exigir C.tipo == "obter", C.origem in ORIGENS_ACEITAS
   A = resposta.dados_autenticador
-  exigir A.hash_rp == sha256(RP_ID), A.presenca; se politica_uv: A.verificado
+  exigir A.hash_rp == sha256(RP_ID), A.presenca; se politica_uv: exigir A.verificado
   exigir verificar(c.chave_publica, A || sha256(resposta.dados_cliente), resposta.assinatura)
-  se A.contador != 0 ou c.contador != 0:
-      se A.contador <= c.contador: sinalizar_risco(conta)
-  atualizar c.contador, c.estado_backup = A.BS, c.ultimo_uso_em
+  em transacao, com a credencial travada:                         -- estado relido aqui: revogação paralela vale
+    exigir c.estado == ativa e c.conta.situacao == ATIVA
+    regressao = (A.contador != 0 ou c.contador != 0) e A.contador <= c.contador
+    se regressao:
+      registrar_sinal_de_risco(c)                                 -- grava antes de negar; não rebaixa o contador
+    senao: c.contador = A.contador
+    permitido = nao regressao ou politica_aceita_regressao(c)     -- erro na avaliação: nega
+    se permitido: c.estado_backup = A.BS; c.ultimo_uso_em = agora
+  confirmar; exigir permitido
   abrir_sessao(c.conta)
 ```
 
@@ -217,8 +232,7 @@ senha e recuperação continuam até a conta ter >=2 credenciais ou outro métod
 
 **Artigos/papers**
 
-- W3C, *Web Authentication: An API for accessing Public Key Credentials, Level 2* (§7.1 e §7.2, passos de verificação no registro e na autenticação) — https://www.w3.org/TR/webauthn-2/ — embasa: passos de validação, armazenamento, ID e chave pública, contador, discoverable credentials, regras de RP ID, HTTPS.
-- W3C, *Web Authentication, Level 3* (flags de elegibilidade e estado de backup) — https://www.w3.org/TR/webauthn-3/ — embasa: semântica de BE e BS e registro de `backupEligible` e `backupState`.
+- W3C, *Web Authentication: An API for accessing Public Key Credentials, Level 3* (Recomendação, 25 de agosto de 2026; §7.1 e §7.2, passos de verificação no registro e na autenticação; §14.6.2, enumeração de usuários) — https://www.w3.org/TR/webauthn-3/ — embasa: passos de validação, identificador de credencial único entre contas, `user handle` obrigatório quando o usuário não foi identificado antes, contador como sinal cuja reação cabe à parte confiante, semântica de BE e BS, credenciais descobríveis, regras de RP ID, e lista fictícia estável por identificador contra enumeração (medida não normativa).
 - NIST, *SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management* — https://pages.nist.gov/800-63-4/sp800-63b.html — embasa: resistência a phishing por vinculação ao nome do verificador, autenticadores sincronizáveis (aceitos até AAL2, não em AAL3), vedação de e-mail como canal fora de banda, limites de códigos manuais.
 - Bonneau, Herley, van Oorschot, Stajano, *The Quest to Replace Passwords: A Framework for Comparative Evaluation of Web Authentication Schemes*, IEEE S&P 2012 — https://www.cl.cam.ac.uk/~fms27/papers/2012-BonneauHerOorSta-password--oakland.pdf — embasa: quadro de comparação por usabilidade, facilidade de adoção e segurança, e avaliação de alternativas à senha (apenas estrutura legível; texto compactado não foi lido).
 

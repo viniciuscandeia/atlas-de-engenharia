@@ -24,7 +24,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 
 **Entitlement não é configuração nem feature flag.** Entitlement responde "o que este tenant pode usar", por acordo comercial. Configuração responde "como o tenant quer que o produto se comporte" dentro dessa permissão. Feature flag de entrega responde "esta versão já está liberada para este grupo" e é temporária (ver [entrega contínua](../entrega-continua/)). Misturar os três produz flags permanentes que ninguém ousa remover.
 
-**Escopos de entitlement.** Usuário (um usuário acessa a funcionalidade), tenant (todos os usuários do tenant), recurso (quantidade de projetos, dispositivos, ambientes), consumo (volume comprado ou capacidade reservada) e nível de serviço (isolamento, desempenho, região). Modele o escopo explicitamente; não infira direito de tenant a partir de papel de usuário. Limites quantitativos de consumo são tratados em [quotas por tenant](./06-quotas-por-tenant.md); papéis e permissões dentro do tenant ficam em [identidade e acesso](../identidade-e-acesso/).
+**Escopos de entitlement.** Usuário (um usuário acessa a funcionalidade), tenant (todos os usuários do tenant), recurso (quantidade de projetos, dispositivos, ambientes), consumo (volume comprado ou capacidade reservada) e nível de serviço (isolamento, desempenho, região). Modele o escopo explicitamente; não infira direito de tenant a partir de papel de usuário. O entitlement é a fonte do que foi comprado, inclusive quantidades. O valor de quota por tenant em [quotas por tenant](./06-quotas-por-tenant.md) é derivado dele, gerado pelo evento comercial e nunca editado à parte; lá ficam a contagem e a aplicação do limite; papéis e permissões dentro do tenant ficam em [identidade e acesso](../identidade-e-acesso/).
 
 **Configuração em camadas com herança.** O valor efetivo de uma chave resolve-se por precedência: *padrão do produto → padrão do plano → padrão do grupo/região (opcional) → sobrescrita do tenant → (opcional) sobrescrita de unidade interna do tenant*. Cada camada só pode sobrescrever o que a camada acima declara como sobrescrevível, e dentro de limites validados (um plano pode fixar um teto que o tenant não ultrapassa).
 
@@ -69,6 +69,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 22. **EVITAR** expor ao tenant as tabelas primárias, credenciais do banco ou réplicas de leitura para "personalização" de relatórios. Porque: prejudica segurança e desempenho de todos; use repositório de integração dedicado.
 23. **EVITAR** avaliar expressões ou templates do tenant com o motor completo da linguagem do produto. Porque: permite execução arbitrária; use linguagem de expressão restrita, sem efeitos colaterais e com limite de custo.
 24. **EVITAR** esquema por tenant ou tabela por tenant como mecanismo de personalização de modelo de dados em banco compartilhado. Porque: não escala em número de tenants e torna consulta, gestão e atualização cada vez mais difíceis ([isolamento de dados](./02-modelos-de-isolamento-de-dados.md)).
+25. **DEVE** tratar todo endereço fornecido pelo tenant (webhook, URL de retorno, endpoint de integração ou de provedor de identidade) como entrada hostil: validar o destino a cada entrega, conectar no endereço validado, sair por proxy dedicado sem rota para a rede interna, não seguir redirecionamento e não devolver ao tenant o corpo da resposta além do necessário. Porque: a requisição parte da rede da plataforma, e o tenant pode apontá-la para um serviço interno. Os controles estão em [SSRF e controle de saída](../seguranca-por-design/06-ssrf-e-controle-de-saida.md).
 
 ## Decisões
 
@@ -150,7 +151,7 @@ relacionados: [multi-tenancy/01-fundamentos-e-modelos-de-tenancy, multi-tenancy/
 - [ ] Cache de configuração invalida ao alterar e nunca serve valor de um tenant a outro (chave de cache inclui o tenant).
 - [ ] Campos personalizados validam tipo e tamanho na escrita; consultas sobre eles têm plano medido.
 - [ ] Sandbox de código do tenant: sem acesso a segredos da plataforma, com tempo limite e com falha isolada (um script lento não segura requisições de outros).
-- [ ] Webhooks: assinatura, reentrega limitada, desativação de destino defeituoso, fila separada por tenant.
+- [ ] Webhooks: assinatura, reentrega limitada, desativação de destino defeituoso, fila separada por tenant, destino validado a cada entrega e saída sem rota para a rede interna.
 - [ ] Cada opção e extensão tem dono, documentação e diagnóstico acessível ao suporte.
 - [ ] Mudança de esquema de configuração tem migração e compatibilidade para valores existentes.
 
@@ -203,11 +204,12 @@ config_value(
 entitlement(
   tenant_id  TEXT NOT NULL,
   capability TEXT NOT NULL,                -- ex.: 'advanced_export'
-  scope      TEXT NOT NULL,                -- 'tenant'|'resource'|'consumption'
-  limit_qty  INT NULL,
-  valid_from TIMESTAMP NOT NULL, valid_to TIMESTAMP NULL,
+  scope      TEXT NOT NULL,                -- 'tenant'|'user'|'resource'|'consumption'|'service_level'
+  subject_id TEXT NOT NULL,                -- usuário ou recurso; o próprio tenant_id nos demais escopos
+  limit_qty  INT NULL,                     -- quantidade comprada; a quota é derivada daqui
+  valid_from TIMESTAMP NOT NULL, valid_to TIMESTAMP NULL,   -- NULL = sem fim
   source_ref TEXT NOT NULL,                -- contrato/pedido de origem
-  PRIMARY KEY (tenant_id, capability)
+  PRIMARY KEY (tenant_id, capability, scope, subject_id, valid_from)   -- cabe a renovação já contratada
 )
 ```
 
@@ -220,7 +222,8 @@ function effective(tenant, key):
     plan_v   = lookup(scope='plan',   tenant.plan_id, key)
     tenant_v = lookup(scope='tenant', tenant.id,      key)
     origin = 'default'
-    if plan_v exists:                  v = plan_v;   origin = 'plan'
+    if plan_v exists and k.overridable_by != 'none':
+        v = plan_v;                    origin = 'plan'
     if tenant_v exists and k.overridable_by == 'tenant':
         candidate = tenant_v
         if validate(k.schema, candidate, ceiling = plan_ceiling(tenant, key)):
@@ -229,9 +232,9 @@ function effective(tenant, key):
             log_and_alert(tenant, key) # nunca aplica valor inválido
     return (v, origin)
 
-function can_use(tenant, capability):
-    e = entitlement_cache.get(tenant.id, capability)   # TTL curto + invalidação
-    return e exists and now() in [e.valid_from, e.valid_to)
+function can_use(tenant, capability, scope, subject_id):
+    rows = entitlement_cache.get(tenant.id, capability, scope, subject_id)   # TTL curto + invalidação
+    return any e in rows where e.valid_from <= now() and (e.valid_to is null or now() < e.valid_to)
 ```
 
 **Campos personalizados por metadados (colunas reservadas + pivot)**
@@ -241,7 +244,7 @@ custom_field_def(
   tenant_id TEXT, object_type TEXT, field_id TEXT, label TEXT,
   data_type TEXT, required BOOL, is_indexed BOOL, slot INT,   -- slot => coluna física
   PRIMARY KEY (tenant_id, object_type, field_id),
-  UNIQUE (tenant_id, object_type, slot)
+  UNIQUE (tenant_id, object_type, slot)        -- campo apagado segura o slot até a limpeza
 )
 
 record(                                        -- partição/índice por tenant_id
@@ -257,7 +260,7 @@ record_index(                                  -- só para campos is_indexed = t
 CREATE INDEX ON record_index (tenant_id, object_type, field_id, num_value);
 ```
 
-Regras da escrita: validar contra `custom_field_def` do tenant; gravar no slot; em campos indexados, atualizar `record_index` na mesma transação. Consulta filtrada passa por `record_index` (sempre com `tenant_id`) e depois busca o registro. Limite: máximo de campos por objeto e de campos indexados por plano.
+Regras da escrita: validar contra `custom_field_def` do tenant; gravar no slot; em campos indexados, atualizar `record_index` na mesma transação. Ao apagar um campo, marcar a definição como apagada e só liberar o slot depois de limpá-lo em todos os registros do tenant; sem isso, os valores antigos reaparecem no campo novo. Consulta filtrada passa por `record_index` (sempre com `tenant_id`) e depois busca o registro. Limite: máximo de campos por objeto e de campos indexados por plano.
 
 **Execução de lógica do tenant (fronteira)**
 

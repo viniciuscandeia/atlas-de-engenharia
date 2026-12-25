@@ -69,9 +69,9 @@ Telemetria de observabilidade é projetada para amostrar e descartar. Medição 
 
 22. **DEVE** definir o propósito da medição antes de escolher o método: custo médio por tenant, custo exato para cobrança, identificação de discrepantes ou redução de custo total. Porque: o propósito determina a precisão e evita engenharia excessiva.
 23. **DEVE** registrar eventos de uso para cobrança e para quota em pipeline próprio, separado da telemetria de observabilidade, sem amostragem. Porque: amostragem e descarte são aceitáveis para diagnóstico e inaceitáveis para contabilidade.
-24. **DEVE** tornar o evento de uso idempotente (identificador único do evento ou chave natural), com tenant, grandeza, quantidade, unidade, instante de ocorrência e instante de registro. Porque: reentrega é a regra em sistemas distribuídos e duplica cobrança se o evento não for idempotente.
-25. **DEVE** agregar o consumo de forma assíncrona em lote (janelas por hora ou por dia), mantendo os eventos brutos pelo prazo de contestação. Porque: precisão em tempo real raramente é necessária e custa caro; os eventos brutos permitem recalcular quando uma regra de preço mudar.
-26. **DEVE** reconciliar periodicamente o consumo medido por tenant com a fatura do recurso compartilhado e com o sistema de cobrança. Porque: a soma dos tenants deve explicar o total; resíduo grande indica métrica faltando.
+24. **DEVE** tornar o evento de uso idempotente (identificador único do evento ou chave natural), derivado da operação e não gerado por tentativa, gravado na mesma transação do efeito cobrado ou por tabela de saída, com tenant, grandeza, quantidade, unidade, instante de ocorrência e instante de registro. Porque: reentrega é a regra em sistemas distribuídos e duplica cobrança se o evento não for idempotente; gravado fora da transação, uma queda perde o uso ou cobra o que não aconteceu.
+25. **DEVE** agregar o consumo de forma assíncrona em lote (janelas por hora ou por dia), mantendo os eventos brutos pelo prazo de contestação. Evento atrasado entra na janela durante um prazo de tolerância; depois do fechamento vira ajuste no ciclo seguinte, nunca alteração de fatura emitida. Porque: precisão em tempo real raramente é necessária e custa caro; os eventos brutos permitem recalcular quando uma regra de preço mudar.
+26. **DEVE** reconciliar periodicamente a soma do uso por tenant com o uso total medido no próprio recurso, e o faturado com o sistema de cobrança; o que sobra vira linha "não atribuído", com alerta acima da tolerância. Porque: comparar o custo já rateado com a fatura fecha sempre; só o uso não atribuído revela métrica faltando ou carga sem tenant.
 27. **DEVERIA** escolher uma métrica indicativa por recurso compartilhado e revisar a hipótese com medição real de tempos em tempos. Porque: armazenamento pode não representar a carga de computação de um tenant que lê muito.
 28. **DEVERIA** preferir métrica de transação de negócio (documentos criados, pedidos processados) quando existir uma função central e fácil de medir. Porque: é barata de instrumentar, em um só ponto, e explicável ao cliente.
 29. **DEVERIA** usar métrica ponderada por custo (tempo de processamento, unidades de trabalho) em vez de contagem de requisições quando as requisições tiverem custos muito diferentes. Porque: contar requisições presume que todas custam o mesmo.
@@ -90,7 +90,7 @@ Telemetria de observabilidade é projetada para amostrar e descartar. Medição 
 
 ### Operação e suporte
 
-39. **DEVE** ter console administrativo de tenants desde a primeira versão em produção, com: estado do ciclo de vida, plano, célula/região, versão, quotas e consumo corrente, flags e configuração efetiva, saúde (erro, latência, throttling), eventos recentes e acesso rápido aos logs e traces filtrados pelo tenant. Porque: sem ele, o suporte depende de consulta manual ao banco, que é lenta e é fonte de vazamento.
+39. **DEVE** ter, desde a primeira versão em produção, um caminho de leitura por tenant com escopo e trilha; com poucos tenants basta um conjunto de consultas e scripts versionados. **DEVERIA** evoluí-lo para console quando houver dezenas de tenants ou equipe de suporte separada, com: estado do ciclo de vida, plano, célula/região, versão, quotas e consumo corrente, flags e configuração efetiva, saúde (erro, latência, throttling), eventos recentes e acesso aos logs e traces filtrados pelo tenant. Porque: sem ele, o suporte depende de consulta manual ao banco, que é lenta e é fonte de vazamento.
 40. **DEVE** usar uma identidade e um caminho de acesso de suporte distintos dos de usuários do tenant, com acesso mínimo, por tempo limitado, com justificativa registrada (ticket) e trilha de tudo que foi visto e alterado. Porque: o suporte acessa dados de cliente e isso precisa ser autorizado e auditável. A trilha em si segue [seguranca-por-design](../seguranca-por-design/).
 41. **DEVERIA** exigir consentimento do tenant, ou aprovação de segundo operador, para acesso a conteúdo (não a metadados) em tenants com exigência contratual. Porque: separa o diagnóstico operacional (metadados, taxas, estados) do acesso a dados de negócio.
 42. **DEVERIA** oferecer "ver como o tenant" (simulação com escopo e somente leitura) em vez de compartilhar credenciais ou trocar para a identidade do usuário. Porque: reproduz o problema sem expor segredos e sem confundir a autoria nas trilhas.
@@ -140,7 +140,7 @@ Telemetria de observabilidade é projetada para amostrar e descartar. Medição 
 - [ ] Pipeline de uso separado da telemetria, idempotente, sem amostragem, com retenção de eventos brutos.
 - [ ] Grandeza de consumo escolhida por recurso compartilhado e chave de rateio declarada.
 - [ ] Mapa tenant → célula/fragmento → versão → plano → contato de incidente, mantido automaticamente.
-- [ ] Console administrativo de tenants e acesso de suporte com escopo, prazo, justificativa e trilha previstos desde o início.
+- [ ] Caminho de leitura por tenant (scripts versionados ou console) e acesso de suporte com escopo, prazo, justificativa e trilha previstos desde o início.
 - [ ] Modelo de comunicação de incidente por tenant e por plano definido.
 
 **Ao revisar**
@@ -149,7 +149,8 @@ Telemetria de observabilidade é projetada para amostrar e descartar. Medição 
 - [ ] Nenhum rótulo de métrica com valor ilimitado; número de séries ativas dentro do orçamento.
 - [ ] Contexto de tenant lido de cabeçalho propagado é validado e não é usado para autorização.
 - [ ] Consulta de suporte a telemetria exige filtro de tenant e respeita o escopo do operador.
-- [ ] Eventos de uso são idempotentes; soma por tenant reconcilia com total do recurso e com a cobrança.
+- [ ] Eventos de uso são idempotentes e nascem com o efeito; a soma por tenant é comparada com o uso total medido no recurso, e o não atribuído aparece em linha própria.
+- [ ] Evento atrasado tem destino definido: janela em tolerância ou ajuste no ciclo seguinte.
 - [ ] A ferramenta de monitoramento não é a fonte da cobrança.
 - [ ] Indicadores de saúde separam rejeição por quota de falha do sistema.
 - [ ] Existe ranking atualizado de maiores consumidores e dele sai o ajuste de quotas.
@@ -203,21 +204,29 @@ metrica_tenant:   taxa, erro, latencia, throttling  por (tenant_id)
 limite_series_por_metrica = estimativa(|conjunto_monitorado| × rotas × status × buckets) × folga
 
 // 4. Medição de consumo (fora da telemetria, sem amostragem, idempotente)
-registrar_uso(evento_id, tenant_id, grandeza, quantidade, unidade, ocorrido_em)
-  INSERT em tabela_uso ON CONFLICT (evento_id) DO NOTHING
+// evento_id derivado da operação (ex.: tenant_id + pedido_id + grandeza), igual em toda repetição;
+// gravado na transação do efeito, ou na tabela de saída dela
+registrar_uso(evento_id, tenant_id, grandeza, quantidade, unidade, ocorrido_em, registrado_em)
+  em uma transação:
+    INSERT em tabela_uso ON CONFLICT (evento_id) DO NOTHING
+    se 0 linhas inseridas: retornar                       // repetido: nem uso nem ajuste de novo
+    se a janela de ocorrido_em já fechou: lançar ajuste no ciclo atual
 
 // Agregação em lote por janela
 uso_janela(tenant, grandeza, janela) = SOMA(quantidade) em tabela_uso
 
-// Rateio de recurso compartilhado
-chave_rateio_v3 = proporcional(uso_janela(tenant, "unidades_trabalho", janela))
-custo_tenant    = custo_dedicado(tenant) 
+// Reconciliação: compara uso medido por dois caminhos independentes, antes de ratear
+total          = uso_medido_no_recurso(grupo, janela)      // contador do próprio recurso, não a soma dos tenants
+nao_atribuido  = total - SOMA(uso_janela(tenant, "unidades_trabalho", janela) para tenant em grupo)
+se |nao_atribuido| / total > tolerancia: alertar(grupo, janela, nao_atribuido)
+
+// Rateio de recurso compartilhado: a chave usa o total medido, então o não atribuído não some
+chave_rateio_v3(tenant) = uso_janela(tenant, "unidades_trabalho", janela) / total
+custo_tenant    = custo_dedicado(tenant)
                 + custo_compartilhado_variavel(grupo) × chave_rateio_v3(tenant)
                 + custo_fixo_plataforma(grupo) / numero_tenants(grupo)
 registrar(custo_tenant, chave = "v3", janela)
-
-// Reconciliação
-ASSERT SOMA(custo_tenant do grupo) ≈ fatura_do_recurso(grupo)   // tolerância declarada
+registrar_linha("não atribuído", grupo, custo_compartilhado_variavel(grupo) × nao_atribuido / total)
 
 // Incidente: quais tenants foram afetados?
 afetados = tenants_em(dimensao_de_falha)                  // via mapa de posicionamento

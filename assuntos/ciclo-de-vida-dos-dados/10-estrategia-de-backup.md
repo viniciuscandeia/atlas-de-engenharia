@@ -47,10 +47,10 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 5. **DEVE** manter ao menos uma cópia imutável com trava de retenção, ou offline, para os dados críticos. Porque: é a última defesa contra exclusão maliciosa ou por credencial comprometida.
 6. **DEVE** inventariar todos os armazenamentos de estado (bancos, filas duráveis, objetos, índices, configuração, segredos, imagens-base, definições de infraestrutura) e classificar quais entram no backup, e quais podem ser reconstruídos de outra fonte. Porque: o que não está no inventário (ver [02-inventario-e-classificacao-de-dados.md](./02-inventario-e-classificacao-de-dados.md)) não é protegido.
 7. **DEVE** garantir consistência da cópia: usar o mecanismo nativo de cópia consistente do armazenamento (cópia base com registro contínuo, snapshot coerente com a aplicação ou quiescência controlada). Porque: cópia de arquivos de um armazenamento em uso é inconsistente.
-8. **DEVE** definir, para sistemas com vários armazenamentos, um ponto de coerência: ou capturar todos em janela coordenada e registrar o marcador de tempo de cada um, ou escolher uma fonte de verdade e reconstruir os derivados. Porque: restaurar o banco ao instante T e os objetos ao instante T+1h gera referências quebradas.
+8. **DEVE** definir, para sistemas com vários armazenamentos, um ponto de coerência: ou capturar todos em janela coordenada e registrar o marcador de tempo de cada um, ou escolher uma fonte de verdade e reconstruir os derivados. Porque: restaurar o banco ao instante T e os objetos ao instante T+1h gera referências quebradas. Na janela coordenada, copie primeiro quem referencia (banco) e depois o referenciado (objetos), e adie a exclusão física de objetos por pelo menos a duração da janela: objeto a mais é órfão removível, objeto a menos é perda.
 9. **DEVE** criptografar as cópias em repouso e em trânsito e restringir o acesso por função mínima, com acesso de leitura e de exclusão separados. Porque: o backup contém praticamente todo o conteúdo da origem e frequentemente fica com controles mais frouxos. A gestão das chaves é tratada em [../seguranca-por-design/](../seguranca-por-design/), e as chaves precisam ser recuperáveis de forma independente da produção, ou o backup vira lixo cifrado.
 10. **DEVE** separar o papel que executa backups do papel que os apaga ou altera a retenção, com aprovação dupla para exclusão antecipada. Porque: uma única credencial comprometida não pode apagar todas as cópias.
-11. **DEVE** alinhar a retenção dos backups à política de retenção dos dados e à obrigação de eliminar (ver [03-politica-de-retencao.md](./03-politica-de-retencao.md) e [07-propagacao-da-exclusao-e-eliminacao-definitiva.md](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md)): o dado excluído deve sair dos backups no prazo máximo documentado, ou o sistema deve garantir que, ao restaurar, a exclusão seja reaplicada. Porque: backup é cópia de dado pessoal e não pode reter indefinidamente o que deveria ter sido eliminado.
+11. **DEVE** alinhar a retenção dos backups à política de retenção dos dados e à obrigação de eliminar (ver [03-politica-de-retencao.md](./03-politica-de-retencao.md) e [07-propagacao-da-exclusao-e-eliminacao-definitiva.md](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md)): o dado excluído deve sair dos backups no prazo máximo documentado, e, enquanto não sai, toda restauração reaplica o registro de eliminações como definido em [Restore testado](./11-restore-testado.md) (regra 30). Porque: backup é cópia de dado pessoal e não pode reter indefinidamente o que deveria ter sido eliminado.
 12. **DEVE** respeitar suspensões de descarte (ver [04-retencao-legal-e-suspensao-de-descarte.md](./04-retencao-legal-e-suspensao-de-descarte.md)): a rotação não pode expirar cópias sob retenção legal. Porque: a trava de imutabilidade e a suspensão devem poder coexistir sem destruir prova.
 13. **DEVE** manter, junto às cópias, o necessário para restaurar em outro ambiente: esquemas, definições de infraestrutura, imagens-base, binários ou instruções de versão e licenças. Porque: restaurar dados sem o ambiente que os lê não recupera o serviço.
 14. **DEVE** monitorar cada execução: sucesso, tamanho, duração, volume anômalo e ausência do sinal de conclusão (alerta quando o sinal esperado não chega). Porque: o modo de falha mais comum é o backup que para sem ninguém perceber.
@@ -123,7 +123,7 @@ relacionados: [ciclo-de-vida-dos-dados/03-politica-de-retencao, ciclo-de-vida-do
 | Job falha há semanas sem alerta | Alerta por ausência de sinal de sucesso |
 | Backup guardado sem criptografia ou com chave só na produção | Criptografar e guardar chave com recuperação independente |
 | Retenção indefinida "por segurança" | Retenção por camada, ligada à política de retenção |
-| Dado eliminado reaparece após restauração | Registro de exclusões reaplicado após restore; prazo máximo de permanência nos backups |
+| Dado eliminado reaparece após restauração | Registro de eliminações, guardado fora do domínio restaurado, reaplicado antes de a aplicação subir; prazo máximo de permanência nos backups |
 | Nenhuma restauração jamais executada | Rotina de restauração testada |
 | Só o banco está no backup; filas, objetos e configuração ficaram de fora | Inventário dos armazenamentos de estado e escopo explícito |
 
@@ -156,21 +156,26 @@ classe CRITICO_TRANSACIONAL:
   criptografia: em_repouso + em_transito, chave_recuperavel_fora_da_producao
   consistencia:
     ponto_de_coerencia: marcador T registrado no inicio da janela
-    ordem: [objetos, fila, banco]  # fonte de verdade = banco; derivados reconstruiveis
+    ordem: [banco, fila, objetos]  # quem referencia primeiro; fonte de verdade = banco
+    exclusao_fisica_de_objetos: adiada por >= duracao da janela
+    ao_restaurar: descartar mensagens e objetos posteriores a T que o banco nao conhece
   papeis:
     gravar: agente_de_backup
     restaurar: operador_de_recuperacao
     apagar_antes_do_prazo: aprovacao_dupla
   alertas: [execucao_ausente, volume_anomalo, falha_de_arquivamento, cadeia > 14]
-  eliminacao: ao_restaurar, reaplicar registro_de_exclusoes ate o instante T
+  eliminacao: ao restaurar ao ponto P, reaplicar o registro de eliminacoes (topico 11): tudo que foi
+              concluido depois de P ou ainda nao tem conclusao, antes de subir a aplicacao
 
 funcao restaurar_a_ponto_no_tempo(alvo):
   base = ultima_base_com_fim < alvo
   copiar(base) -> destino
   reproduzir(registro_continuo, de=base.fim, ate=alvo)
   verificar_integridade(destino)
-  reaplicar(registro_de_exclusoes)
-  liberar_acesso_somente_apos_verificacao
+  exigir registro_de_eliminacoes e central de suspensoes acessiveis   # vivem fora deste dominio
+  reaplicar_eliminacoes(destino, P = alvo)                             # definida no topico 11
+  verificar_reaplicacao(destino)
+  so_entao subir a aplicacao e, por ultimo, religar os jobs de descarte
 ```
 
 ## Referências

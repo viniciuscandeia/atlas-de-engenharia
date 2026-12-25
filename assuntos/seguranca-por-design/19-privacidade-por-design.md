@@ -13,7 +13,7 @@ relacionados: [seguranca-por-design/01-principios-de-design-seguro, seguranca-po
 
 **Privacidade não é segurança.** Segurança protege dado contra acesso não autorizado (confidencialidade, integridade, disponibilidade). Privacidade trata do que a organização *autorizada* faz com o dado: coleta demais, usa para fim diferente, combina, infere, expõe a quem não precisa, retém sem necessidade. Um sistema pode ser perfeitamente seguro e violar privacidade (o próprio operador perfila o usuário além do combinado). Segurança é condição necessária; não é suficiente. Daí a necessidade de análise própria de ameaças (seção Regras, itens 30 a 33).
 
-**Privacidade por design** (também desde a concepção) é tratar privacidade como requisito de arquitetura, decidido antes e durante o projeto, não como camada ou política aplicada depois. Origem em Cavoukian (anos 1990), formalizada em sete princípios: proativo e não reativo; privacidade como padrão; privacidade embutida no design; funcionalidade total (soma positiva, não soma zero); segurança ponta a ponta durante todo o ciclo de vida; visibilidade e transparência; respeito pela privacidade do usuário. Hoje é obrigação legal em vários regimes: o regulamento europeu (art. 25) exige proteção de dados desde a concepção e por padrão, considerando estado da técnica, custo, natureza, escopo, contexto e finalidade do tratamento e riscos a direitos das pessoas; a lei brasileira (art. 46, par. 2) exige medidas de segurança desde a fase de concepção do produto ou serviço até a execução, e (art. 6) os princípios de finalidade, adequação, necessidade, transparência, segurança, prevenção, não discriminação e responsabilização.
+**Privacidade por design** (também desde a concepção) é tratar privacidade como requisito de arquitetura, decidido antes e durante o projeto, não como camada ou política aplicada depois. Origem em Cavoukian (anos 1990), formalizada em sete princípios: proativo e não reativo; privacidade como padrão; privacidade embutida no design; funcionalidade total (soma positiva, não soma zero); segurança ponta a ponta durante todo o ciclo de vida; visibilidade e transparência; respeito pela privacidade do usuário. Hoje é obrigação legal em vários regimes: o regulamento europeu (art. 25) exige proteção de dados desde a concepção e por padrão, considerando estado da técnica, custo, natureza, escopo, contexto e finalidade do tratamento e riscos a direitos das pessoas; a lei brasileira (art. 46, par. 2) exige medidas de segurança desde a fase de concepção do produto ou serviço até a execução, e (art. 6) os princípios de finalidade, adequação, necessidade, livre acesso, qualidade dos dados, transparência, segurança, prevenção, não discriminação e responsabilização e prestação de contas.
 
 **Privacidade por padrão**: sem nenhuma ação do titular, só o dado necessário para cada finalidade específica é tratado, em quantidade, extensão, prazo de guarda e acessibilidade. Configuração inicial permissiva demais (perfil público, compartilhamento ligado, coleta opcional ativa) viola o princípio.
 
@@ -257,24 +257,35 @@ TABLE pseudonym_map (             -- chave de reversão em outro compartimento, 
   domain TEXT, subject_ref OPAQUE_ID, subject_id OPAQUE_ID
 )
 
--- Consentimento como registro de primeira classe
-TABLE consent_record (
-  subject_id OPAQUE_ID, purpose TEXT, notice_version TEXT,
-  granted_at TIMESTAMP, channel TEXT, revoked_at TIMESTAMP NULL
+-- Consentimento como registro de primeira classe: só acréscimo, uma linha por concessão ou revogação
+TABLE consent_event (
+  consent_id  OPAQUE_ID PRIMARY KEY,       -- vem do pedido; reenvio não cria evento novo nem desfaz revogação posterior
+  subject_id  OPAQUE_ID, purpose TEXT,
+  seq         INTEGER,                     -- atribuído pelo servidor na gravação; define a ordem
+  kind        ENUM(grant, revoke),
+  notice_version TEXT, channel TEXT, recorded_at TIMESTAMP,
+  UNIQUE (subject_id, purpose, seq)
 )
+
+FUNCTION basis_valid(subject_id, purpose):      -- erro ou ausência de resposta => falso
+  IF legal_basis(purpose) <> "consent": RETURN other_basis_applies(subject_id, purpose)   -- ex.: contrato ativo
+  last = consent_event de maior seq para (subject_id, purpose)     -- lido da fonte, não de réplica atrasada
+  RETURN last existe AND last.kind = grant
+         AND last.notice_version IN versions_still_valid(purpose)  -- texto que mudou de sentido exige nova concessão
 
 -- Imposição de finalidade no ponto de uso
 FUNCTION read_personal(subject_id, fields, purpose, caller):
   REQUIRE purpose IN registered_purposes(caller)
-  REQUIRE basis_valid(subject_id, purpose)        -- contrato, ou consentimento não revogado
+  REQUIRE basis_valid(subject_id, purpose)
   REQUIRE fields ⊆ allowed_fields(purpose)        -- minimização de saída
-  log_access(caller, subject_id, fields, purpose) -- evidência sem repetir o dado
+  REQUIRE log_access(caller, subject_id, fields, purpose)   -- evidência sem repetir o dado; sem registro, sem leitura
   RETURN project(identity_store, subject_id, fields)
 
 -- Verificação na entrega
 CHECK schema_change:   toda coluna sem CLASSIFIED(...) reprova a revisão
 CHECK log_statements:  campo com classificação >= personal em log reprova
-CHECK consent_revoke:  teste e2e: revogar => consumidores deixam de ler em até N minutos
+CHECK consent_revoke:  teste e2e: revogar => consumidores deixam de ler em até N minutos;
+                       conceder, revogar e reenviar a concessão antiga => continua revogado
 
 -- Modelagem de ameaças de privacidade (fragmento sobre o fluxo "checkout -> transportadora")
 THREAT linking:         transportadora cruza telefone com outras entregas  => mitigar: enviar só o necessário; contrato proíbe finalidade secundária

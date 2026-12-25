@@ -52,7 +52,7 @@ Há níveis de aplicação complementares, e cada caminho de requisição precis
 4. **DEVE** usar o mesmo identificador de decisão (e a versão da política e dos dados usados) em cada decisão registrada, de modo que se possa reconstruir por que um acesso foi permitido ou negado. Porque: sem isso a depuração e a auditoria dependem de reproduzir o estado passado, que já mudou.
 5. **DEVE** limitar a janela de inconsistência por escrito (tempo máximo de propagação de política, de dados e de cache) e testar que revogações respeitam esse limite. Porque: a promessa de "remoção imediata" é falsa em qualquer sistema com cópias.
 6. **DEVE** tratar mudanças de permissão de alto risco (remoção de acesso, desligamento de pessoa, rebaixamento de papel) com caminho que contorne ou invalide cache e use dado fresco ou versão mínima exigida. Porque: o custo de manter acesso indevido por alguns minutos é assimétrico ao custo de uma consulta extra.
-7. **DEVE** autenticar mutuamente PEP e PDP e proteger o canal de distribuição de política (integridade e origem verificadas, preferencialmente assinatura). Porque: quem adultera o decisor ou a política decide quem acessa tudo.
+7. **DEVE** autenticar mutuamente PEP e PDP e proteger o canal de distribuição de política (integridade, origem e atualidade verificadas: assinatura e versão monotônica; pacote de versão igual ou menor que a ativa é recusado). Porque: quem adultera o decisor ou a política decide quem acessa tudo, e um pacote antigo, mesmo assinado, devolve permissões já removidas.
 8. **DEVE** manter a última política e os últimos dados válidos ao falhar a atualização, nunca zerar nem trocar por conteúdo parcial; a ativação de uma versão nova deve ser atômica e falhar para a versão anterior. Porque: política vazia pode significar "tudo negado" (indisponibilidade total) ou "tudo permitido" (brecha) conforme o motor.
 9. **DEVERIA** colocar o PDP como processo auxiliar ao lado do serviço ou como biblioteca quando a latência de decisão importar (rota quente, decisões múltiplas por requisição) e a política puder ser distribuída como artefato versionado. Porque: elimina o salto de rede e o ponto único de falha no caminho crítico.
 10. **DEVERIA** usar serviço central quando a decisão depende de grafo grande de relações ou de dados que não cabem em cada instância, ou quando a consistência forte entre serviços for requisito. Porque: replicar esses dados em cada decisor é caro e produz divergência.
@@ -125,7 +125,7 @@ Há níveis de aplicação complementares, e cada caminho de requisição precis
 | Cache de decisão por usuário e ação, sem recurso nem versão | Chave completa e expiração curta |
 | Token com centenas de permissões ou relações | Token só com identidade e permissões grossas; buscar o resto |
 | Política atualizada manualmente em cada instância | Pacote versionado, assinado e distribuído, com versão monitorada |
-| Pacote de política parcial ativado e decisor passa a negar ou permitir tudo | Ativação atômica, validação prévia e retorno à versão anterior |
+| Pacote de política parcial ativado e decisor passa a negar ou permitir tudo | Ativação atômica, validação prévia e reversão por versão nova com o conteúdo anterior |
 | Ninguém sabe por que o acesso foi concedido | Registro de decisão com versão de política e dados e entradas |
 | Registro de decisão com tokens, senhas ou dados pessoais completos | Mascarar campos antes de enviar; registrar identificadores |
 | Regra nova ligada direto em produção e acessos legítimos quebram | Modo de observação, comparação, ligação gradual |
@@ -155,23 +155,29 @@ função borda(req):
 
 # Serviço dono do dado (PEP fino)
 função aprovar_pedido(id_usuario, id_pedido):
-    pedido = repositorio.ler(id_pedido)               # estado atual do recurso
-    d = pdp.decidir({
-          entidade: {tipo: "usuario", id: id_usuario},
-          acao:     {nome: "aprovar"},
-          recurso:  {tipo: "pedido", id: id_pedido,
-                     propriedades: {dono: pedido.dono, valor: pedido.valor,
-                                    estado: pedido.estado, tenant: pedido.tenant}},
-          contexto: {versao_dados_minima: pedido.versao_permissoes}
-        }, tempo_limite = 20ms)
-    se d.erro ou não d.decisao:
-        se recurso_sigiloso(pedido): responder(404) senão responder(403)
-    executar_aprovacao(pedido)
+    em transação:                                     # decisão e efeito sobre a mesma versão do recurso
+        pedido = repositorio.ler_para_atualizar(id_pedido)     # trava a linha até o fim
+        se pedido nulo: responder(404)
+        d = pdp.decidir({
+              entidade: {tipo: "usuario", id: id_usuario},
+              acao:     {nome: "aprovar"},
+              recurso:  {tipo: "pedido", id: id_pedido,
+                         propriedades: {dono: pedido.dono, valor: pedido.valor,
+                                        estado: pedido.estado, tenant: pedido.tenant}},
+              contexto: {versao_dados_minima: pedido.versao_permissoes}
+            }, tempo_limite = 20ms)                   # curto: há trava aberta
+        se d.erro:          desfazer; responder(503)  # não houve decisão: nega agora, repetível, visível na métrica de erro
+        se não d.decisao:   desfazer; responder(recurso_sigiloso(pedido) ? 404 : 403)
+        executar_aprovacao(pedido)
+    # sem trava longa: gravar com condição "versao == pedido.versao"; 0 linhas -> decidir de novo
 
 # Lista: a decisão vira filtro
-função listar_pedidos(id_usuario):
+função listar_pedidos(id_usuario, tenant):
     cond = pdp.condicoes({entidade: id_usuario, acao: "ler", tipo_recurso: "pedido"})
-    retornar repositorio.consultar("SELECT * FROM pedidos WHERE " + cond.para_consulta())
+    se cond.erro:              responder(503)         # nunca consultar sem filtro
+    se cond.nega_tudo:         retornar []
+    filtro = cond.para_filtro_parametrizado()         # valores como parâmetros, nunca texto concatenado
+    retornar repositorio.consultar(pedidos, onde = (tenant == :tenant) E filtro)   # tenant fixo, fora da política
 
 # Registro de decisão (no PDP, uma linha por decisão)
 { id_decisao, instante, entidade, acao, recurso, decisao,
@@ -189,9 +195,11 @@ função migrar_verificacao(entrada):
 função aplicar_pacote(pacote):
     se não verificar_assinatura(pacote): manter_atual(); alertar(); retornar
     se não validar(pacote):              manter_atual(); alertar(); retornar
+    se pacote.versao <= estado_atual.versao: manter_atual(); alertar(); retornar   # reapresentação ou espelho atrasado
+    persistir_em_disco(pacote)                        # antes de ativar: após reinício, volta a mesma versão
     trocar_atomicamente(estado_atual, pacote)
-    persistir_em_disco(pacote)                        # recuperar após reinício sem rede
     publicar_metrica("versao_politica", pacote.versao)
+# Reverter = publicar o conteúdo antigo com versão nova, nunca reapresentar o pacote antigo.
 ```
 
 ## Referências

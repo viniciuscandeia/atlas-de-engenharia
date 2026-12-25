@@ -43,12 +43,12 @@ Riscos gerais de segurança de aplicações (lista exaustiva de ameaças) ficam 
 7. **DEVE** tornar a recuperação de conta tão forte quanto o login mais forte que a conta usa, e não permitir que um fator fraco emita um fator forte. Porque: o atacante ignora a porta forte e usa a recuperação.
 8. **DEVE** autenticar cada serviço chamador e autorizar cada chamada interna, mesmo dentro da rede privada. Porque: o perímetro cai por um único serviço comprometido, e a rede interna deixa de ser prova de identidade.
 9. **DEVE** usar uma identidade por pessoa e uma identidade por carga de trabalho, nunca conta compartilhada. Porque: sem identidade individual não há trilha de auditoria, desligamento seletivo nem revogação sem interromper todos.
-10. **DEVE** exigir segundo fator em login, em ações sensíveis e em todos os canais de acesso, incluindo APIs e clientes móveis, e desativar caminhos legados que o contornam. Porque: o segundo fator só vale o canal menos protegido.
+10. **DEVE** aplicar o segundo fator, quando exigido (ver Decisões), em todos os canais de acesso: login, ações sensíveis, APIs e clientes móveis; e desativar caminhos legados que o contornam. Porque: o segundo fator só vale o canal menos protegido.
 11. **DEVE** expressar permissões como dados (papéis, políticas, relações) alterados sem nova versão do código. Porque: papéis codificados em condicionais espalham a regra, impedem auditoria e travam a evolução para requisitos corporativos.
 12. **DEVERIA** preferir fatores resistentes a phishing quando o risco ou a regulação justifica, e tratar códigos por SMS ou voz como fallback de risco aceito explicitamente. Porque: códigos digitados podem ser retransmitidos por um proxy, e o canal telefônico sofre troca de chip e redirecionamento.
 13. **DEVERIA** adotar um provedor de identidade existente, salvo se identidade for o diferencial do produto ou houver restrição de soberania ou custo comprovada. Porque: o custo recorrente está em manutenção, abuso e conformidade, não na primeira versão.
 14. **DEVERIA** centralizar a decisão de autorização em um ponto de decisão com interface única, mantendo a aplicação distribuída nos pontos de aplicação. Porque: regras espalhadas divergem, e uma mudança de política passa a exigir caça por todo o código.
-15. **DEVERIA** evoluir identidade na ordem da seção Decisões (roteiro), antecipando só o que o próximo marco do produto exige. Porque: construir recursos corporativos cedo demais é custo sem cliente, e adiar a modelagem de contas e organizações cobra o preço mais alto.
+15. **DEVERIA** evoluir identidade na ordem da seção Decisões (roteiro), antecipando só o que o próximo marco do produto exige. Porque: construir recursos corporativos cedo demais é custo sem cliente, e adiar a separação de conta e credencial ou a associação conta–organização cobra o preço mais alto.
 16. **EVITAR** armazenar credenciais de longa duração em local acessível a código de página ou a qualquer processo do dispositivo sem proteção. Porque: uma única falha de injeção de script ou de leitura de disco entrega a conta por meses.
 17. **EVITAR** que o mesmo segredo sirva a vários ambientes, serviços ou finalidades. Porque: o vazamento em um ambiente fraco compromete o forte.
 18. **EVITAR** depender de rótulos de interface (botão oculto, rota não listada) como controle de acesso. Porque: o usuário controla o cliente.
@@ -90,7 +90,7 @@ Regra de bolso: comece com RBAC encapsulado; adicione atributos quando papéis p
 | Identidade não é diferencial e há equipe pequena | Adotar provedor de identidade gerenciado | Hospedar solução aberta |
 | Há exigência de residência de dados, isolamento total ou personalização que o gerenciado não cobre | Hospedar solução aberta madura, com equipe operando | Construir apenas a camada de produto sobre protocolo padrão |
 | Clientes corporativos pedem logon único e provisionamento automático | Provedor com federação e provisionamento prontos ([federação](./14-autenticacao-federada-e-logon-unico.md), [provisionamento](./26-provisionamento-e-desprovisionamento.md)) | Construir só se o catálogo de integrações for o produto |
-| Já existe base de usuários em sistema próprio | Migrar gradualmente, validando credenciais antigas no primeiro login e atualizando o formato do hash | Manter ambos com fonte única da verdade |
+| Já existe base de usuários em sistema próprio | Importar os hashes em lote quando exportáveis e atualizar o formato no login ([provedor](./15-provedor-de-identidade-construir-ou-adotar.md)) | Migração gradual no login só para o que não pode ser exportado, com prazo para desligar o legado |
 | Contas e modelo de acesso do domínio são complexos | Adotar a autenticação, e manter a modelagem de organização e autorização como parte do produto | Adotar também a autorização, se simples |
 
 Construir por conta própria só se justifica com requisito que o mercado não cobre e com equipe dedicada para abuso, atualização criptográfica e conformidade. Mesmo adotando, o produto continua dono do modelo de contas, das regras de autorização e das integrações.
@@ -119,16 +119,16 @@ Ordem sugerida, cada etapa só depois da anterior estar estável:
 
 | Etapa | Capacidade | Gatilho para avançar |
 |---|---|---|
-| 1. Fundação | Modelo de conta separado de credencial e de perfil ([modelagem](./02-modelagem-de-contas-e-identidades.md)); senha com armazenamento adequado e checagem de senhas conhecidas vazadas ([senha](./03-autenticacao-por-senha.md)); sessão segura; função única de autorização; negação por padrão | Antes do primeiro usuário real |
-| 2. Higiene | Limite de tentativas e proteção contra abuso ([proteção dos fluxos](./04-protecao-dos-fluxos-de-autenticacao.md)); verificação de contato e recuperação robusta ([recuperação](./05-recuperacao-de-conta-e-verificacao-de-contato.md)); log de eventos de segurança; aviso ao usuário em mudança de credencial | Primeiros usuários pagantes |
-| 3. Segundo fator | MFA para todos os fatores sensíveis, depois passkeys; reautenticação em ações críticas ([adaptativa](./08-autenticacao-adaptativa-e-reautenticacao.md)) | Dados sensíveis ou fraude observada |
+| 1. Fundação | Modelo de conta separado de credencial e de perfil ([modelagem](./02-modelagem-de-contas-e-identidades.md)); senha com armazenamento adequado e checagem de senhas conhecidas vazadas ([senha](./03-autenticacao-por-senha.md)); sessão segura; limite de tentativas e resposta uniforme ([proteção dos fluxos](./04-protecao-dos-fluxos-de-autenticacao.md)); verificação de contato e recuperação por token de uso único ([recuperação](./05-recuperacao-de-conta-e-verificacao-de-contato.md)); função única de autorização; negação por padrão | Antes do primeiro usuário real |
+| 2. Higiene | Detecção de abuso automatizado e alerta de picos; códigos de recuperação e canais alternativos; log de eventos de segurança; aviso ao usuário em mudança de credencial | Primeiros usuários pagantes |
+| 3. Segundo fator | MFA para contas e ações sensíveis, depois passkeys; reautenticação em ações críticas ([adaptativa](./08-autenticacao-adaptativa-e-reautenticacao.md)) | Dados sensíveis ou fraude observada |
 | 4. Clientes e APIs | Tokens por tipo de cliente, renovação com rotação, revogação ([clientes](./12-autenticacao-por-tipo-de-cliente.md)); chaves de API para integradores | Aplicativo móvel ou API pública |
 | 5. Organizações | Contas de organização, grupos, administração delegada ([organizações](./21-organizacoes-grupos-e-administracao-delegada.md)); papéis por organização | Primeiros clientes empresariais ou uso em equipe |
 | 6. Corporativo | Logon único federado, provisionamento e desprovisionamento automáticos, trilha de auditoria ([federação](./14-autenticacao-federada-e-logon-unico.md), [provisionamento](./26-provisionamento-e-desprovisionamento.md)) | Exigências de segurança de contratos grandes |
 | 7. Autorização fina | ABAC ou ReBAC, serviço de decisão, políticas versionadas | Papéis explodindo ou compartilhamento por objeto |
 | 8. Governança | Revisão periódica de acessos, acesso privilegiado com elevação temporária ([governança](./27-acesso-privilegiado-e-governanca-de-acessos.md)); ciclo de vida completo ([ciclo de vida](./25-ciclo-de-vida-de-contas.md)) | Auditoria, certificações, equipe interna crescente |
 
-O que NÃO se adia: a separação conta/credencial, a função única de autorização e o identificador interno estável do usuário. Os três custam pouco no início e muito para corrigir depois.
+O que NÃO se adia: a separação conta/credencial, a função única de autorização, o identificador interno estável do usuário e a associação conta–organização como entidade própria, mesmo com uma organização por conta. Os quatro custam pouco no início e muito para corrigir depois.
 
 ## Checklist
 

@@ -25,7 +25,7 @@ Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas
   - Tópicos: 13
   - Embasa: Livro de Golding citado por conhecimento consolidado; página retornou 403
 
-## Artigos (10)
+## Artigos (9)
 
 - https://docs.citusdata.com/en/v8.0/_static/mt-data-arch.pdf
   - Tópicos: 01
@@ -45,9 +45,6 @@ Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas
 - https://www.usenix.org/system/files/atc22-elhemali.pdf
   - Tópicos: 05
   - Embasa: Evolução do controle de admissão, rajada, capacidade adaptativa, admissão global
-- https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
-  - Tópicos: 06
-  - Embasa: Janela deslizante aproximada, contagem assíncrona fora do caminho crítico, precisão versus custo
 - https://www.vldb.org/pvldb/vol4/p494-das.pdf
   - Tópicos: 07
   - Embasa: Albatross: fases de instantâneo, cópia iterativa e handover atômico, indisponibilidade de cerca de 300 ms
@@ -58,8 +55,11 @@ Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas
   - Tópicos: 13
   - Embasa: Resumo do trabalho de reengenharia de aplicação de tenant único em multi-tenant; só resumo e metadados abertos
 
-## Blogs (22)
+## Blogs (23)
 
+- https://blog.cloudflare.com/counting-things-a-lot-of-different-things/
+  - Tópicos: 06
+  - Embasa: Janela deslizante aproximada, contagem assíncrona fora do caminho crítico, precisão versus custo
 - https://aws.amazon.com/blogs/architecture/lets-architect-multi-tenant-saas-architectures/
   - Tópicos: 01
   - Embasa: Corpo truncado; só confirma a existência da série
@@ -127,8 +127,20 @@ Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas
   - Tópicos: 12
   - Embasa: Padrões de chave do cliente, permissões mínimas, cache e revogação, modos de falha, telemetria própria
 
-## Sites e guias (48)
+## Sites e guias (52)
 
+- https://docs.aws.amazon.com/pt_br/prescriptive-guidance/latest/saas-multitenant-managed-postgresql/matrix.html
+  - Tópicos: 02
+  - Embasa: Silo como instância por tenant; ponte como banco ou schema por tenant em instância compartilhada (só a versão pt_br abriu)
+- https://www.postgresql.org/docs/current/sql-set.html
+  - Tópicos: 04
+  - Embasa: Alcance do parâmetro de sessão e de transação; quem pode alterá-lo
+- https://www.postgresql.org/docs/current/runtime-config-custom.html
+  - Tópicos: 04
+  - Embasa: Parâmetros customizados de dois nomes aceitos sem privilégio especial
+- https://www.postgresql.org/docs/current/sql-createview.html
+  - Tópicos: 04
+  - Embasa: Políticas de linha aplicadas em visão: as do dono por padrão, as do invocador quando configurado
 - https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
   - Tópicos: 01
   - Embasa: Tenant distinto de usuário; B2B, B2C e plataforma interna
@@ -170,7 +182,7 @@ Registro das URLs abertas na pesquisa dos 13 tópicos, sem duplicatas, agrupadas
   - Embasa: Tenant em toda tabela, PK liderada por tenant, unicidade
 - https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
   - Tópicos: 03, 04, 12
-  - Embasa: Seletor x autorização, falha fechada, limpeza de contexto, filas, cache, acesso administrativo e auditoria; Contexto verificado, falhar fechado, RLS forçada, cache, arquivos, logs, IDs, credenciais, testes; Chave por tenant quando exigido, condição para apagar chave, auditoria e testes de isolamento
+  - Embasa: Seletor x autorização, falha fechada, limpeza de contexto, filas, cache, acesso administrativo e auditoria; Contexto verificado, falhar fechado, RLS forçada, cache, arquivos, logs, IDs, credenciais, testes; Chave por tenant quando exigido, chave só apagada após a retenção das cópias, salvo intenção de destruir também as cópias, auditoria e testes de isolamento
 - https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/identity-and-access-management.html
   - Tópicos: 03
   - Embasa: Identidade de SaaS e propagação do token entre serviços

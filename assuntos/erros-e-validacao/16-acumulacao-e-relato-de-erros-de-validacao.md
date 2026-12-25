@@ -141,10 +141,16 @@ funcao validarPedido(entrada) -> Resultado<Pedido>:
     // regras independentes: todas rodam
     email = validarEmail(entrada.email, caminho = ["email"], n)
     itens = []
-    para i, item em entrada.itens:
-        itens.adicionar(validarItem(item, caminho = ["itens", i], n))
-    se tamanho(entrada.itens) == 0:
+    se entrada.itens == nulo:
+        n.erro(["itens"], "OBRIGATORIO", {})
+    senao se tamanho(entrada.itens) == 0:
         n.erro(["itens"], "LISTA_VAZIA", {minimo: 1})
+    senao:                                         // o máximo da lista já foi imposto na leitura (tópico 13)
+        para i, item em entrada.itens:
+            se n.truncado: parar                   // limite de erros atingido: não gasta mais trabalho
+            itens.adicionar(validarItem(item, caminho = ["itens", i], n))
+    inicio = validarData(entrada.inicio, caminho = ["inicio"], n)   // nulo se ausente ou inválida
+    fim    = validarData(entrada.fim,    caminho = ["fim"],    n)
 
     // regra dependente: só roda se as datas foram lidas
     se inicio != nulo E fim != nulo:

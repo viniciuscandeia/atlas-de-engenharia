@@ -163,15 +163,19 @@ TABELA pessoa(
   id               identificador,
   tenant_id        identificador,
   nome             texto,
-  documento_cif    binário,   -- cifra autenticada; dado associado = id || "documento"
+  documento_cif    binário,   -- cifra autenticada; dado associado = serializar(tenant_id, id, "documento")
   documento_chave  texto,     -- identificador da chave de dados usada
   documento_idx    binário,   -- hash com chave de índice, do documento normalizado, truncado
+  documento_mascara texto,    -- só os últimos dígitos, calculada na gravação
   criado_em        instante
 )
 
--- Visão como fronteira
-VISÃO pessoa_suporte_v COMO
-  SELECT id, nome, mascarar(documento_mascara_na_gravacao) AS documento_parcial
+-- Visões como fronteira; a política de linha abaixo vale também através delas
+VISÃO pessoa_v COMO                                        -- atualizável; usada pela aplicação
+  SELECT id, tenant_id, nome, documento_cif, documento_chave, documento_idx, documento_mascara
+  FROM pessoa
+VISÃO pessoa_suporte_v COMO                                -- sem texto cifrado, chave nem índice
+  SELECT id, nome, documento_mascara AS documento_parcial
   FROM pessoa
 
 -- Política de linha, negação por padrão, forçada também sobre o dono
@@ -184,18 +188,30 @@ POLÍTICA tenant_isolado EM pessoa
 FUNÇÃO gravar_documento(id, documento):
   d     = normalizar(documento)
   chave = cofre.chave_de_dados("pessoa.documento")           -- nunca chega ao banco
-  cif   = cifrar_autenticado(chave, d, associado = id || "documento")
+  cif   = cifrar_autenticado(chave, d, associado = serializar(contexto_sessao("tenant"), id, "documento"))
   idx   = truncar(hash_com_chave(cofre.chave_de_indice("pessoa.documento"), d), 32 bits)
-  banco.atualizar(pessoa, id, documento_cif = cif, documento_chave = chave.id, documento_idx = idx)
+  n = banco.atualizar(pessoa_v, id, documento_cif = cif, documento_chave = chave.id,
+                      documento_idx = idx, documento_mascara = ultimos_digitos(d))   -- os quatro juntos
+  SE n <> 1: falhar                                         -- inexistente ou de outro tenant
 
 -- Aplicação: buscar por igualdade
 FUNÇÃO buscar_por_documento(documento):
-  idx        = truncar(hash_com_chave(cofre.chave_de_indice("pessoa.documento"), normalizar(documento)), 32 bits)
-  candidatos = banco.consultar("SELECT * FROM pessoa_v WHERE documento_idx = ?", idx)
-  PARA c EM candidatos:
-    SE decifrar(c.documento_cif, associado = c.id || "documento") == normalizar(documento): devolver c
-  devolver nada                                               -- descarta falsos positivos
-  registrar_auditoria(ator, "busca_documento", contagem(candidatos))   -- sem o valor
+  alvo = normalizar(documento); achado = nada; lidos = 0; resultado = "erro"
+  TENTAR:
+    idx = truncar(hash_com_chave(cofre.chave_de_indice("pessoa.documento"), alvo), 32 bits)
+    PARA c EM banco.consultar("SELECT * FROM pessoa_v WHERE documento_idx = ?", idx):
+      lidos = lidos + 1
+      chave = cofre.chave_por_id(c.documento_chave)           -- a chave que cifrou esta linha, não a corrente
+      valor = decifrar_autenticado(chave, c.documento_cif,
+                                   associado = serializar(contexto_sessao("tenant"), c.id, "documento"))
+      SE valor = FALHA_DE_AUTENTICAÇÃO:
+        evento_de_seguranca("documento adulterado ou trocado de linha", c.id)
+        falhar                                                -- não devolver "nada" sobre dado adulterado
+      SE valor == alvo: achado = c; interromper               -- os demais são falsos positivos do índice
+    resultado = "encontrado" SE achado SENÃO "nao_encontrado"
+  AO FINAL, com ou sem erro:
+    registrar_auditoria(ator, "busca_documento", resultado, lidos)   -- sem o valor; se falhar, a função falha
+  devolver achado
 
 -- Cópia para teste
 PROCESSO exportar_para_teste:

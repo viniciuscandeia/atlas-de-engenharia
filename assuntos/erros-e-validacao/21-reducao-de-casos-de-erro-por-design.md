@@ -187,9 +187,14 @@ despachante(requisicao):
 // 7) Mascaramento com limite e observabilidade
 função enviar_confiavel(msg):
     para tentativa em 1..MAX:
-        se enviar(msg) ok: retorna
+        r = enviar(msg, id = msg.id)     // mesmo id em toda tentativa: o destino descarta repetição
+        se r é ok: retorna
+        se r é falha permanente: erro(EnvioRecusado, causa = r)      // repetir não muda
         metrica("retentativa")
-    erro(DestinoIndisponivel)   // o chamador precisa decidir: persiste
+        se tentativa < MAX: esperar(espera_crescente_com_variacao(tentativa))
+    erro(EntregaNaoConfirmada(msg.id))   // pode ter chegado: o chamador persiste e reenvia com o mesmo id
+// sem id que o destino use para descartar repetidos, a recuperação não é completa e não se mascara (regra 5);
+// espera e limites: ver resiliência, retentativas e idempotência
 
 // 8) Interface difícil de usar errado
 // Ruim: criar_ordem(texto, numero, numero)  // quantia/limite trocáveis

@@ -89,7 +89,7 @@ As variantes refletida e armazenada também podem terminar em sumidouro de DOM (
 27. **DEVE** nunca alterar estado em GET/HEAD/OPTIONS. Porque: SameSite Lax e navegação de topo permitem GET entre sites.
 28. **DEVE** exigir token anti-CSRF em toda requisição que altera estado: token sincronizado (aplicação com estado) ou token assinado ligado à sessão (duplo envio assinado, aplicação sem estado), enviado em campo de formulário ou cabeçalho, nunca em cookie sozinho, URL ou log. Porque: prova que o código da própria aplicação originou a requisição.
 29. **NUNCA** usar duplo envio ingênuo (cookie igual a parâmetro, sem assinatura). Porque: injeção de cookie por subdomínio irmão ou rede o contorna.
-30. **DEVE** validar metadados de busca (`Sec-Fetch-Site`) como sinal primário adicional: rejeitar métodos inseguros vindos de `cross-site`; recorrer a verificação de `Origin`/`Referer` por igualdade exata quando os metadados faltarem. Porque: navegador impõe o cabeçalho e script não consegue forjá-lo.
+30. **DEVE** validar metadados de busca (`Sec-Fetch-Site`) como sinal primário adicional: rejeitar métodos inseguros vindos de `cross-site` e também de `same-site`, salvo se o modelo de ameaças confia nos subdomínios irmãos; recorrer a verificação de `Origin`/`Referer` por igualdade exata quando os metadados faltarem. Porque: navegador impõe o cabeçalho e script não consegue forjá-lo. O guia de referência aceita metadados com essa reserva como defesa principal quando só há navegadores modernos; aqui o token da regra 28 continua exigido, porque cobre também subdomínio irmão e cliente antigo.
 31. **NUNCA** tratar ausência ou `null` de `Origin`/`Referer` como prova de origem legítima. Porque: ausência é controlável pelo atacante em alguns fluxos.
 32. **DEVE** definir `SameSite` explicitamente em cookies de sessão (Lax no mínimo, Strict quando o fluxo permitir) como camada adicional. Porque: o escopo é "mesmo site" (domínio registrável), não mesma origem: subdomínios irmãos e tomadas de subdomínio seguem como mesmo site.
 33. **DEVERIA**, em APIs de navegador que não precisam de formulário, exigir cabeçalho customizado e rejeitar tipos de conteúdo "simples". Porque: força pré-voo, que o CORS restritivo nega a origens estranhas.
@@ -252,9 +252,13 @@ função renderizar_pagina(requisicao, resposta):
 
 função tratar_mutacao(requisicao):
     se requisicao.metodo em {GET, HEAD, OPTIONS}: rejeitar(405)
-    se requisicao.cabecalho("Sec-Fetch-Site") == "cross-site": rejeitar(403)
-    se cabecalho ausente:
-        origem = requisicao.cabecalho("Origin") ou hospedeiro_de(requisicao.cabecalho("Referer"))
+    site = requisicao.cabecalho("Sec-Fetch-Site")
+    se site presente:                                        // lista do que passa; valor desconhecido é recusado
+        se site == "same-site" e não CONFIA_EM_SUBDOMINIOS: rejeitar(403)
+        se site não em {"same-origin", "same-site", "none"}: rejeitar(403)
+    senão:
+        origem = requisicao.cabecalho("Origin") ou origem_de(requisicao.cabecalho("Referer"))
+        // origem = esquema, host e porta; URL inválida conta como ausente, e "null" nunca é igual
         se origem ausente ou origem != ORIGEM_CONFIGURADA: rejeitar(403)
     se não comparar_tempo_constante(requisicao.token_csrf, esperado(sessao)): rejeitar(403)
     ... autorizar e executar ...

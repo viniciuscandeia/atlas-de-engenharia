@@ -50,7 +50,7 @@ relacionados: [erros-e-validacao/02-taxonomia-de-erros, erros-e-validacao/04-mec
 7. **DEVE** manter hierarquias rasas (no máximo dois ou três níveis) e com um critério único de especialização, a reação ou o domínio. Porque: árvores profundas e com critérios misturados tornam impossível prever qual tratador captura o quê.
 8. **DEVE** usar conjunto fechado de variantes quando o chamador precisa tratar todos os casos e o conjunto muda raramente; tratar a adição de variante como mudança incompatível. Porque: a exaustividade só vale se o conjunto for realmente fechado.
 9. **DEVE** usar categoria fechada (poucas classes de reação) mais código aberto quando o erro atravessa fronteira de processo ou de versão. Porque: o consumidor antigo precisa tratar com segurança um código que ainda não conhece, recorrendo à categoria.
-10. **DEVERIA** expor ao chamador o **comportamento** observável do erro (pode repetir? é permanente? o chamador errou?) como propriedade consultável, em vez de exigir conhecer o tipo concreto. Porque: o chamador testa a capacidade sem depender do módulo que definiu o erro.
+10. **DEVERIA** expor ao chamador o **comportamento** observável do erro (é transitório? é permanente? o chamador errou?) como propriedade consultável, em vez de exigir conhecer o tipo concreto. A propriedade informa a natureza da falha; a decisão de repetir é de quem conhece a operação e exige também idempotência, prazo e orçamento ([02](./02-taxonomia-de-erros.md), regra 6). Porque: o chamador testa a capacidade sem depender do módulo que definiu o erro.
 11. **EVITAR** que o código ou a categoria de um erro seja derivado do nome de um tipo interno, de classe de implementação ou de caminho de arquivo. Porque: refatoração interna passaria a alterar o contrato.
 
 ### Causa e encadeamento
@@ -93,7 +93,7 @@ relacionados: [erros-e-validacao/02-taxonomia-de-erros, erros-e-validacao/04-mec
 |---|---|---|
 | O chamador reage de forma diferente a duas causas | Dois erros (códigos ou variantes) distintos | Um erro, causa em campo de dados |
 | O chamador reage igual a muitas causas | Uma categoria de reação, com causa em dado e cadeia | Não criar tipo novo |
-| Há reação definida (repetir, corrigir entrada, pedir permissão) | Expor a ação como propriedade consultável da categoria | Deixar só diagnóstico (log, causa) |
+| Há reação definida (repetir, corrigir entrada, pedir permissão) | Expor a natureza da falha (transitória, entrada inválida, sem permissão) como propriedade consultável da categoria | Deixar só diagnóstico (log, causa) |
 | O conjunto de erros é pequeno, estável e exige tratamento exaustivo | Conjunto fechado de variantes | Categoria fechada + código aberto |
 | O erro cruza processo, rede ou versão | Par categoria + código estável + campos | Tipos herdados só dentro do mesmo processo |
 | Várias famílias de erro dentro do mesmo módulo | Hierarquia rasa, com critério único (domínio) | Variantes planas |
@@ -162,7 +162,7 @@ Catálogo mínimo de um módulo de pagamentos (formato neutro) e seu uso.
 categoria ENTRADA_INVALIDA   -> corrigir a entrada; não repetir igual
 categoria NAO_ENCONTRADO     -> recurso não existe
 categoria CONFLITO           -> estado atual impede; reler e decidir
-categoria INDISPONIVEL       -> repetir com espera
+categoria INDISPONIVEL       -> transitório; repetir com espera só se a operação for idempotente ou levar chave
 categoria NAO_CLASSIFICADO   -> padrão seguro para desconhecido; sem repetição automática
 
 # Catálogo de códigos (aberto; só cresce; nunca reutiliza)
@@ -180,7 +180,7 @@ codigo LIMITE_DIARIO_EXCEDIDO
   desde:    v2            # novo código na categoria existente: compatível
 codigo ARMAZENAMENTO_INDISPONIVEL
   categoria: INDISPONIVEL
-  campos:   (nenhum)
+  campos:   (nenhum)      # pode surgir na confirmação: a gravação pode ter ocorrido
   causa:    escondida     # detalhe do repositório fica só em log e na cadeia
   desde:    v1
 
@@ -192,32 +192,33 @@ tipo ErroDoModulo {
   campos:    mapa imutável nome -> valor
   mensagem:  texto                   # humano; pode mudar
   causa:     ErroDoModulo?           # encadeada, não parte do contrato salvo documentação
-  repetivel: booleano                # propriedade consultável derivada da categoria
+  transitorio: booleano              # derivada da categoria; sozinha não autoriza repetir
 }
 
 # Produção
-funcao transferir(origem, destino, valor):
-    se saldo(origem) < valor:
-        falhar ErroDoModulo(
-            codigo = "SALDO_INSUFICIENTE",
-            campos = {saldo_disponivel: saldo(origem), valor_solicitado: valor},
-            mensagem = "Saldo menor que o valor solicitado.")   # valores também em campos
+funcao transferir(origem, destino, valor, chave):
     tentar:
-        repositorio.gravar(...)
+        # uma unidade atômica: chave de idempotência, checagem do saldo com a conta travada, gravação
+        r = repositorio.transferir(origem, destino, valor, chave)
     capturar falha_de_infra como f:
         falhar ErroDoModulo(codigo = "ARMAZENAMENTO_INDISPONIVEL",
                             causa = f,                         # preserva diagnóstico
-                            mensagem = "Armazenamento indisponível.")
+                            mensagem = "Não foi possível confirmar a transferência.")
+    se r é saldo_insuficiente:
+        falhar ErroDoModulo(
+            codigo = "SALDO_INSUFICIENTE",
+            campos = {saldo_disponivel: r.saldo, valor_solicitado: valor},
+            mensagem = "Saldo menor que o valor solicitado.")   # valores também em campos
 
 # Consumo: decisão por código ou categoria, nunca por texto
 tentar:
-    transferir(a, b, v)
+    transferir(a, b, v, chave)                 # chave criada uma vez por intenção do usuário
 capturar e como ErroDoModulo:
     escolha e.codigo:
         "SALDO_INSUFICIENTE": mostrar_saldo(e.campos.saldo_disponivel)
         outro:
             escolha e.categoria:
-                INDISPONIVEL:      repetir_com_espera()
+                INDISPONIVEL:      repetir_com_espera(mesma chave, prazo, orçamento)
                 ENTRADA_INVALIDA:  pedir_correcao()
                 outro:             escalar(e)    # código desconhecido: tratamento seguro
 

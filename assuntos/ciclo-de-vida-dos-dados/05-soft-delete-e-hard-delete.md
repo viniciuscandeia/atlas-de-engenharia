@@ -73,7 +73,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 | Requisito é "saber o que mudou e quem excluiu" | Trilha append-only separada; exclusão física do dado vivo | Exclusão física direta |
 | Entidade com alta taxa de exclusão (fila, notificação, sessão, evento com validade) | Exclusão física ou descarte por partição de tempo; sem marcação | Marcação só se houver motivo comprovado |
 | Há pedido de eliminação do titular ou fim de retenção | Exclusão física (e propagação, ver tópico 07); exceção só com base legal registrada | Seguir a política de retenção |
-| Há suspensão de descarte (litígio, investigação) | Reter com marcação de bloqueio e responsável; retomar o fluxo ao encerrar ([retenção legal](./04-retencao-legal-e-suspensao-de-descarte.md)) | Fluxo normal |
+| Há suspensão de descarte (litígio, investigação) | Reter pelo ponto central de suspensões, não por marcação na linha; retomar o fluxo ao encerrar ([retenção legal](./04-retencao-legal-e-suspensao-de-descarte.md)) | Fluxo normal |
 | Armazenamento é imutável (log, árvore de mesclagem, replicação) | Aceitar tombstone; medir e limitar a latência até a eliminação física (compactação forçada, janela máxima) | Exclusão física direta |
 | Exclusão lógica já existe e precisa continuar | Aplicar regras 3 a 9 e 15: prazo, filtro único, unicidade entre vivos, cascata registrada, expurgo | Migrar para tabela de excluídos |
 
@@ -100,6 +100,7 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 - [ ] Existe teste do recadastro após exclusão (mesma chave natural)?
 - [ ] Existe teste de que excluir um pai com dependentes vivos tem o comportamento decidido?
 - [ ] O job de eliminação física tem teste de ordem de dependências, execução repetida (idempotência) e relatório do que foi removido?
+- [ ] Restauração e expurgo concorrentes no limite do prazo têm um só vencedor, e o perdedor não informa sucesso?
 - [ ] A restauração valida conflitos e restaura só os dependentes da mesma operação de exclusão?
 - [ ] A proporção de registros marcados é monitorada e há alerta?
 - [ ] O dado excluído é protegido (papéis, auditoria de acesso, mascaramento de campos sensíveis)?
@@ -161,22 +162,27 @@ função excluir(rascunho_id, ator):
       WHERE rascunho_id=rascunho_id AND excluido_em IS NULL   -- cascata lógica
   COMMIT
 função restaurar(rascunho_id, ator):
-  r = ler(rascunho_id)
-  REQUIRE r.excluido_em NOT NULL AND agora < r.eliminar_em
-  REQUIRE NOT EXISTS rascunho vivo com (dono_id, titulo) iguais   -- conflito: pedir novo título
   BEGIN
-    UPDATE rascunho SET excluido_em=NULL, eliminar_em=NULL WHERE id=rascunho_id
-    UPDATE anexo SET excluido_em=NULL
-      WHERE operacao_exclusao_id=r.operacao_exclusao_id            -- só os da mesma operação
-  COMMIT
-job expurgar_rascunhos (diário, idempotente, em lotes):
-  para cada lote de rascunho WHERE eliminar_em <= agora E sem bloqueio_legal:
+    op = SELECT operacao_exclusao_id FROM rascunho WHERE id=rascunho_id FOR UPDATE
+    n = UPDATE rascunho SET excluido_em=NULL, eliminar_em=NULL, operacao_exclusao_id=NULL
+          WHERE id=rascunho_id AND excluido_em IS NOT NULL AND eliminar_em > agora_do_banco
+    se n = 0: ROLLBACK; retornar "não excluído, prazo vencido ou já eliminado"
+    UPDATE anexo SET excluido_em=NULL, operacao_exclusao_id=NULL
+      WHERE operacao_exclusao_id=op                                -- só os da mesma operação
+  COMMIT        -- violação da unicidade entre vivos: ROLLBACK e pedir novo título
+job expurgar_rascunhos (diário, idempotente, por faixa de chave):
+  para cada faixa:
     BEGIN
-      DELETE FROM anexo WHERE rascunho_id IN lote           -- filhos primeiro
-      DELETE FROM rascunho WHERE id IN lote
-      registrar_na_trilha(contagem, faixa de ids, agora)    -- sem dados pessoais
+      lote = SELECT id FROM rascunho WHERE id na faixa
+               AND excluido_em IS NOT NULL AND eliminar_em <= agora_do_banco FOR UPDATE
+      lic = autorizar_descarte("rascunhos", faixa, lote, "prazo")   -- tópico 04; erro: ROLLBACK e parar
+      DELETE FROM anexo WHERE rascunho_id IN lic.permitidos         -- filhos primeiro
+      DELETE FROM rascunho WHERE id IN lic.permitidos
+      INSERT INTO saida ("rascunho.eliminado", ids)                 -- caixa de saída: propagação, tópico 07
+      registrar_na_trilha(contagem, faixa de ids, agora)            -- sem dados pessoais
     COMMIT
-    emitir evento "rascunho.eliminado" (propagação, tópico 07)
+    encerrar_licenca(lic, executada ou desfeita)
+  -- a trava de linha serializa com restaurar: quem confirma primeiro vence e o outro não encontra a linha
 
 -- 3. Tabela de excluídos (retenção para suporte, restauração rara)
 tabela excluido
@@ -189,7 +195,7 @@ função excluir_documento(id, ator):
     INSERT INTO excluido(... dados=serializar(copia), eliminar_em=agora+1 ano)
     DELETE FROM documento WHERE id=id        -- falha se houver filhos vivos: decisão explícita
   COMMIT                                      -- as duas escritas valem juntas ou nenhuma
-job expurgar_excluidos: DELETE FROM excluido WHERE eliminar_em <= agora E sem bloqueio_legal
+job expurgar_excluidos: por faixa, com a mesma licença: DELETE FROM excluido WHERE id IN lic.permitidos
 restauração (manual, via procedimento de suporte):
   validar unicidade e chaves estrangeiras; reinserir; reemitir efeitos externos
 

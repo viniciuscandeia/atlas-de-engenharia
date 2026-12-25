@@ -130,7 +130,7 @@ relacionados: [erros-e-validacao/04-mecanismos-de-sinalizacao-de-erros, erros-e-
 
 ## Exemplo agnóstico
 
-Fan-out de três consultas em escopo estruturado com política "falhar rápido", cancelamento como categoria própria e erro composto.
+Painel com três consultas em escopo estruturado e política "tolerar parcial" (o painel serve sem pedidos ou sem recomendações, mas não sem perfil), com cancelamento como categoria própria e erro composto.
 
 ```
 // Tipos de término (neutros)
@@ -140,30 +140,32 @@ Falha(causa, contexto)      // erro real da tarefa
 ErroComposto(falhas[])      // várias Falha simultâneas, independentes
 
 funcao montarPainel(ctx, usuarioId):
-    resultados = {}
     tentar:
-        escopo(ctx):                          // filhas não sobrevivem ao escopo
-            a = escopo.lançar(() -> buscarPerfil(escopo.ctx, usuarioId))
-            b = escopo.lançar(() -> buscarPedidos(escopo.ctx, usuarioId))
-            c = escopo.lançar(() -> buscarRecomendacoes(escopo.ctx, usuarioId))
-            // política: falhar rápido. Se alguma filha falhar com Falha:
-            //   1. cancela as irmãs (sinal em escopo.ctx)
-            //   2. espera todas terminarem e limparem
-            //   3. relança no pai: a 1ª Falha como principal e as demais anexadas
-            // ao sair do bloco sem erro, todas concluíram
-            resultados = {perfil: a.valor, pedidos: b.valor, recs: c.valor}
-    capturar ErroComposto como e:
-        // trata o que sabe, por tipo; devolve o resto intacto
-        (tratados, resto) = e.separarPorTipo(IndisponibilidadeDependencia)
-        se resto não vazio: relançar resto           // sem "capturar tudo"
-        registrar(e, ctx.idCorrelacao)               // uma vez, com todas as causas
-        retornar resposta_degradada(motivo = "indisponibilidade")
-    capturar TerminoPorCancelamento:
-        limpar_protegido(prazo_proprio)              // não cancelável
-        relançar                                     // propaga; não registra como defeito
-    capturar TerminoPorPrazo:
+        escopo(ctx, politica = aguardar_todas):          // filhas não sobrevivem ao escopo; falha de uma não cancela as irmãs
+            tarefas = {
+                perfil:  escopo.lançar(() -> buscarPerfil(escopo.ctx.com_prazo(PRAZO_SECAO), usuarioId)),
+                pedidos: escopo.lançar(() -> buscarPedidos(escopo.ctx.com_prazo(PRAZO_SECAO), usuarioId)),
+                recs:    escopo.lançar(() -> buscarRecomendacoes(escopo.ctx.com_prazo(PRAZO_SECAO), usuarioId)),
+            }
+        // só depois do bloco todas terminaram; o resultado de cada uma é lido a partir daqui
+    capturar TerminoPorCancelamento:                     // o dono de ctx desistiu: o escopo cancelou e esperou as filhas
+        limpar_protegido(prazo_proprio)                  // não cancelável
+        relançar                                         // propaga; não registra como defeito
+    capturar TerminoPorPrazo:                            // prazo de ctx, não o de uma seção
         retornar erro_tempo_esgotado(ctx.idCorrelacao)
-    retornar resultados
+
+    falhas = [(nome, t.falha) para (nome, t) em tarefas se t.falhou]     // inclui prazo de seção estourado
+    se alguma falha não é IndisponibilidadeDependencia nem TerminoPorPrazo:
+        lançar ErroComposto(falhas)                      // o que não sabe tratar sobe, com todas as causas; o topo registra
+    se falhas não vazio: registrar(falhas, ctx.idCorrelacao)             // uma vez, com todas as causas
+    se tarefas.perfil.falhou:
+        retornar erro_indisponivel(ctx.idCorrelacao)     // sem perfil, o parcial seria enganoso
+    retornar {
+        perfil:  tarefas.perfil.valor,
+        pedidos: tarefas.pedidos.valor ou SECAO_INDISPONIVEL,
+        recs:    tarefas.recs.valor ou SECAO_INDISPONIVEL,
+        incompleto: nomes(falhas)                        // o consumidor distingue "vazio" de "não carregou"
+    }
 
 // Tarefa de fundo sem dono natural: tratador de topo
 funcao tarefaDeFundo(nome, trabalho, ctx):

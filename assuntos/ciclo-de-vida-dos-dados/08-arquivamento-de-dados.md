@@ -56,7 +56,7 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 6. **DEVE** empacotar o dado com sua informação de representação: versão do schema, dicionário de dados com significado e unidade de cada campo, tabelas de domínio e códigos resolvidos, versão da regra de negócio, fuso, codificação de caracteres, moeda. Porque: o dado sem esse contexto vira bytes ininteligíveis após a primeira mudança de sistema.
 7. **DEVE** gravar em formato aberto, documentado publicamente, sem dependência de software proprietário, de preferência autodescritivo (esquema embutido ou ao lado) e sem perda. Porque: a legibilidade futura depende de qualquer pessoa poder escrever um leitor a partir da especificação.
 8. **DEVE** manter cada pacote com identificador estável, soma de verificação registrada e metadado de procedência (sistema de origem, data de extração, versão do extrator, critério usado). Porque: sem isso não há como provar autenticidade nem localizar o dado.
-9. **DEVE** gravar o arquivo em armazenamento imutável (escrita única, leitura múltipla, ou bloqueio lógico de alteração e exclusão até a data de descarte) com acesso de escrita restrito a poucas identidades. Porque: arquivo alterável perde valor probatório e fica exposto a erro e ransomware.
+9. **DEVE** gravar o arquivo em armazenamento imutável (escrita única, leitura múltipla, ou bloqueio lógico de alteração e exclusão até a data de descarte) com acesso de escrita restrito a poucas identidades; para dado pessoal, ver a regra 28. Porque: arquivo alterável perde valor probatório e fica exposto a erro e ransomware.
 10. **DEVE** manter pelo menos duas cópias independentes do arquivo, em locais ou domínios de falha distintos, e conferir a soma de verificação de cada cópia periodicamente, reparando a partir de cópia boa. Porque: uma única cópia de dado sem origem é um ponto único de perda definitiva; falhas de mídia são correlacionadas.
 11. **DEVE** garantir um caminho de acesso definido para todo dado arquivado: índice de busca fora do arquivo (metadados pesquisáveis) e procedimento documentado de reidratação com latência e custo conhecidos. Porque: dado que não se acha ou não se lê não é arquivo, é lixo caro.
 12. **DEVE** testar periodicamente a leitura de ponta a ponta (reidratar uma amostra, abrir com o leitor atual, comparar com o esperado). Porque: o formato e o schema envelhecem e o teste é a única prova de que o arquivo é legível.
@@ -72,9 +72,10 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 22. **DEVERIA** planejar a migração de mídia/armazenamento antes do fim da vida útil esperada (ciclo de poucos anos para mídia, mais longo para armazenamento gerenciado), com verificação de soma antes e depois. Porque: obsolescência de mídia é causa comum de perda silenciosa.
 23. **EVITAR** usar backup antigo como arquivo ("guardamos os backups de 7 anos"). Porque: exige o software e o schema originais para ler, não tem índice, não permite consulta seletiva e rotaciona por padrão.
 24. **EVITAR** formato proprietário ou dump específico do motor de banco como único formato de arquivo. Porque: só o mesmo motor, em versão compatível, lê o dado.
-25. **EVITAR** arquivar com compactação ou criptografia sem guardar o método, a versão e a chave de forma recuperável (gestão de chaves com o mesmo prazo do arquivo). Porque: chave perdida equivale a dado destruído.
+25. **EVITAR** arquivar com compactação ou criptografia sem guardar o método, a versão e a chave de forma recuperável (gestão de chaves com o mesmo prazo do arquivo, salvo destruição deliberada pela regra 28). Porque: chave perdida equivale a dado destruído.
 26. **EVITAR** esquema "stub" opaco na origem que esconde o dado arquivado e dispara reidratação implícita em leitura comum. Porque: gera latência imprevisível e custo de leitura sem controle; reidratação deve ser explícita.
 27. **EVITAR** arquivar dado sob retenção legal sem preservar a suspensão de descarte, ou descartar por expiração dado que entrou em retenção legal depois de arquivado. Porque: destruir prova é infração.
+28. **DEVE** decidir antes de arquivar como o dado pessoal sairá antes da data de descarte: chave por titular, destruída para eliminar ([Propagação da exclusão](./07-propagacao-da-exclusao-e-eliminacao-definitiva.md), regras 26 a 29), ou bloqueio que admita remoção antecipada por papel separado e com registro. Sem nenhum dos dois, arquivar só o que tem obrigação de guarda pelo prazo inteiro do bloqueio e registrar essa base. Porque: bloqueio que ninguém pode levantar torna impossível atender a eliminação devida.
 
 ## Decisões
 
@@ -92,7 +93,7 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 | Reidratação de tabela inteira em escala | Reidratar por lote em área isolada (nunca sobre a tabela viva) e validar | Reidratar o agregado individual |
 | Prazo vencido e sem retenção legal | Descartar todas as cópias, índice e chaves associadas; registrar | Prorrogar só com decisão registrada |
 | Prazo vencido com retenção legal ativa | Suspender descarte e reavaliar no fim da suspensão ([Retenção legal](./04-retencao-legal-e-suspensao-de-descarte.md)) | Descartar |
-| Pedido de eliminação de titular sobre dado arquivado | Localizar pelo índice e eliminar ou anonimizar o pacote conforme a lei e a política ([Direitos do titular](./15-direitos-do-titular.md)) | Registrar a base legal que impede a eliminação |
+| Pedido de eliminação de titular sobre dado arquivado | Localizar pelo índice e destruir a chave do titular, ou remover o pacote pelo papel separado; o pacote não é alterado no lugar ([Direitos do titular](./15-direitos-do-titular.md)) | Registrar a base legal que impede a eliminação |
 | Precisa de restauração de desastre do sistema | Usar o backup ([Estratégia de backup](./10-estrategia-de-backup.md)) | Não usar o arquivo para isso |
 
 **Camada de armazenamento, referência rápida.**
@@ -121,7 +122,7 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 - [ ] Índice de metadados fora do arquivo, com política própria de retenção e de proteção.
 - [ ] Imutabilidade garantida por mecanismo de armazenamento, com poucas identidades de escrita e exclusão.
 - [ ] Redundância: pelo menos duas cópias independentes; frequência de verificação de integridade definida.
-- [ ] Gestão de chaves de criptografia com prazo igual ao do arquivo.
+- [ ] Gestão de chaves de criptografia com prazo igual ao do arquivo, e caminho de eliminação antecipada do dado pessoal definido (regra 28).
 - [ ] Caminho de acesso e de reidratação documentado, com latência, custo e responsável.
 - [ ] Integridade referencial entre ativo e arquivado definida (ponteiro e marcador, resumo mínimo).
 - [ ] Fluxo de descarte definido, incluindo cópias, índice, chaves e retenção legal.
@@ -135,7 +136,8 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 - [ ] Verificação periódica de soma roda, registra resultado e repara a partir de outra cópia.
 - [ ] Nenhuma escrita ou exclusão é possível em pacote vigente fora do fluxo de descarte.
 - [ ] Reidratação é explícita, com limite de vazão e sem escrita sobre a tabela viva.
-- [ ] Dado sob retenção legal está marcado e fora do descarte automático.
+- [ ] O descarte consulta o ponto central de suspensões, não uma marca gravada no pacote.
+- [ ] Entidade alterada depois do arquivamento não é removida da origem.
 - [ ] Acesso e reidratação aparecem na trilha de auditoria.
 - [ ] Descartes passados deixaram registro e não restam cópias ou entradas de índice.
 - [ ] Backup e arquivo têm processos, donos e métricas separados.
@@ -160,6 +162,7 @@ Camadas frias costumam ter **retenção mínima de cobrança**: apagar ou mover 
 | Mudança de schema na origem quebra a leitura do arquivo antigo | Manter leitor por versão de schema ou converter com validação |
 | Camada fria usada para dado consultado toda semana | Subir para a morna; medir custo de leitura |
 | Chave de criptografia rotacionada e a antiga apagada | Manter chaves antigas pelo prazo do arquivo ou recriptografar com verificação |
+| Pacote de dado pessoal sob bloqueio que ninguém levanta, em claro ou com chave única | Chave por titular ou remoção por papel separado, decidida antes de gravar |
 | Dado sob legal hold expira e é descartado | Integrar a suspensão ao job de descarte |
 
 ## Exemplo agnóstico
@@ -171,9 +174,11 @@ Pacote de arquivo para uma entidade encerrada (pedido) e fluxo de arquivamento.
 pacote/
   manifesto.json        # identificador, versão do pacote, origem, data de extração,
                         # versão do extrator, critério de elegibilidade, soma por arquivo,
-                        # data_descarte, classe_de_dado, retencao_legal=false, regras_acesso
+                        # data_descarte, classe_de_dado, regras_acesso; suspensão não vai aqui:
+                        # o pacote é imutável, e o estado dela vive no ponto central (tópico 04)
   dados/
-    pedido.<formato_aberto>       # agregado completo: cabeçalho + itens + pagamentos
+    pedido.<formato_aberto>       # agregado completo: cabeçalho + itens + pagamentos;
+                                  # campos pessoais cifrados com a chave do titular (regra 28)
   contexto/
     schema_v7.<formato_aberto>    # estrutura e tipos usados nesta extração
     dicionario.md                 # significado, unidade, domínio e origem de cada campo
@@ -182,42 +187,57 @@ pacote/
 
 # Índice de busca (separado do arquivo, no operacional ou em serviço próprio)
 indice_arquivo(
-  id_pacote, id_entidade, tipo, periodo, cliente_ref, camada,
-  local_primario, local_copia, soma_pacote, data_arquivado, data_descarte, status
+  id_pacote, id_entidade, versao_arquivada, tipo, periodo, cliente_ref, camada,
+  local_primario, local_copia, soma_pacote, extraido_em, data_descarte,
+  status                    # gravando | arquivado | origem_removida | descartado
 )
 
 # Job de arquivamento (idempotente, em lotes pequenos)
 para cada classe em politicas_de_arquivo:
+  retomar primeiro as linhas de indice_arquivo com status = gravando
   candidatos = selecionar entidades
       onde estado = terminal
        e data_evento_final < hoje - classe.carencia
        e sem_acesso_desde < hoje - classe.limite_acesso
-       e retencao_legal = false
        e nao existe indice_arquivo para a entidade
-      limitar classe.tamanho_lote
+      limitar classe.tamanho_lote          # hold não impede copiar; impede remover e descartar
 
   para cada entidade em candidatos:
+    transacao:
+      congelar(entidade)                                     # recusa alteração; reabrir exige desfazer o arquivamento
+      inserir indice_arquivo(id_pacote = derivar(entidade.id, entidade.versao),
+                             versao_arquivada = entidade.versao, extraido_em = agora,
+                             data_descarte = entidade.data_evento_final + classe.prazo_guarda,
+                             status = gravando)
+
+    # retomável: o mesmo id e o mesmo extraido_em produzem os mesmos bytes
     agregado = carregar_agregado_completo(entidade)          # raiz + dependentes
-    pacote = montar_pacote(agregado, schema_atual, dicionario, dominios)
-    pacote.manifesto.data_descarte = entidade.data_evento_final + classe.prazo_guarda
-    gravar_imutavel(pacote, local_primario, bloqueio_ate = pacote.manifesto.data_descarte)
-    replicar(pacote, local_copia)
+    pacote = montar_pacote(agregado, linha_do_indice, schema_atual, dicionario, dominios)
+    gravar_se_nao_existe(pacote, local_primario, bloqueio_ate = data_descarte)   # bloqueio do tipo da regra 28
+    gravar_se_nao_existe(pacote, local_copia, bloqueio_ate = data_descarte)
 
     # verificação ANTES de qualquer remoção
     se soma(ler(local_primario)) != pacote.soma
        ou soma(ler(local_copia)) != pacote.soma
        ou contar_registros(pacote) != contar_registros(agregado)
        ou leitor_atual(pacote) falha:
-          registrar_falha(entidade); continuar
+          registrar_falha(entidade); alertar; continuar       # origem intacta; segue em gravando
 
     transacao:
-      inserir indice_arquivo(...)
-      marcar entidade.arquivada = true, entidade.id_pacote = pacote.id   # ponteiro
-      manter resumo_minimo(entidade)                                      # campos de listagem
+      atualizar indice_arquivo(status = arquivado, soma_pacote = pacote.soma)
+      marcar entidade.id_pacote = pacote.id                   # ponteiro
+      manter resumo_minimo(entidade)                          # campos de listagem
     auditoria.registrar("arquivado", entidade, pacote.id)
 
-    # passo separado e posterior: remoção da origem
-    agendar_remocao_da_origem(entidade, apos = classe.janela_de_seguranca)
+# passo separado, após classe.janela_de_seguranca: remoção da origem
+para cada linha com status = arquivado e janela vencida:
+  lic = autorizar_descarte("arquivo", linha.id_pacote, entidade, "prazo")   # tópico 04
+  se lic tem bloqueados: encerrar_licenca(lic, desfeita); continuar
+  transacao:
+    apagar entidade e dependentes onde versao = linha.versao_arquivada
+    se nada foi apagado e a entidade ainda existe: desfazer; alertar("mudou depois de arquivada")
+    atualizar status = origem_removida
+  encerrar_licenca(lic, executada ou desfeita)
 
 # Acesso e reidratação
 buscar(criterio):                       # consulta apenas o índice, sem tocar o arquivo
@@ -240,9 +260,16 @@ para cada pacote em amostra_ou_todos conforme frequência:
   registrar resultado_verificacao(pacote, data)
 
 # Descarte
-para cada pacote onde data_descarte <= hoje e retencao_legal = false:
-  apagar_todas_as_copias(pacote); remover_indice(pacote); descartar_chaves_exclusivas(pacote)
+para cada pacote onde data_descarte <= hoje:
+  lic = autorizar_descarte("arquivo", pacote.id, pacote, "prazo")          # tópico 04
+  se lic tem bloqueados: encerrar_licenca(lic, desfeita); continuar
+  registro_de_eliminacoes.garantir_ordem(pacote.id, tipo = EXPURGO)        # tópico 11
+  apagar_todas_as_copias(pacote); descartar_chaves_exclusivas(pacote); remover_indice(pacote)
+  registro_de_eliminacoes.concluir(pacote.id, "arquivo", agora); encerrar_licenca(lic, executada)
   auditoria.registrar("descartado", pacote.id, aprovador)
+
+# Ao aplicar um hold: estender o bloqueio de armazenamento dos pacotes no escopo, sem data final;
+# ao liberar, voltar à data de descarte
 ```
 
 Integridade referencial entre ativo e arquivado: o pedido ativo some do operacional, mas o cliente ativo continua com uma lista de pedidos construída a partir de `resumo_minimo` e do ponteiro `id_pacote`. Detalhe completo só sob demanda, via reidratação ou leitura direta do pacote. Nenhuma chave estrangeira física aponta para o arquivo.

@@ -33,7 +33,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 ### Catálogo
 
 1. **DEVE** existir um único catálogo autoritativo do mapeamento `tenant -> unidade`, com escrita controlada (plano de controle) e leitura barata. Porque: dois mapas divergentes mandam o mesmo tenant para unidades diferentes e geram escrita em dado errado.
-2. **DEVE** o catálogo registrar, por tenant: unidade atual, modelo (compartilhado ou dedicado), região permitida, estado (ativo, em movimentação, suspenso), plano e versão do mapeamento. Porque: o roteador e o processo de movimentação decidem com base nesses campos.
+2. **DEVE** o catálogo registrar, por tenant: unidade atual, modelo (compartilhado ou dedicado), região permitida, estado técnico (o conjunto de [ciclo de vida](./08-ciclo-de-vida-do-tenant.md)), plano e versão do mapeamento. Porque: o roteador e o processo de movimentação decidem com base nesses campos.
 3. **DEVE** o catálogo ficar fora das unidades que ele descreve, ou ser replicado de modo que a queda de uma unidade não o derrube. Porque: o catálogo está no caminho de toda requisição e é o componente com maior raio de impacto.
 4. **DEVE** o plano de dados (requisições) apenas ler o catálogo; só o plano de controle (onboarding, movimentação, suspensão) escreve. Porque: separa a disponibilidade do caminho quente da complexidade das operações administrativas.
 5. **DEVERIA** o catálogo expor o mapeamento por tenant, não por faixa de identificadores, quando o objetivo for mover tenants individualmente. Porque: faixas e funções de hash limitam a movimentação por tenant e dificultam isolar um tenant grande.
@@ -44,7 +44,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 
 8. **DEVE** o roteador ser simples e horizontalmente escalável, sem lógica de negócio. Porque: é componente compartilhado entre unidades e seu defeito afeta todas.
 9. **DEVE** o roteador continuar servindo as demais unidades quando uma estiver inacessível. Porque: preserva o isolamento de falhas entre unidades.
-10. **DEVE** o roteamento fechar em falha (fail closed) quando o mapeamento for desconhecido, inconsistente ou o tenant estiver em estado de movimentação sem versão válida: responder erro explícito, nunca escolher uma unidade padrão. Porque: um padrão silencioso grava dado de tenant em unidade errada.
+10. **DEVE** o roteamento fechar em falha (fail closed) quando o mapeamento for desconhecido, inconsistente ou o estado do tenant não permitir a operação: responder erro explícito, nunca escolher uma unidade padrão. Porque: um padrão silencioso grava dado de tenant em unidade errada.
 11. **DEVE** toda unidade validar que o tenant da requisição é de fato seu (verificação de propriedade na ponta). Porque: cache obsoleto no roteador não pode produzir escrita fora do lugar; a unidade é a última barreira (ver [garantia de isolamento](./04-garantia-de-isolamento-e-prevencao-de-vazamento.md)).
 12. **DEVERIA** o roteador manter cache local do mapeamento, com TTL curto mais invalidação ativa (evento de mudança publicado no corte) e versão do mapeamento enviada junto da requisição. Porque: o catálogo fica fora do caminho quente e a mudança de unidade se propaga em segundos.
 13. **DEVERIA** o cache ser tratado como obsoleto por padrão após erro de "tenant não está aqui": reconsultar o catálogo uma vez e repetir. Porque: é a forma barata de convergir após um corte.
@@ -53,7 +53,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 
 ### Indisponibilidade do catálogo
 
-16. **DEVE** haver degradação definida e testada para queda do catálogo: servir o último mapeamento válido do cache (stale-while-error) para tenants já conhecidos e recusar apenas tenants desconhecidos. Porque: a queda do catálogo não pode virar queda de todos os tenants.
+16. **DEVE** haver degradação definida e testada para queda do catálogo: servir o último mapeamento válido do cache (stale-while-error) para tenants já conhecidos, até uma idade máxima declarada, e recusar tenants desconhecidos. Suspensão e encerramento chegam por um segundo canal, uma lista de bloqueio empurrada às unidades, e a unidade recusa tenant bloqueado mesmo com o roteador em degradação. Porque: a queda do catálogo não pode virar queda de todos os tenants, nem manter no ar um tenant bloqueado por comprometimento.
 17. **DEVE** operações que alteram o mapeamento (onboarding, movimentação, promoção) ficarem suspensas enquanto o catálogo de escrita estiver indisponível. Porque: sem a fonte da verdade não há como garantir exclusividade de propriedade.
 18. **DEVERIA** o cache sobreviver a reinício do roteador (instantâneo local ou armazenamento de objetos replicado). Porque: reinício durante a queda do catálogo esvaziaria o único mapa disponível.
 19. **DEVERIA** haver teste periódico (exercício de falha) que derrube o catálogo e verifique o comportamento de 16. Porque: degradação não exercitada costuma falhar.
@@ -75,7 +75,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 29. **DEVE** toda movimentação seguir o ciclo: preparar destino, copiar instantâneo, sincronizar mudanças continuamente, verificar, cortar, manter caminho de reversão, só então limpar a origem. Porque: é a única sequência que combina baixa indisponibilidade e reversibilidade.
 30. **DEVE** o corte ser atômico em relação à propriedade: em todo instante exatamente uma unidade aceita escritas do tenant. Porque: duas unidades aceitando escrita bifurcam o dado.
 31. **DEVE** a verificação comparar origem e destino antes do corte (contagem, somas de verificação por faixa, amostragem de leituras duplicadas lidas dos dois lados) e ser escrita por quem não escreveu a cópia. Porque: erro na lógica de cópia e na de verificação costuma ser o mesmo erro se for da mesma pessoa.
-32. **DEVE** existir caminho de reversão testado até o ponto de não retorno: depois do corte, replicar do destino de volta para a origem durante uma janela de observação, e só então apagar a origem. Porque: problemas aparecem sob tráfego real, depois do corte.
+32. **DEVE** existir caminho de reversão testado até o ponto de não retorno: depois do corte, replicar do destino de volta para a origem durante uma janela de observação, e só então apagar a origem. A replicação reversa começa antes de o destino aceitar escrita, e a volta usa o mesmo corte atômico da ida. Porque: problemas aparecem sob tráfego real, depois do corte.
 33. **DEVE** a movimentação ser retomável e idempotente por etapa, com estado persistido no plano de controle. Porque: falha no meio de uma cópia de horas não pode exigir recomeço nem deixar o tenant em estado ambíguo.
 34. **DEVE** a movimentação respeitar a residência: destino fora da região permitida é recusado pelo plano de controle, não apenas desencorajado. Porque: movimentação automática de rebalanceamento é o caminho clássico para violar residência sem perceber.
 35. **DEVERIA** a movimentação ocorrer em janela de baixo uso do tenant e com limite de taxa de cópia. Porque: a cópia consome entrada e saída das duas unidades e degrada os vizinhos.
@@ -114,7 +114,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 | Origem e destino compartilham o mesmo armazenamento persistente | Migre só estado de execução (cache, transações ativas) e propriedade; não copie dados | Copie dados (instantâneo mais mudanças) |
 | Corte exige consistência com tráfego em andamento | Pausar e reter requisições por segundos, confirmar alcance da replicação, trocar o mapeamento, retomar | Aceite janela maior de indisponibilidade comunicada |
 | Pausa de escrita não é tolerável e o banco permite modo duplo | Modo duplo (propriedade compartilhada por curto período, páginas puxadas sob demanda) | Corte com pausa curta |
-| O catálogo está indisponível | Servir do cache para tenants conhecidos; recusar desconhecidos; suspender movimentações | Falhe fechado se não houver cache |
+| O catálogo está indisponível | Servir do cache para tenants conhecidos, até a idade máxima; recusar desconhecidos e bloqueados; suspender movimentações | Falhe fechado se não houver cache |
 | O mapeamento no cache pode estar obsoleto | Versão do mapeamento na requisição, validação de propriedade na unidade, uma releitura | TTL curto apenas, aceitando erros transitórios |
 | Número de unidades é pequeno e estável | Cache longo e invalidação por evento | Cache curto se movimentações são frequentes |
 | Tenant precisa voltar ao modelo compartilhado | Rebaixamento com verificação de colisão de chaves | Mantenha dedicado e renegocie preço |
@@ -133,7 +133,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 - [ ] Existem pelo menos duas unidades desde o início.
 - [ ] O roteador não tem lógica de negócio; a unidade valida a propriedade do tenant.
 - [ ] A política de cache define TTL, invalidação por evento, versão do mapeamento e releitura única após erro de propriedade.
-- [ ] A degradação por queda do catálogo está desenhada (servir do cache, recusar desconhecidos, suspender movimentações).
+- [ ] A degradação por queda do catálogo está desenhada (servir do cache até a idade máxima, recusar desconhecidos e bloqueados, suspender movimentações).
 - [ ] O ciclo de movimentação define instantâneo, sincronização, verificação independente, corte atômico, janela de reversão e limpeza.
 - [ ] O plano de controle guarda o estado de cada movimentação e permite retomar de cada etapa.
 - [ ] A residência de dados é atributo do tenant e cobre backups, réplicas, logs, filas, índices e arquivos.
@@ -144,7 +144,7 @@ Fora de escopo, com link: técnica de sharding, hash consistente e particionamen
 
 - [ ] Nenhum serviço mantém mapeamento próprio fora do catálogo ou do roteador.
 - [ ] Mapeamento desconhecido ou inconsistente gera erro, não unidade padrão.
-- [ ] Escrita a unidade que não é dona do tenant é rejeitada pela própria unidade.
+- [ ] Requisição (leitura ou escrita) a unidade que não é dona do tenant é rejeitada pela própria unidade.
 - [ ] Teste de falha derrubou o catálogo e confirmou o comportamento definido.
 - [ ] Uma movimentação de ponta a ponta foi ensaiada em ambiente com volume realista, incluindo reversão.
 - [ ] O corte garante que só uma unidade aceita escrita; requisições retidas são reenviadas sem duplicar efeitos (idempotência).
@@ -187,8 +187,8 @@ tabela tenant_placement
   unit_id            identificador da unidade
   model              'shared' | 'dedicated'
   allowed_region     texto                   -- residência
-  state              'active' | 'moving' | 'suspended'
-  mapping_version    inteiro crescente       -- incrementa a cada corte
+  tenant_state       estado técnico do tópico 08 ('ativo', 'migrando', 'suspenso', ...)
+  mapping_version    inteiro crescente       -- incrementa a cada corte (época)
   plan               texto
 
 tabela unit
@@ -196,8 +196,17 @@ tabela unit
   region             texto
   endpoint           texto
   capacity_limit     inteiro                 -- métrica proxy medida em teste
-  tenants_assigned   inteiro
-  state              'open' | 'full' | 'draining'
+  tenants_assigned   inteiro                 -- vagas reservadas, inclusive de quem ainda está sendo criado
+  state              'provisioning' | 'open' | 'full' | 'draining'
+
+tabela movimento                             -- progresso persistido: a queda retoma da etapa gravada
+  movimento_id, tenant_id, de, para, etapa, mapping_version_nova, atualizado_em
+  no máximo um movimento aberto por tenant
+
+tabela posse_local                           -- dentro de cada unidade: ela decide se é dona
+  tenant_id, mapping_version
+  modo               'dona' | 'congelada' | 'nao_dona'
+  bloqueado          booleano                -- lista empurrada pelo plano de controle (segundo canal)
 
 tabela partition_map                         -- usada quando há indireção
   logical_partition  inteiro
@@ -207,76 +216,96 @@ tabela partition_map                         -- usada quando há indireção
 Posicionamento de tenant novo:
 
 ```text
-função place(tenant):
-  candidatas = unidades onde region == tenant.allowed_region e state == 'open'
-  se tenant.plan exige isolamento:
-      unidade = provisionar_unidade_dedicada(tenant.allowed_region)
-  senão:
-      candidatas = [u em candidatas se u.tenants_assigned < 0.8 * u.capacity_limit]
-      se candidatas vazia: dispare provisionamento de unidade; falhe o onboarding com erro retentável
-      unidade = escolher(candidatas, critério = menor carga, afinidade se houver)
-  catálogo.inserir(tenant, unidade, mapping_version = 1, state = 'active')
+função place(tenant):                                      -- repetível
+  em uma transação do catálogo:
+      se já existe tenant_placement(tenant): usar a unidade e a versão gravadas
+      senão, se tenant.plan exige isolamento:
+          unidade = inserir unit(state = 'provisioning', tenants_assigned = 1, capacity_limit = 1)
+      senão:
+          candidatas = unidades com region == tenant.allowed_region e state == 'open',
+                       por menor carga e afinidade
+          unidade = a primeira em que esta atualização afeta 1 linha:
+              tenants_assigned += 1 ONDE unit_id = candidata E tenants_assigned < 0.8 * capacity_limit
+          se nenhuma: disparar provisionamento de unidade; falhar com erro retentável
+      se é novo: inserir tenant_placement(tenant, unidade, mapping_version = 1, tenant_state = 'provisionando')
+  se unidade.state == 'provisioning':
+      garantir_unidade_provisionada(unidade)              -- só depois de registrada: queda não deixa órfã
+  unidade.criar_posse_se_ausente(tenant, versão gravada, modo = 'dona')
 ```
 
 Roteamento com cache e validação na ponta:
 
 ```text
 função rotear(requisição):
-  tenant = resolver_tenant(requisição)                      -- tópico 03
+  tenant  = resolver_tenant(requisição)                   -- tópico 03
   entrada = cache.obter(tenant)
-  se entrada ausente ou expirada:
-      entrada = catálogo.ler(tenant)                        -- falha: ver degradação
-  se entrada ausente: responder 404/erro explícito          -- nunca unidade padrão
+  se entrada ausente ou expirada: entrada = ler_do_catálogo(tenant)
+  se entrada ausente: responder erro explícito            -- nunca unidade padrão
+  se não permitido(entrada.tenant_state, requisição.operação): recusar   -- matriz do tópico 08
   resposta = unidade(entrada.unit_id).atender(requisição, tenant, entrada.mapping_version)
-  se resposta == 'TENANT_NAO_E_MEU':                        -- cache obsoleto
+  se resposta == 'TENANT_NAO_E_MEU':                      -- cache obsoleto: uma releitura, uma repetição
       cache.invalidar(tenant)
-      entrada = catálogo.ler(tenant)
+      entrada = ler_do_catálogo(tenant)
+      se entrada ausente: responder erro explícito
       resposta = unidade(entrada.unit_id).atender(requisição, tenant, entrada.mapping_version)
   retornar resposta
 
-função degradação_catálogo(tenant):
-  se cache tem último valor válido: usar; marcar métrica 'stale_served'
-  senão: falhar fechado
+função ler_do_catálogo(tenant):
+  se catálogo responde: cache.gravar(tenant, entrada); retornar entrada
+  último = cache.último_valor(tenant)                     -- degradação
+  se último existe e idade(último) < IDADE_MAXIMA: marcar métrica 'stale_served'; retornar último
+  retornar nada                                           -- falha fechada
+
+função unidade.atender(requisição, tenant, versão):
+  em uma transação:
+      p = posse_local(tenant), com trava compartilhada até o fim da transação
+      se p ausente ou p.modo == 'nao_dona' ou p.mapping_version != versão: retornar 'TENANT_NAO_E_MEU'
+      se p.bloqueado: recusar
+      se p.modo == 'congelada' e requisição escreve: reter por segundos e repetir   -- corte em curso
+      executar(requisição)
 ```
 
-Movimentação viva de um tenant da unidade A para a unidade B:
+Movimentação viva de um tenant da unidade A para a unidade B. Cada etapa grava seu nome em `movimento` ao começar e pode ser reexecutada; depois de uma queda, o orquestrador continua da etapa gravada.
 
 ```text
 função mover(tenant, A, B):
-  verificar B.region == tenant.allowed_region e B tem folga
-  persistir movimento(tenant, A, B, etapa = 'preparar')
+  etapa 'preparar':
+      exigir B.region == tenant.allowed_region
+      reservar vaga em B com a atualização condicional de place; transicionar(tenant, 'ativo' -> 'migrando')
 
   etapa 'copiar':
-      instantâneo = A.criar_instantâneo(tenant)           -- A continua servindo
-      B.carregar(instantâneo)
+      B.carregar(A.criar_instantâneo(tenant))              -- A continua servindo; gravação por chave, repetir não duplica
 
   etapa 'sincronizar':
-      repetir:
-          delta = A.mudanças_desde(último_ponto, tenant)
-          B.aplicar(delta)
-      até tamanho(delta) estabilizar ou máximo de iterações
+      aplicar em B as mudanças de A desde o último ponto gravado, até o atraso ficar pequeno
 
   etapa 'verificar':
       comparar contagens, somas por faixa e leituras duplicadas (A vs B)   -- por verificador independente
-      se divergente: abortar, manter A como dona
+      se divergente: abortar: apagar o parcial em B, devolver a vaga, 'migrando' -> 'ativo'; A segue dona
 
-  etapa 'cortar':                                          -- atômica quanto à propriedade
-      catálogo.marcar(tenant, state = 'moving')
-      A.pausar_escritas(tenant); reter requisições
-      B.aplicar(delta_final); confirmar que B alcançou A
-      catálogo.atualizar(tenant, unit_id = B, mapping_version += 1, state = 'active')
-      publicar evento 'mapeamento_mudou'(tenant)
-      A.rejeitar_escritas(tenant)                          -- 'TENANT_NAO_E_MEU'
-      liberar requisições retidas para B
-      iniciar replicação reversa B -> A                    -- caminho de reversão
+  etapa 'cortar':
+      cortar(tenant, de = A, para = B)
 
   etapa 'observar':
-      aguardar janela de observação; monitorar erros e latência de B
-      se problema: reverter (trocar o mapeamento de volta; A ainda está atual)
+      monitorar erros e latência de B durante a janela
+      se problema: cortar(tenant, de = B, para = A)        -- mesmo procedimento, com A já alcançada
 
-  etapa 'limpar':
-      A.remover_dados(tenant)
-      catálogo.registrar_conclusão(tenant)
+  etapa 'limpar':                                          -- ponto de não retorno
+      exigir que nenhuma requisição com a versão antiga chegue à origem há mais que a vida do cache
+      parar a replicação reversa; remover os dados do tenant na unidade que não é dona; devolver a vaga dela
+      transicionar(tenant, 'migrando' -> 'ativo')
+
+função cortar(tenant, de, para):                           -- em nenhum instante as duas aceitam escrita
+  versão = movimento.mapping_version_nova                  -- gerada e gravada uma vez por corte: repetir não incrementa
+  de.posse_local(tenant).modo = 'congelada'                -- espera as transações em curso
+  aplicar em 'para' o resto das mudanças; confirmar que alcançou 'de'
+      se passar do limite de pausa ou divergir, e o catálogo ainda aponta para 'de':
+          de.modo = 'dona'; abortar
+  em uma transação do catálogo: unit_id = para, mapping_version = versão   -- decide a posse
+  de.posse_local(tenant).modo = 'nao_dona'                 -- recusa leitura e escrita: 'TENANT_NAO_E_MEU'
+  iniciar replicação reversa para -> de                    -- antes de qualquer escrita nova em 'para'
+  para.posse_local(tenant) = (versão, 'dona', bloqueado = o do plano de controle)
+  publicar 'mapeamento_mudou'(tenant); as requisições retidas são roteadas de novo
 ```
 
 A promoção compartilhado→dedicado usa a mesma função: B é uma unidade nova do tenant, e a etapa "copiar" extrai das tabelas compartilhadas apenas as linhas filtradas por `tenant_id`.

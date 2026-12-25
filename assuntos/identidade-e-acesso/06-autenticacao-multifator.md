@@ -158,6 +158,7 @@ Dados empíricos (estudo de grande escala sobre sequestro de contas): código po
 
 - [ ] Nenhuma rota de login ou API aceita só senha onde o MFA é exigido.
 - [ ] O mesmo código TOTP não é aceito duas vezes (teste de duas requisições simultâneas).
+- [ ] N códigos errados simultâneos gastam N tentativas e não passam do limite do fator.
 - [ ] Janela de tolerância é de no máximo um passo anterior; deriva é por fator.
 - [ ] Push sem número de confirmação não existe, ou existe com limite de taxa e plano de remoção.
 - [ ] Adicionar/remover fator exige reautenticação com fator, não só a sessão.
@@ -211,8 +212,13 @@ constante DIGITOS = 6
 constante MAX_FALHAS = 5
 
 funcao verificar_totp(fator, codigo, agora):
-    se fator.estado != "ativo": retornar FALHA
-    se fator.bloqueado_ate > agora: retornar BLOQUEADO
+    // reserva a tentativa ANTES de verificar: N códigos simultâneos gastam N tentativas
+    n = UPDATE fator SET falhas_consecutivas = falhas_consecutivas + 1,
+               bloqueado_ate = SE falhas_consecutivas + 1 >= MAX_FALHAS
+                               ENTAO agora + atraso_crescente(falhas_consecutivas + 1) SENAO bloqueado_ate
+        WHERE id = fator.id AND estado = "ativo" AND (bloqueado_ate IS NULL OR bloqueado_ate <= agora)
+        RETURNING falhas_consecutivas
+    se nenhuma linha: retornar BLOQUEADO
 
     passo_atual = piso(agora / PASSO_S)
     // aceita passo atual e no máximo UM anterior, mais a deriva já medida desse fator
@@ -222,24 +228,22 @@ funcao verificar_totp(fator, codigo, agora):
     para passo em candidatos:
         se passo <= fator.ultimo_passo_aceito: continuar       // já consumido
         se comparar_tempo_constante(hotp(segredo, passo, DIGITOS), codigo):
-            // atualização atômica: só vence quem avançar o passo primeiro
-            ok = UPDATE fator SET ultimo_passo_aceito = passo, falhas_consecutivas = 0
-                 WHERE id = fator.id AND ultimo_passo_aceito < passo
+            // atualização atômica: só vence quem avançar o passo primeiro; o sucesso zera a contagem
+            ok = UPDATE fator SET ultimo_passo_aceito = passo, falhas_consecutivas = 0, bloqueado_ate = NULL
+                 WHERE id = fator.id AND estado = "ativo" AND ultimo_passo_aceito < passo
             se ok.linhas_afetadas == 1:
                 registrar_evento("mfa_sucesso", conta, fator)   // sem o código
                 retornar SUCESSO
-            senao: retornar FALHA                                // corrida perdida
-    apagar_da_memoria(segredo)
+            sair do laco                                         // corrida perdida: conta como falha
 
-    fator.falhas_consecutivas += 1
-    se fator.falhas_consecutivas >= MAX_FALHAS:
-        fator.bloqueado_ate = agora + atraso_crescente(fator.falhas_consecutivas)
-        notificar(conta, "falhas repetidas no segundo fator", canal_independente)
+    se n >= MAX_FALHAS: notificar(conta, "falhas repetidas no segundo fator", canal_independente)
     registrar_evento("mfa_falha", conta, fator)
     retornar FALHA
+    // em todas as saídas: apagar_da_memoria(segredo)
 
 funcao cadastrar_fator_totp(sessao):
-    exigir sessao.recem_autenticada ou reautenticar(sessao, fator_ativo_existente)
+    se conta.tem_fator_ativo: exigir reautenticar(sessao, fator_ativo)      // sessão recente não basta
+    senao:                    exigir sessao.recem_autenticada_por_senha
     segredo = gerar_aleatorio_seguro(bytes = 20)
     fator = criar(estado = "pendente", segredo_cifrado = cifrar(segredo))
     retornar uri_de_cadastro(segredo)           // mostrado UMA vez
@@ -251,10 +255,11 @@ funcao confirmar_cadastro(fator, codigo):
         notificar(conta, "novo fator adicionado", canal_independente)
 
 funcao remover_fator(sessao, fator_alvo):
-    exigir reautenticar(sessao, outro_fator_ativo != fator_alvo)
-    se conta.politica_exige_mfa e restantes_fortes(conta) == 0: negar
-    se conta.alto_valor: agendar_remocao(fator_alvo, daqui_a = 24h, cancelavel = verdadeiro)
-    senao: revogar(fator_alvo); invalidar_dispositivos_lembrados(conta)
+    exigir reautenticar(sessao, qualquer_fator_ativo)       // o próprio alvo serve quando é o único
+    em transacao, com a conta travada:                      // duas remoções paralelas não zeram os fatores
+        se conta.politica_exige_mfa e restantes_fortes(conta, sem = fator_alvo) == 0: negar
+        se conta.alto_valor: agendar_remocao(fator_alvo, daqui_a = 24h, cancelavel = verdadeiro)
+        senao: revogar(fator_alvo); invalidar_dispositivos_lembrados(conta)
     notificar(conta, "fator removido", canal_independente)
 ```
 
@@ -266,10 +271,10 @@ funcao exigir_segundo_fator(contexto):
     se contexto.operacao in {mudar_senha, mudar_contato, mudar_fatores,
                              desativar_mfa, elevar_privilegio, mover_dinheiro}:
         retornar SEMPRE                              // mesmo em dispositivo lembrado
-    se contexto.dispositivo_lembrado_valido:        retornar NAO
-    se contexto.risco >= LIMIAR ou dispositivo_novo: retornar SIM
+    se contexto.risco indisponivel ou contexto.risco >= LIMIAR: retornar SIM   // antes do dispositivo lembrado
     se agora - contexto.ultimo_segundo_fator > PISO_REAPRESENTACAO: retornar SIM
-    retornar NAO
+    se contexto.dispositivo_lembrado_valido:        retornar NAO
+    retornar SIM                                     // dispositivo novo ou não lembrado
 ```
 
 ## Referências

@@ -25,7 +25,8 @@ Mecanismos existentes:
 | Tipo resultado (sucesso ou falha como valor) | Valor de retorno | Sim | Sim, se o valor for consumido por pattern matching ou se a linguagem avisar valor descartado |
 | Código de retorno ou valor de erro | Valor de retorno (inteiro, enumeração ou objeto de erro ao lado do resultado) | Parcial (o tipo mostra, a obrigação não) | Não, salvo anotação de "uso obrigatório" |
 | Valor sentinela (nulo, -1, string vazia) | Valor dentro do domínio do resultado | Não | Não |
-| Aborto, pânico ou falha de asserção | Encerra a unidade de execução (processo, tarefa) sem executar código do usuário | Não (é defeito, não contrato) | Não se aplica |
+| Pânico ou falha de asserção | Desenrola a pilha executando a limpeza (destrutores, blocos adiados) e encerra a tarefa ou o processo | Não (é defeito, não contrato) | Não se aplica |
+| Aborto | Encerra o processo de imediato, sem limpeza | Não (é defeito, não contrato) | Não se aplica |
 
 **Modelo mental dominante.** A literatura converge em separar duas classes de falha:
 
@@ -44,7 +45,7 @@ Línguas que misturam as duas classes em um só mecanismo geram o problema clás
 
 **Valores sentinela** codificam falha dentro do domínio do resultado ("não encontrado" como índice negativo, texto vazio, nulo). São o pior dos mundos: invisíveis na assinatura, não obrigatórios e indistinguíveis de resultados legítimos em casos de borda. A ausência de valor como conceito legítimo tem tópico próprio: [Ausência de valor e nulos](./05-ausencia-de-valor-e-nulos.md).
 
-**Aborto ou pânico** encerra a unidade de execução sem desenrolar a pilha por código do usuário. É o mecanismo adequado a defeitos: não tenta continuar sobre estado suspeito. Só é aceitável quando a unidade de aborto é pequena e reiniciável (tarefa, processo isolado) e há supervisão. Ver [Fail fast, asserções e programação defensiva](./03-fail-fast-assercoes-e-programacao-defensiva.md).
+**Pânico e aborto** encerram a unidade de execução e são os mecanismos adequados a defeitos: não tentam continuar sobre estado suspeito. O pânico, em geral, desenrola a pilha e executa a limpeza de cada função; o aborto encerra o processo de imediato, sem limpeza. Como a limpeza pode rodar durante um pânico, ela não deve supor invariantes íntegras. Só é aceitável quando a unidade de aborto é pequena e reiniciável (tarefa, processo isolado) e há supervisão. Ver [Fail fast, asserções e programação defensiva](./03-fail-fast-assercoes-e-programacao-defensiva.md).
 
 **Composição de operações falíveis.** O problema: encadear N passos, cada um podendo falhar, sem testar a falha manualmente em cada linha e sem esconder o fluxo de erro. Duas soluções estruturais:
 
@@ -218,12 +219,13 @@ se w.erro != nenhum  tratar(w.erro)
 - Scott Wlaschin, "Against Railway-Oriented Programming" — https://fsharpforfunandprofit.com/posts/against-railway-oriented-programming/ — embasa: limites do tipo resultado, três classes de erro (domínio, pânico, infraestrutura), exceção local em lógica privada complexa, não modelar toda falha de E/S.
 - Rob Pike, "Errors are values" — https://go.dev/blog/errors-are-values — embasa: erro como valor programável, verificação adiada com escritor que guarda o primeiro erro, regra de que o erro ainda deve ser verificado.
 - Joel Spolsky, "Exceptions" — https://www.joelonsoftware.com/2003/10/13/13/ — embasa: posição minoritária contra exceções (fluxo invisível, pontos de saída ocultos) e preferência por valores de erro explícitos.
-- Raymond Chen, "Cleaner, more elegant, and wrong" (esclarecimento) — https://devblogs.microsoft.com/oldnewthing/20050114-00/?p=36693 — embasa: código com exceções errado é difícil de distinguir do correto; erro por código esquecido é mais fácil de achar.
+- Raymond Chen, "Cleaner, more elegant, and harder to recognize" — https://devblogs.microsoft.com/oldnewthing/20050114-00/?p=36693 — embasa: código com exceções errado é difícil de distinguir do correto; erro por código esquecido é mais fácil de achar.
 - Anders Hejlsberg, "The Trouble with Checked Exceptions" (entrevista) — https://www.artima.com/articles/the-trouble-with-checked-exceptions — embasa: crítica às exceções verificadas (versionamento, agregação, declarações genéricas, captura vazia) e o princípio de tratar no topo e limpar localmente.
 
 **Sites/guias de referência**
 
 - The Rust Programming Language, "Error Handling" — https://doc.rust-lang.org/book/ch09-00-error-handling.html — embasa: separação entre recuperável (tipo resultado) e irrecuperável (pânico).
+- The Rust Programming Language, "Unrecoverable Errors with panic!" — https://doc.rust-lang.org/book/ch09-01-unrecoverable-errors-with-panic.html — embasa: pânico desenrola a pilha com limpeza por padrão; abortar sem limpeza é a alternativa.
 - The Rust Programming Language, "To panic! or Not to panic!" — https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html — embasa: padrão resultado, pânico para violação de contrato e invariante, validade codificada em tipos.
 - The Rust Programming Language, "Recoverable Errors with Result" — https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html — embasa: operador de propagação, conversão automática de erro na fronteira, tipo de erro unificado.
 - The Go Blog, "Error handling and Go" — https://go.dev/blog/error-handling-and-go — embasa: erro como interface, tipos de erro com dados estruturados, centralização do tratamento.

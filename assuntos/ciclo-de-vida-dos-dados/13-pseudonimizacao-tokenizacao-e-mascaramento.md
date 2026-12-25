@@ -95,6 +95,8 @@ relacionados: [ciclo-de-vida-dos-dados/01-fundamentos-do-ciclo-de-vida-dos-dados
 
 > Nota (posição minoritária): parte da prática de mercado em pagamentos trata o token como fora de escopo de controles de dados sensíveis desde que o original não seja recuperável pelo ambiente. Na regulação de proteção de dados pessoais, a posição dominante é que o pseudônimo continua sendo dado pessoal enquanto houver meios razoáveis de atribuição, mesmo que o ambiente que o guarda não tenha acesso ao cofre. Adote a segunda para obrigações de titular e a primeira apenas para reduzir escopo de controles técnicos setoriais.
 
+> Nota (jurisprudência europeia, situação em dezembro de 2026): em 4 de setembro de 2025 o Tribunal de Justiça da União Europeia decidiu que o dado pseudonimizado não é pessoal em todo caso e para toda pessoa. Para quem guarda a informação adicional, continua pessoal; para um destinatário que não pode desfazer a medida nem identificar por outros meios, pode não ser. O dever de informar sobre o destinatário é avaliado na coleta e do ponto de vista do controlador. Regra do projeto: quem pseudonimiza trata sempre como pessoal, e só trata como não pessoal na mão do destinatário com avaliação jurídica registrada.
+
 > Nota (posição minoritária): alguns materiais aceitam, em casos isolados, hash simples de identificador com sal; a posição dominante e adotada aqui é que o sal não impede o ataque quando o espaço de entradas é pequeno ou previsível, e que o que protege é um segredo de alta entropia.
 
 > Nota (posição minoritária): compartilhar o segredo entre controladores é descrito como o caminho mais simples para junção, mas é desaconselhado em geral por aumentar locais de custódia e por permitir que cada parte reverta dados das outras.
@@ -154,11 +156,13 @@ Esquema neutro de um serviço de pseudonimização com duas modalidades. A rever
 tabela cofre_token (
   token          texto PRIMARY KEY,   -- aleatório, sem relação com o original
   dominio        texto NOT NULL,      -- finalidade ou organização
-  valor_cifrado  bytes NOT NULL,      -- original cifrado com chave do domínio
+  valor_cifrado  bytes NULL,          -- original cifrado com chave do domínio; nulo após romper o vínculo
+  impressao      bytes NULL,          -- impressão com chave, para reutilizar o token; nula após romper o vínculo
   criado_em      timestamp NOT NULL,
   revogado_em    timestamp NULL       -- quando o vínculo é rompido (exclusão ou fim de retenção)
 )
-indice único (dominio, impressao_cega(valor))  -- impressão com chave, para reutilizar token quando política for determinística
+índice único (dominio, impressao) onde revogado_em é nulo
+restrição: revogado_em é nulo, ou valor_cifrado e impressao são nulos
 
 # ----- Modalidade A: pseudônimo derivado, sem reversão -----
 função pseudonimo_derivado(dominio, identificador):
@@ -170,12 +174,13 @@ função pseudonimo_derivado(dominio, identificador):
 função tokenizar(solicitante, dominio, valor):
     autorizar(solicitante, "tokenizar", dominio) ou falhar_e_registrar()
     chave_dominio = cofre_de_chaves.obter("cofre", dominio)
-    imp = impressao_cega(chave_dominio, normalizar(valor))
+    imp = impressao_cega(cofre_de_chaves.obter("impressao", dominio), normalizar(valor))
     existente = cofre_token.buscar(dominio, imp)
     se existente e não revogado: return existente.token       # política determinística no domínio
     token = gerar_aleatorio_seguro(tamanho_fixo, alfabeto_ou_formato_exigido)
     enquanto cofre_token.existe(token): token = gerar_aleatorio_seguro(...)  # colisão
     gravar(token, dominio, cifrar(chave_dominio, valor), imp)
+    se violou o índice de (dominio, impressao): return cofre_token.buscar(dominio, imp).token   # outro chegou antes
     registrar_auditoria("tokenizar", solicitante, dominio, token)  # sem o valor
     return token
 
@@ -188,12 +193,21 @@ função destokenizar(solicitante, dominio, token, finalidade):
     return decifrar(cofre_de_chaves.obter("cofre", dominio), reg.valor_cifrado)
 
 # ----- Exclusão de titular -----
-função romper_vinculo(dominio, valor):
-    imp = impressao_cega(chave, normalizar(valor))
-    reg = cofre_token.buscar(dominio, imp)
-    reg.valor_cifrado = nulo ; reg.revogado_em = agora()      # o token deixa de ser atribuível
-    registrar_auditoria("romper_vinculo", dominio, reg.token)
-    # sistemas que só guardam o token deixam de poder atribuí-lo; as cópias do original seguem a política de retenção
+função romper_vinculo(solicitante, ordem_id, valor):          # repetível; ordem_id vem do pedido (tópico 07)
+    autorizar(solicitante, "romper_vinculo") ou falhar_e_registrar()
+    registro_de_eliminacoes.garantir_ordem(ordem_id)           # tópico 11: reaplicada se o cofre for restaurado
+    regs = para cada domínio: cofre_token.buscar(dominio, impressao_cega(chave de impressão do domínio, normalizar(valor)))
+    lic = autorizar_descarte("cofre_token", ordem_id, regs, "pedido_titular")     # tópico 04
+    transacao: para cada reg em lic.permitidos:
+        reg.valor_cifrado = nulo ; reg.impressao = nula ; reg.revogado_em = agora()
+        registrar_auditoria("romper_vinculo", reg.dominio, reg.token)
+    encerrar_licenca(lic, executada)
+    se nada ficou bloqueado: registro_de_eliminacoes.concluir(ordem_id, "cofre_token", agora())
+    # o vínculo só está rompido quando nem o valor nem qualquer derivado dele permanece no cofre: com a impressão
+    # guardada, quem tem o identificador e a chave reencontra o token. Os atributos que restam nos outros sistemas
+    # ainda podem identificar (regras 11 e 22).
+    # Modalidade A não tem linha a apagar: enquanto a chave do domínio existir, o pseudônimo é recalculável;
+    # eliminar pelos registros que o carregam ou usar chave por titular.
 
 # ----- Mascaramento estático para ambiente secundário -----
 para cada tabela em conjunto_mascarado:
@@ -218,7 +232,9 @@ Pontos do exemplo: segredos por domínio, reversão só por serviço autenticado
 - EDPB, *Guidelines 01/2025 on Pseudonymisation* (versão para consulta pública) — https://www.edpb.europa.eu/system/files/2025-01/edpb_guidelines_202501_pseudonymisation_en.pdf — embasa: definição, informação adicional, domínio de pseudonimização, dado pseudonimizado como pessoal, segredos (função de mão única ou tabela), hash sem chave como inadequado, plano de substituição de algoritmo, pseudônimos de pessoa, relacionamento e transação, junção entre controladores, medidas sobre o domínio. Página do documento: https://www.edpb.europa.eu/our-work-tools/documents/public-consultations/2025/guidelines-012025-pseudonymisation_en
 - ENISA, *Data Pseudonymisation: Advanced Techniques and Use Cases* (2021) — https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf — embasa: contador, gerador aleatório, hash, MAC, cifra simétrica, políticas determinística, randomizada por documento e totalmente randomizada, escolha por risco e utilidade.
 - PCI Security Standards Council, *Information Supplement: PCI DSS Tokenization Guidelines* (agosto de 2011) — https://listings.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf — embasa: token de uso único e múltiplo, geração (cifra reversível, função de mão única, índice ou aleatório), mapeamento, cofre como alvo principal, gestão de chaves, serviço de tokenização, distinguibilidade entre token e valor real, vedação de tokenizar certos dados, redução de escopo e verificação de que o original não é recuperável fora do sistema.
-- NIST, SP 800-38G, *Methods for Format-Preserving Encryption* (março de 2016) — https://csrc.nist.gov/pubs/sp/800/38/g/final — embasa: existência de métodos padronizados de cifra que preserva formato baseados em cifra de bloco; a página indica que a versão original foi substituída por revisão posterior, portanto consulte a versão vigente antes de adotar.
+- NIST, SP 800-38G, *Methods for Format-Preserving Encryption* (março de 2016) — https://csrc.nist.gov/pubs/sp/800/38/g/final — embasa: existência de métodos padronizados de cifra que preserva formato baseados em cifra de bloco; consulte a revisão em andamento antes de adotar.
+- NIST, SP 800-38G Rev. 1, segundo rascunho público (3 de fevereiro de 2025) — https://csrc.nist.gov/pubs/sp/800/38/g/r1/2pd — embasa: a revisão deixa de especificar o método FF3.
+- Tribunal de Justiça da União Europeia, acórdão de 4 de setembro de 2025, processo C-413/23 P (texto em alemão) — https://www.uni-bamberg.de/fileadmin/datenschutz/Gerichtsentscheidungen/EuGH-Urteil_vom_04.09.2025_-_Rechtssache_C-413-23_P.pdf — embasa: caráter pessoal relativo ao detentor dos meios de identificação (76, 77 e 86) e dever de informar avaliado na coleta e do ponto de vista do controlador (111).
 
 **Blogs**
 

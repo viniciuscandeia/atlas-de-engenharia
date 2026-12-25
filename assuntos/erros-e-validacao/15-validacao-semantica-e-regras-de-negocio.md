@@ -142,6 +142,9 @@ se comando.dataInicio > comando.dataFim:
 
 // 3. Orquestração (camada de aplicação): lê, decide com função pura, grava
 funcao reservar(comando, contexto):
+    existente = repositorio.buscarReservaAtiva(comando.pedidoId, comando.itemId)
+    se existente != nulo: retornar respostaDaRepeticao(existente, comando)   // atalho; a garantia está no passo 5
+
     item    = repositorio.buscar(comando.itemId)
     se item == nulo: erro(REGRA, "item_inexistente")            // existência
 
@@ -151,20 +154,41 @@ funcao reservar(comando, contexto):
     se veredito.reprovado:
         erro(REGRA, veredito.codigo, dados=veredito.dados)       // ex.: pedido_cancelado
 
-    // 4. Serviço externo com limite de tempo e política explícita
+    // 4. Serviço externo, fora da transação, com limite de tempo e política explícita
     r = antifraude.avaliar(pedido, limiteTempo=800ms)
     escolha r:
         reprovado      -> erro(REGRA, "reprovado_antifraude")
-        indeterminado  -> pedido.marcar(EM_VERIFICACAO); agendar(reavaliarAntifraude, pedido)
-        aprovado       -> segue
+        indeterminado  -> situacao = PENDENTE_DE_VERIFICACAO     // o fluxo segue: reserva agora, conclui depois
+        aprovado       -> situacao = CONFIRMADA
 
-    // 5. Efetivação atômica: a checagem de estoque acima foi só informativa
-    afetadas = armazenamento.executar(
-        "atualizar estoque set reservado = reservado + :q
-         onde item = :id e (total - reservado) >= :q", q, id)
-    se afetadas == 0: erro(REGRA, "estoque_insuficiente")        // mesmo erro da checagem prévia
-    armazenamento.inserir(reserva(pedido, item, q))              // unicidade pedido+item garantida por restrição
-        em conflito de unicidade: erro(REGRA, "reserva_ja_existente")
+    q = comando.quantidade
+    // 5. Efetivação: uma só unidade atômica; qualquer erro desfaz tudo
+    atomico:
+        // a reserva vem primeiro: repetição para aqui, antes de mexer no estoque
+        nova = inserir reserva(pedido.id, item.id, q, situacao)  // restrição única: pedido + item, entre reservas ativas
+            em conflito de unicidade: desfazer; retornar respostaDaRepeticao(
+                repositorio.buscarReservaAtiva(pedido.id, item.id), comando)
+
+        // o pedido validado no passo 3 ainda é o mesmo? cancelamento concorrente também muda a versão
+        afetadas = "atualizar pedido set versao = versao + 1 onde id = :p e versao = :versaoLida"
+        se afetadas == 0: erro(CONFLITO, "pedido_alterado")       // retentável: refazer reservar() desde a leitura, com limite
+
+        afetadas = "atualizar estoque set reservado = reservado + :q
+                    onde item = :id e (total - reservado) >= :q"
+        se afetadas == 0: erro(REGRA, "estoque_insuficiente")
+
+        se situacao == PENDENTE_DE_VERIFICACAO:
+            inserir tarefa_pendente(reavaliarAntifraude, nova.id) // na mesma unidade: não existe tarefa sem reserva
+    retornar nova
+
+// Repetição após tempo esgotado recebe a reserva já feita; pedido diferente para o mesmo item é erro de negócio
+funcao respostaDaRepeticao(existente, comando):
+    se existente == nulo: erro(CONFLITO, "reserva_alterada")      // removida entre o conflito e a leitura: refazer
+    se existente.quantidade == comando.quantidade: retornar existente
+    erro(REGRA, "reserva_ja_existente")
+
+// reavaliarAntifraude: aprovado -> CONFIRMADA; reprovado -> cancela a reserva e devolve o estoque, numa unidade atômica
+// condicionada à situação ainda ser PENDENTE_DE_VERIFICACAO (executar duas vezes não devolve estoque duas vezes)
 
 // Transição de estado do pedido como tabela
 transicoes = {

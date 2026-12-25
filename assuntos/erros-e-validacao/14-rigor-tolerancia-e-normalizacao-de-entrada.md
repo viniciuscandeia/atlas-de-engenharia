@@ -28,7 +28,7 @@ relacionados: [erros-e-validacao/13-validacao-de-forma-e-parsing-na-fronteira, e
 
 Fora de escopo, com link:
 
-- Normalização Unicode e comparação de texto: não é tratada aqui; neste tópico "normalização" cobre espaços, caixa, máscaras, formas de número e data e estrutura. Para identificadores e texto internacional, ver `../tempo-dinheiro-e-identificadores/`.
+- Detalhe da normalização Unicode e da comparação de texto: ver [16](../tempo-dinheiro-e-identificadores/16-normalizacao-e-comparacao-de-texto.md). Aqui só entra a posição dela na ordem da forma canônica (regra 4).
 - Regras de compatibilidade e evolução de schema: ver `../apis-e-contratos/`.
 - Canonicalização como defesa contra evasão de filtros: ver `../seguranca-por-design/`.
 - Parsing e validação de forma na fronteira: [13](./13-validacao-de-forma-e-parsing-na-fronteira.md).
@@ -38,14 +38,14 @@ Fora de escopo, com link:
 1. **DEVE** aplicar rigor a toda entrada que cruza uma fronteira de confiança e cuja semântica afeta segurança, dinheiro ou estado persistente. Porque: ambiguidade nesses pontos vira vulnerabilidade ou corrupção silenciosa.
 2. **DEVE** definir, por fronteira, uma política escrita: o que é rejeitado, o que é normalizado e o que é ignorado. Porque: política implícita vira o comportamento acidental do código e depois contrato implícito.
 3. **DEVE** preferir rejeição com erro claro a continuar com dado parcialmente validado. Porque: corrigir em silêncio esconde o defeito do remetente e impede que ele seja consertado na origem.
-4. **DEVE** aplicar a mesma normalização determinística antes de validar, de comparar, de armazenar e de calcular chaves únicas. Porque: validar uma forma e usar outra reabre a brecha que a validação deveria fechar.
+4. **DEVE** aplicar a mesma normalização determinística antes de validar, de comparar, de armazenar e de calcular chaves únicas. Para texto, a forma canônica inclui normalização Unicode e, onde a caixa não distingue, comparação por dobra de caixa, não por conversão para minúsculas. Ordem: decodificar, rejeitar caracteres de controle, normalizar (NFC), aparar, validar, medir na unidade declarada (ver [15](../tempo-dinheiro-e-identificadores/15-unicode-e-codificacao-de-texto.md) e [16](../tempo-dinheiro-e-identificadores/16-normalizacao-e-comparacao-de-texto.md)). Porque: validar uma forma e usar outra reabre a brecha que a validação deveria fechar.
 5. **DEVE** validar o valor já decodificado exatamente uma vez e usar esse mesmo valor adiante, sem nova decodificação. Porque: decodificar de novo após a checagem pode reintroduzir caracteres que a checagem removeu.
 6. **DEVE** tratar valores com caracteres de controle ou de quebra de linha em campos que viram cabeçalhos, chaves ou linhas de registro como inválidos, e não limpá-los por remoção. Porque: remoção altera o sentido e deixa brecha para variantes.
 7. **DEVE** impor limites de tamanho, de profundidade e de contagem antes de interpretar a entrada. Porque: tolerância sem limite é vetor de esgotamento de recursos.
 8. **DEVE** documentar toda tolerância temporária com a forma desejada, o motivo e um plano de remoção. Porque: mitigação sem data de saída se torna padrão permanente.
 9. **DEVERIA** rejeitar tipos "quase corretos" em contratos novos (texto onde se espera número, número onde se espera booleano, texto vazio onde se espera ausência). Porque: coerção implícita faz dois remetentes que enviam coisas diferentes parecerem equivalentes e esconde erro de integração.
 10. **DEVERIA** admitir coerção apenas onde o contrato a declara, é injetiva e não perde informação (por exemplo, número decimal em texto em um formato textual que não tem número exato). Porque: coerção declarada é parte do contrato, não adivinhação.
-11. **DEVERIA** rejeitar campo desconhecido em entrada de **comando** vindo de um cliente que você controla ou que está em desenvolvimento ativo, e ignorá-lo em **leitura** de dados de terceiros. Porque: no primeiro caso o campo extra quase sempre é erro de digitação ou de versão; no segundo é evolução legítima do produtor.
+11. **DEVERIA** rejeitar campo desconhecido em entrada de **comando** e ignorá-lo só em **leitura** de dados de terceiros. Porque: no comando, o campo extra é erro de digitação ou de versão, e ignorá-lo devolve sucesso descartando o que o remetente enviou; na leitura, é evolução legítima do produtor.
 12. **DEVERIA** não atribuir valor padrão a campo obrigatório ausente quando o padrão muda o significado do pedido (valor monetário, permissão, destino, escopo). Porque: o padrão faz um erro de omissão virar ação legítima. Padrões são adequados para opções cuja ausência tem um significado neutro e documentado.
 13. **DEVERIA** distinguir "campo ausente", "campo nulo" e "campo vazio" no contrato e tratar cada um de forma explícita. Porque: colapsar os três em um padrão é fonte clássica de atualização que apaga dado.
 14. **DEVERIA** devolver ao remetente erros específicos e acionáveis quando rejeitar, e tornar a rejeição observável por métrica. Porque: intolerância só ensina se o erro chegar a quem pode corrigir; sem métrica não se sabe quem depende de tolerância.
@@ -62,7 +62,7 @@ Fora de escopo, com link:
 |---|---|---|
 | A entrada afeta segurança, dinheiro, permissão ou estado persistente | Rigor: rejeitar o que fugir do contrato | Considerar normalização documentada |
 | Valores diferentes são equivalentes pelo contrato (espaços nas pontas, caixa de um identificador de login, formato de documento com e sem máscara) | Normalizar para a forma canônica antes de validar, comparar e armazenar; guardar também o original se for necessário para exibição | Rejeitar |
-| Entrada tem campo que o contrato não conhece, em comando de cliente conhecido | Rejeitar e informar o nome do campo | Ignorar |
+| Entrada tem campo que o contrato não conhece, em comando | Rejeitar com código estável e o nome do campo | Ignorar só em leitura de dado de terceiro (próxima linha) |
 | Entrada tem campo desconhecido, em dado de terceiro que você lê | Ignorar o que não usa; registrar métrica por campo novo | Rejeitar apenas se o campo alterar o significado de algo que você usa |
 | Tipo "quase correto" (texto numérico, booleano como texto) | Rejeitar em contrato novo | Se houver base instalada, aceitar sob coerção declarada, registrar uso e agendar remoção |
 | Campo obrigatório ausente | Rejeitar | Aplicar padrão só se a ausência tem significado neutro documentado |
@@ -125,7 +125,7 @@ Fronteira de um comando de cadastro com política explícita. A normalização �
 
 ```
 // Política da fronteira "criar_cliente" (documentada e versionada)
-//   normaliza : nome -> aparar pontas, colapsar espaços internos repetidos
+//   normaliza : nome -> NFC, aparar pontas, colapsar espaços internos repetidos
 //               email -> aparar pontas, caixa baixa no domínio (parte local preservada)
 //               documento -> remover máscara (pontos, traço, barra)
 //   rejeita   : campo desconhecido, tipo trocado, campo obrigatório ausente,
@@ -133,9 +133,9 @@ Fronteira de um comando de cadastro com política explícita. A normalização �
 //   padrões   : "idioma" ausente -> "pt-BR" (opção neutra documentada)
 //               "limite_credito" ausente -> ERRO (nunca padrão)
 
-funcao criar_cliente(entrada_bruta):
-    se tamanho(entrada_bruta) > LIMITE_BYTES:
-        rejeitar("corpo acima do limite")
+funcao criar_cliente(requisicao):
+    entrada_bruta = ler_corpo(requisicao, max = LIMITE_BYTES)   // para de ler ao passar do limite
+    se estourou o limite: rejeitar("corpo acima do limite")
 
     obj = interpretar_estrutura(entrada_bruta)       // uma única decodificação
     erros = []
@@ -153,20 +153,24 @@ funcao criar_cliente(entrada_bruta):
 
     se erros não vazio: rejeitar(erros)
 
-    // 2. normalização (forma canônica), ANTES de validar
-    nome      = colapsar_espacos(aparar(obj.nome))
+    // 2. caracteres de controle: rejeitados antes de aparar, que os removeria das pontas em silêncio
+    para campo em ["nome", "email", "documento"]:
+        se tem_controle(obj[campo]): erros.adicionar(campo, "caractere de controle")
+    se erros não vazio: rejeitar(erros)
+
+    // 3. normalização (forma canônica), ANTES de validar e de medir
+    nome      = colapsar_espacos(aparar(normalizar_nfc(obj.nome)))
     email     = canonizar_email(aparar(obj.email))
     documento = remover_mascara(obj.documento)
     idioma    = obj.idioma ?? "pt-BR"
 
-    // 3. validação sobre a forma canônica
-    se tem_controle(nome) ou tem_controle(email): erros.adicionar("controle", "inválido")
-    se tamanho(nome) não em [1, 120]:             erros.adicionar("nome", "tamanho")
+    // 4. validação sobre a forma canônica
+    se pontos_de_codigo(nome) não em [1, 120]:    erros.adicionar("nome", "tamanho")   // mesma unidade da coluna
     se não formato_email_valido(email):           erros.adicionar("email", "formato")
     se não documento_valido(documento):           erros.adicionar("documento", "inválido")
     se erros não vazio: rejeitar(erros)
 
-    // 4. o valor usado e persistido é o canônico; unicidade também sobre ele
+    // 5. o valor usado e persistido é o canônico; unicidade também sobre ele
     retornar Cliente(nome, email, documento, idioma)   // imutável, válido por construção
 
 
@@ -181,7 +185,7 @@ funcao ler_pedido_externo(payload):
     retornar PedidoLido(id, status, total)
 ```
 
-Teste mínimo: `"  Ana   Souza "` vira `"Ana Souza"`; `{"limite_credito": "1000"}` é rejeitado por tipo; ausência de `limite_credito` é rejeitada; `{"nmae": "x"}` é rejeitado como campo desconhecido no comando; o mesmo campo extra em um pedido externo é ignorado e contado.
+Teste mínimo: `"  Ana   Souza "` vira `"Ana Souza"`; `"Ana\n"` é rejeitado, não aparado; `"José"` com acento composto ou decomposto gera o mesmo nome gravado; `{"limite_credito": "1000"}` é rejeitado por tipo; ausência de `limite_credito` é rejeitada; `{"nmae": "x"}` é rejeitado como campo desconhecido no comando; o mesmo campo extra em um pedido externo é ignorado e contado.
 
 ## Referências
 **Livros**

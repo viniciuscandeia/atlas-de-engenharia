@@ -17,8 +17,8 @@ Os 28 tópicos seguem das ideias básicas às decisões de escolha. Cada regra-n
 6. **DEVE** responder de forma idêntica (conteúdo, status e tempo) a conta inexistente, senha errada e conta bloqueada, e limitar tentativas por conta, autenticador e origem, porque a diferença permite enumerar contas e a força bruta cega. Ver [04](04-protecao-dos-fluxos-de-autenticacao.md).
 7. **DEVE** dar à recuperação de conta a mesma garantia da autenticação que ela substitui, porque o caminho mais fraco define o nível real da conta. Ver [05](05-recuperacao-de-conta-e-verificacao-de-contato.md), [06](06-autenticacao-multifator.md).
 8. **DEVERIA** preferir fatores resistentes a phishing (passkeys, chaves de segurança) e exigi-los de contas privilegiadas; códigos e push apenas elevam o custo do atacante. Ver [06](06-autenticacao-multifator.md), [07](07-passkeys-e-autenticacao-sem-senha.md).
-9. **DEVE** impor expiração por inatividade e absoluta no servidor, renovar o segredo de sessão no login e invalidar sessões na troca de senha, porque só o servidor controla o encerramento. Ver [09](09-sessoes.md), [11](11-renovacao-e-revogacao-de-credenciais.md).
-10. **DEVE** fixar algoritmos aceitos e validar assinatura, emissor, audiência, expiração e tipo de todo token; **DEVERIA** usar vida curta e rotação com detecção de reuso na renovação, porque token autocontido não é revogável antes de expirar. Ver [10](10-tokens-de-acesso.md), [11](11-renovacao-e-revogacao-de-credenciais.md).
+9. **DEVE** impor expiração por inatividade e absoluta no servidor, renovar o segredo de sessão no login e encerrar as demais sessões na troca de senha (todas, na redefinição por recuperação), porque só o servidor controla o encerramento. Ver [09](09-sessoes.md), [11](11-renovacao-e-revogacao-de-credenciais.md).
+10. **DEVE** fixar algoritmos aceitos e validar assinatura, emissor, audiência, expiração e tipo de todo token; **DEVERIA** usar vida curta e, na renovação de cliente público, rotação com detecção de reuso ou vínculo ao remetente (em cliente confidencial com token vinculado, a rotação é dispensável), porque token autocontido não é revogável antes de expirar. Ver [10](10-tokens-de-acesso.md), [11](11-renovacao-e-revogacao-de-credenciais.md).
 11. **DEVE** usar código de autorização com PKCE e redirecionamento por igualdade exata em clientes interativos; **EVITAR** fluxo implícito e concessão de senha. Ver [13](13-autorizacao-delegada.md), [12](12-autenticacao-por-tipo-de-cliente.md).
 12. **DEVE** validar toda declaração federada (assinatura com chave configurada, emissor, audiência, repetição) e nunca vincular conta por e-mail não verificado. Ver [14](14-autenticacao-federada-e-logon-unico.md).
 13. **DEVERIA** escolher o modelo de autorização mais simples que expresse as regras (papéis, atributos ou relações), com permissões atômicas no código e decisão separada da aplicação. Ver [17](17-controle-de-acesso-baseado-em-papeis.md), [18](18-controle-de-acesso-baseado-em-atributos-e-politicas.md), [19](19-controle-de-acesso-baseado-em-relacoes.md), [20](20-arquitetura-de-decisao-de-autorizacao.md).
@@ -76,7 +76,7 @@ Os 28 tópicos seguem das ideias básicas às decisões de escolha. Cada regra-n
 
 Livros e normas mais citados entre os tópicos. A lista completa de URLs abertas está em `../../_pesquisa/fontes/identidade-e-acesso.md`.
 
-- NIST SP 800-63-4, Digital Identity Guidelines (partes A, B, C): https://pages.nist.gov/800-63-4/sp800-63b.html (revisão -3 em https://pages.nist.gov/800-63-3/sp800-63-3.html). Citado em quase todos os tópicos.
+- NIST SP 800-63-4, Digital Identity Guidelines (partes A, B, C): https://pages.nist.gov/800-63-4/sp800-63b.html. Citado em quase todos os tópicos.
 - OWASP Cheat Sheet Series (autenticação, sessão, autorização, senha, recuperação, MFA): https://cheatsheetseries.owasp.org/
 - Saltzer e Schroeder, The Protection of Information in Computer Systems: https://web.mit.edu/Saltzer/www/publications/protection/Basic.html
 - Hardy, The Confused Deputy: https://css.csail.mit.edu/6.5660/2011/readings/confused-deputy.html
@@ -84,7 +84,7 @@ Livros e normas mais citados entre os tópicos. A lista completa de URLs abertas
 - RFC 6749 (OAuth 2.0): https://datatracker.ietf.org/doc/html/rfc6749 e RFC 9700 (boas práticas de segurança): https://www.rfc-editor.org/rfc/rfc9700.html
 - RFC 7519 (JWT) e RFC 8725 (boas práticas de JWT): https://www.rfc-editor.org/rfc/rfc7519, https://www.rfc-editor.org/rfc/rfc8725
 - OpenID Connect Core: https://openid.net/specs/openid-connect-core-1_0.html
-- W3C WebAuthn: https://www.w3.org/TR/webauthn-2/
+- W3C WebAuthn: https://www.w3.org/TR/webauthn-3/
 - Pang et al., Zanzibar (autorização por relações): https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/
 - NIST SP 800-162 (ABAC): https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-162.pdf
 - Sandhu, Ferraiolo e Kuhn, modelo NIST para RBAC: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=916402

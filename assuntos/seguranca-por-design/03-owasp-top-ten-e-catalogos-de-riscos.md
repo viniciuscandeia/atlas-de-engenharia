@@ -68,10 +68,10 @@ Comparando 2019 e 2023: injeção, registro insuficiente e as duas classes de ex
 |---|---|---|
 | Top 10 (web), API Top 10, Mobile Top 10 | Listas de risco por classe, para conscientização | Vocabulário comum, priorização inicial, índice de tópicos |
 | Enumeração de fraquezas (CWE) | Dicionário hierárquico de tipos de fraqueza | Nomear a causa exata; ligar achados de ferramentas a classes |
-| Lista das 25 fraquezas mais perigosas (CWE Top 25) | Ranking por frequência × severidade em vulnerabilidades publicadas (CVE), com severidade média normalizada | Complementa o Top 10 com fraquezas de memória e de linguagem que ele quase não cobre |
+| Lista das 25 fraquezas mais perigosas (CWE Top 25) | Ranking por prevalência, severidade e exploração em vulnerabilidades publicadas (CVE) | Complementa o Top 10 com fraquezas de memória e de linguagem que ele quase não cobre |
 | Padrão de verificação de segurança de aplicações (ASVS) | Requisitos numerados e verificáveis, em níveis de garantia | Requisitos de projeto, critérios de aceite e escopo de testes |
 
-O CWE Top 25 de 2024 tem em 1º a neutralização inadequada de entrada em geração de página (XSS), em 2º escrita fora dos limites e em 3º injeção em consultas. Três fraquezas centrais de linguagens sem segurança de memória (escrita fora dos limites, leitura fora dos limites e uso após liberação) estão no top 10 e não têm categoria no Top 10 web. Sua metodologia usa registros de vulnerabilidades de um ano, só os com severidade versão 3.x, normalizados para uma visão simplificada de 130 tipos; cerca de 73% dos registros analisados não passaram por revisão manual.
+Na edição de 2026, o CWE Top 25 é liderado por neutralização inadequada de entrada em geração de página (XSS), injeção de comando de sistema e injeção em consultas. As fraquezas de memória seguem na lista (uso após liberação entre as dez primeiras; escrita e leitura fora dos limites entre as 25) e não têm categoria no Top 10 web. A metodologia usa registros de vulnerabilidades de um ano e, nessa edição, passou a somar métricas de exploração a prevalência e severidade; a posição muda a cada ano, então cite sempre a edição.
 
 ## Regras
 
@@ -194,7 +194,7 @@ funcao ler_pedido(chamador, id_pedido):
 
 **Artigos/papers**
 
-- MITRE, metodologia do CWE Top 25 de 2024 — https://cwe.mitre.org/top25/archive/2024/2024_methodology.html — embasa: dados (31.770 registros de vulnerabilidade), fórmula frequência × severidade, limitações (revisão manual parcial, apenas severidade 3.x).
+- MITRE, metodologia do CWE Top 25 de 2026 — https://cwe.mitre.org/top25/archive/2026/2026_methodology.html — embasa: dados (81.550 registros de vulnerabilidade de um ano) e fórmula com prevalência, severidade e exploração (catálogo de exploradas e probabilidade prevista).
 
 **Blogs**
 
@@ -219,6 +219,6 @@ funcao ler_pedido(chamador, id_pedido):
 - OWASP API Security, API6 Fluxos sensíveis de negócio — https://api-security.owasp.org/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows — embasa: risco de fluxo sem defeito de código.
 - OWASP Mobile Top 10, riscos 2024 — https://owasp.github.io/www-project-mobile-top-10/2023-risks — embasa: nomes de M1 a M10.
 - OWASP ASVS — https://asvs.owasp.org/ — embasa: versão 5.0.0, formato de identificador de requisito com versão, finalidade como base de requisitos e de contratação.
-- MITRE, CWE Top 25 de 2024, lista — https://cwe.mitre.org/top25/archive/2024/2024_top25_list.html — embasa: ranking de fraquezas, incluindo fraquezas de memória.
-- MITRE, CWE Top 25 de 2024, visão geral — https://cwe.mitre.org/top25/archive/2024/2024_cwe_top25.html — embasa: escopo da lista (31.770 registros).
+- MITRE, CWE Top 25 de 2026, lista — https://cwe.mitre.org/top25/archive/2026/2026_cwe_top25.html — embasa: ranking de fraquezas, incluindo fraquezas de memória.
+- MITRE, CWE Top 25, página da edição vigente — https://cwe.mitre.org/top25/ — embasa: qual edição vale e a inclusão das métricas de exploração na fórmula.
 - PortSwigger Web Security Academy, todos os tópicos — https://portswigger.net/web-security/all-topics — embasa: mapa de classes de vulnerabilidade com laboratórios (controle de acesso, autenticação, lógica de negócio, SSRF, injeção).

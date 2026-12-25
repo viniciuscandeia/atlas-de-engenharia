@@ -220,9 +220,11 @@ CONSTANTES
   TAMANHO_MAX      = 10 MiB
   PIXELS_MAX       = 40_000_000
   VALIDADE_URL     = 5 minutos
+  ARRENDAMENTO     = 10 minutos                        # maior que o limite de tempo do processamento
+  MAX_TENTATIVAS   = 5
 
 # 1. Pedido de envio: nada de bytes passa aqui
-funcao solicitar_envio(usuario, tipo_declarado, tamanho_declarado):
+funcao solicitar_envio(usuario, nome_original, tipo_declarado, tamanho_declarado):
     exigir autenticado(usuario) e autorizado(usuario, "enviar")
     exigir tipo_declarado em TIPOS_PERMITIDOS
     exigir 0 < tamanho_declarado <= TAMANHO_MAX
@@ -242,35 +244,52 @@ funcao solicitar_envio(usuario, tipo_declarado, tamanho_declarado):
         expira_em    = agora() + VALIDADE_URL)
     retornar { id, destino: armazenamento_url, campos: politica }
 
-# 2. Evento "objeto criado" na quarentena (executa em trabalhador isolado)
-funcao ao_receber_objeto(chave):
-    reg = obter_registro(id_da(chave))
-    se reg ausente ou reg.estado != "aguardando_envio": apagar(chave); retornar
-    mover_estado(reg, "em_varredura")                  # atômico, idempotente
+# 2. Evento "objeto criado" na quarentena (executa em trabalhador isolado; o evento pode chegar repetido)
+funcao ao_receber_objeto(chave): processar(id_da(chave))
 
-    copia = copiar_para_area_de_trabalho_isolada(chave)    # sem rede, sem credenciais, com limites
-    se tamanho(copia) > TAMANHO_MAX: rejeitar(reg, "tamanho")
+funcao processar(id):
+    chave = chave_de_quarentena(id)
+    token = identificador_aleatorio()                  # identifica esta tentativa
+    # Uma única atualização condicional: estado = em_varredura, arrendatario = token,
+    # arrendado_ate = agora() + ARRENDAMENTO, tentativas + 1, somente se "aguardando_envio",
+    # ou se "em_varredura" com arrendamento vencido e tentativas < MAX_TENTATIVAS.
+    reg = tomar_arrendamento(id, token)
+    se nao tomou:
+        atual = obter_registro(id)                     # erro de leitura propaga; não equivale a "ausente"
+        se atual ausente ou atual.estado em {"liberado", "rejeitado"}: apagar(chave)   # reenvio fora de hora
+        retornar                                       # em varredura por outro, ou em itens mortos: não tocar
+    tentar:
+        copia = copiar_para_area_de_trabalho_isolada(chave)    # sem rede, sem credenciais, com limites
+        motivo, limpo, tipo_real = inspecionar(copia, reg)
+        se motivo existe:
+            se mover_se_arrendatario(id, token, "rejeitado", motivo): apagar(chave)
+            retornar
+        destino = "liberado/" + id + "/" + token + "." + TIPOS_PERMITIDOS[tipo_real]   # não sobrescreve outra tentativa
+        gravar_objeto(destino, limpo,
+                      tipo = tipo_real,                # sobrescreve o declarado pelo cliente
+                      disposicao = "anexo",
+                      cabecalhos = { nosniff, politica_de_conteudo_restritiva })
+        # só promove se ainda for o arrendatário: trabalhador lento não desfaz o resultado de quem o substituiu
+        se mover_se_arrendatario(id, token, "liberado", destino=destino, hash=hash(limpo)): apagar(chave)
+        senao: apagar(destino)
+    em erro:                                           # varredor fora, tempo esgotado, limite de recurso
+        registrar_erro_e_encurtar_arrendamento(id, token, espera_crescente(reg.tentativas))   # a limpeza retoma
+    finalmente: apagar_area_de_trabalho()
 
+funcao inspecionar(copia, reg):                        # devolve motivo de rejeição, ou o arquivo limpo
+    se tamanho(copia) > TAMANHO_MAX: retornar "tamanho"
     tipo_real = detectar_tipo_por_conteudo(copia)
-    se tipo_real nao em TIPOS_PERMITIDOS ou tipo_real != reg.tipo_esperado:
-        rejeitar(reg, "tipo")
-
-    se varrer_malware(copia) != limpo: rejeitar(reg, "malware")   # erro do varredor = não limpo
-
+    se tipo_real nao em TIPOS_PERMITIDOS ou tipo_real != reg.tipo_esperado: retornar "tipo"
+    v = varrer_malware(copia)
+    se v == infectado: retornar "malware"
+    se v != limpo: lancar erro_do_varredor             # não libera nem acusa: tenta de novo
     se tipo_real comeca com "image/":
-        se pixels(copia) > PIXELS_MAX: rejeitar(reg, "dimensoes")
+        se pixels(copia) > PIXELS_MAX: retornar "dimensoes"
         limpo = recodificar(copia, formato=tipo_real, sem_metadados=verdadeiro,
                             limites={memoria, tempo, pixels})
     senao:
         limpo = reconstruir_documento(copia, sem_conteudo_ativo=verdadeiro)  # ou converter
-
-    destino = "liberado/" + reg.id + "." + TIPOS_PERMITIDOS[tipo_real]
-    gravar_objeto(destino, limpo,
-                  tipo = tipo_real,                    # sobrescreve o declarado pelo cliente
-                  disposicao = "anexo",
-                  cabecalhos = { nosniff, politica_de_conteudo_restritiva })
-    mover_estado(reg, "liberado", destino=destino, hash=hash(limpo))
-    apagar(chave); apagar_area_de_trabalho()
+    retornar nenhum, limpo, tipo_real
 
 # 3. Download
 funcao entregar(usuario, id):
@@ -281,7 +300,12 @@ funcao entregar(usuario, id):
     retornar redirecionar(url)   # servida em origem separada, sem cookies da aplicação
 
 # 4. Limpeza periódica
-cada hora: apagar registros "aguardando_envio" vencidos e objetos de "quarentena/" sem registro
+a cada poucos minutos:
+    "aguardando_envio" vencido: se o objeto existe, processar(id) (o evento se perdeu); senao apagar o registro
+    "em_varredura" com arrendamento vencido: se tentativas < MAX_TENTATIVAS, processar(id);
+        senao mover para "itens_mortos" (condicionado ao estado lido) e alertar; o objeto fica na quarentena
+    apagar objetos de "quarentena/" sem registro e de "liberado/" que nenhum registro referencia,
+        só depois de passado o maior arrendamento
 ```
 
 ## Referências
