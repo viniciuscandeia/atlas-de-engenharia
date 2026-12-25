@@ -1517,7 +1517,7 @@ export const maisVistosEPlacar = {
           { link: 'app-banco', kind: 'res', reverse: true, note: '4 s' },
         ],
       },
-      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao'],
+      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao', 'escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas'],
       objetivo: 0,
     },
     {
@@ -1574,7 +1574,7 @@ export const maisVistosEPlacar = {
       diff: [{ op: '+', text: 'Só as 20 primeiras, iguais para todos' }],
       hud: {},
       scene: {},
-      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao'],
+      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao', 'escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas'],
       objetivo: 0,
     },
     {
@@ -1677,7 +1677,7 @@ export const maisVistosEPlacar = {
           { link: 'app-placar', kind: 'hit', reverse: true, note: '1.204º' },
         ],
       },
-      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao'],
+      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao', 'escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas'],
       objetivo: 2,
     },
     {

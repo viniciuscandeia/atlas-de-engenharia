@@ -88,6 +88,8 @@ Perguntas que o trace **não** responde bem: "quantas requisições falham?" (m�
 | Mapa de dependências | Derivar de spans cliente/servidor com atributos do destino | Não manter diagrama manual |
 | Trace lento sem span explicando | Adicionar span de espera (fila, lock, pool) ou evento | Deixar como "tempo próprio" só se o código local realmente computa |
 
+> Nota: as convenções de nomes para spans de mensageria seguem em desenvolvimento na fonte e podem mudar. Fixe a versão do esquema e isole os nomes em um único ponto do código.
+
 > Nota (posição minoritária): parte dos praticantes prefere representar toda a cadeia de mensagens como um **único trace** com pai-filho entre publicação e processamento, mesmo com atraso, porque a cascata única é mais fácil de ler. A posição dominante (convenções de mensageria e a prática de sistemas em larga escala) é usar links: o pai-filho só é recomendado para mensagem única; em lote e em processamento posterior, links são a única opção consistente, e o trace ficaria enorme e com duração sem sentido.
 
 > Nota (posição minoritária): alguns defendem um modelo de trace mais rico que a árvore (grafo com arestas causais explícitas) já na instrumentação, e outros preferem a árvore + links por simplicidade e compatibilidade. O padrão aberto adota a árvore com links; adote-o salvo necessidade clara de causalidade complexa (streaming, bidirecional), caso em que a ferramenta deve suportar arestas.
@@ -207,7 +209,7 @@ Fluxo de pedido: gateway recebe a requisição, chama serviço de pedidos, que g
 
 ```
 trace T1 (requisição síncrona, raiz = entrada do gateway)
-  span "receber pedido"                 papel=servidor   rota=/pedidos     estado=ok       [0 ms ........ 240 ms]
+  span "receber pedido"                 papel=servidor   rota=/pedidos                      [0 ms ........ 240 ms]
     span "criar pedido"                 papel=cliente    destino=servico-pedidos             [10 ........ 230]
       span "criar pedido"               papel=servidor   rota=/pedidos                      [14 ........ 226]
         span "consultar estoque"        papel=cliente    destino=servico-estoque             [20 .. 60]
@@ -221,10 +223,12 @@ trace T2 (processamento de lote, raiz = recebimento do lote pelo consumidor)
   span "processar fila.pedidos"         papel=consumidor lote.tamanho=3   estado=erro     [t0 ...... t0+800 ms]
     links: [contexto de m-91, contexto de m-92, contexto de m-93]    (um link por mensagem)
     atributos: espera_em_fila_p95=4.2s   (início do processamento - publicação)
-    span "processar mensagem"           link->m-91   estado=ok      [t0+10 .. t0+200]
-    span "processar mensagem"           link->m-92   estado=ok      [t0+210 .. t0+400]
+    span "processar mensagem"           link->m-91                  [t0+10 .. t0+200]
+    span "processar mensagem"           link->m-92                  [t0+210 .. t0+400]
     span "processar mensagem"           link->m-93   estado=erro    [t0+410 .. t0+790]
       evento "excecao" tipo=falha-de-validacao
+
+(span sem estado = "não definido", que já significa sucesso; só a falha é marcada)
 ```
 
 Leitura de T1: duração total 240 ms. Caminho crítico (de trás para frente): publicar (195–205) → gravar pedido (65–190, tempo exclusivo alto) → consultar estoque (20–60) em série. "Consultar estoque" e "gravar pedido" são seriais; se forem independentes, paralelizá-los reduz até ~40 ms. O evento de retry dentro de "gravar pedido" explica metade da duração.

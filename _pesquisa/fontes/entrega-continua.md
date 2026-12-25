@@ -38,7 +38,7 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://martinfowler.com/bliki/ContinuousDelivery.html | 01 | Definição, entrega versus implantação contínua, indicadores e pré-requisitos |
 | https://martinfowler.com/articles/continuousIntegration.html | 01, 02, 17 | Práticas de IC, tronco único, frequência diária, build de dez minutos, reverter build quebrado, ocultar trabalho em andamento, antipadrões |
 | https://martinfowler.com/articles/feature-toggles.html | 01, 07 | Taxonomia, roteador, inversão de decisão, separação entre implantar e liberar, testes, dívida de flags, coortes consistentes |
-| https://martinfowler.com/bliki/ContinuousIntegrationCertification.html | 02 | Quatro perguntas de certificação, teatro de IC, regra dos dez minutos |
+| https://martinfowler.com/bliki/ContinuousIntegrationCertification.html | 02 | Três perguntas de certificação, teatro de IC, regra dos dez minutos |
 | https://martinfowler.com/bliki/FrequencyReducesDifficulty.html | 02, 17 | Integrar com mais frequência reduz a dor e o tamanho do lote |
 | https://martinfowler.com/articles/branching-patterns.html | 03, 06 | Catálogo de padrões de ramificação, custos, ramo de release, hotfix, linha principal liberável (seção de ramo de suporte não lida) |
 | https://martinfowler.com/bliki/BranchByAbstraction.html | 03 | Passos do branch by abstraction |
@@ -48,8 +48,8 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://builder.aws.com/content/3F08Mhh186qOa4VhG19egs06NJa/going-faster-with-continuous-delivery | 04, 17 | Construir uma vez e promover, pré-produção com configuração de produção, avisos que viram imposição, adoção incremental, canário e células |
 | https://builder.aws.com/content/3F04j2yRAAMBuPSPs50xwXZqg01/ensuring-rollback-safety-during-deployments | 08, 10, 11, 12 | Duas fases (preparar e ativar), maturação, backfill, ordem leitores e escritores, ponto sem volta, teste de frota mista e de ida e volta |
 | https://semver.org/ | 05, 06 | Regras do SemVer 2.0.0, imutabilidade, pré-lançamento, metadados de build, depreciação |
-| https://slsa.dev/spec/v1.0/levels | 05 | Níveis de build SLSA, procedência assinada, verificação pelo consumidor (v1.0, aposentada) |
-| https://slsa.dev/spec/v1.0/provenance | 05 | Campos de procedência e regras de verificação |
+| https://slsa.dev/spec/v1.2/build-track-basics | 05 | Níveis de build SLSA, procedência assinada, verificação pelo consumidor (v1.2) |
+| https://slsa.dev/spec/v1.2/build-provenance | 05 | Campos de procedência e regras de verificação (v1.2) |
 | https://engineering.fb.com/2017/08/31/web/rapid-release-at-massive-scale/ | 06 | Migração de ramo semanal para liberação contínua, canário, desacoplar flag, menos hotfixes |
 | https://nvie.com/posts/a-successful-git-branching-model/ | 06 | Fluxo de release e hotfix e ressalva de 2020 sobre entrega contínua |
 | https://dougseven.com/2014/04/17/knightmare-a-devops-cautionary-tale/ | 07 | Reutilização de flag, código morto, ausência de kill switch, rollback parcial |
@@ -112,8 +112,8 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 | https://dora.dev/capabilities/working-in-small-batches/ | 01 | Lotes pequenos e limite de tamanho |
 | https://dora.dev/capabilities/trunk-based-development/ | 03 | Limiares e métricas DORA para TBD |
 | https://dora.dev/capabilities/database-change-management/ | 11 | Mudança paralela, desacoplar schema da implantação, coordenação, banco compartilhado |
-| https://dora.dev/capabilities/streamlining-change-approval/ | 14 | Revisão por pares, segregação de funções, papel do comitê, risco, métricas |
-| https://dora.dev/guides/dora-metrics/ | 15 | Definições atuais das métricas, pitfalls, velocidade e estabilidade |
+| https://dora.dev/capabilities/streamlining-change-approval/ | 14, 17 | Revisão por pares durante o desenvolvimento, segregação de funções, papel do comitê, risco, métricas |
+| https://dora.dev/guides/dora-metrics/ | 15 | Modelo atual de cinco métricas (três de vazão, duas de instabilidade), definições, armadilhas, lote pequeno |
 | https://dora.dev/capabilities/ | 15 | Lotes pequenos, entrega contínua, visibilidade do fluxo |
 | https://dora.dev/research/ | 15 | Aprovação pesada piora desempenho; modelo como guia |
 | https://trunkbaseddevelopment.com/ | 03 | Práticas de TBD |
@@ -157,7 +157,7 @@ Limites conhecidos da pesquisa: o texto dos livros Continuous Delivery, Accelera
 - 02: livro Continuous Delivery e livro de Duvall não consultados; Google Testing Blog não aberto; limiar de "mais de três pessoas" vem de trunkbaseddevelopment.com.
 - 03: Continuous Delivery só visto em listagem; cap. de SWE at Google aberto atende o mínimo de livro.
 - 04: Grokking Continuous Delivery (403) e livros de Farley não lidos; meta de 5 a 10 minutos do estágio de commit veio de resumo de busca; regras de idempotência, reentrância e exclusão mútua vêm de prática consolidada, sem fonte aberta direta.
-- 05: Continuous Delivery não aberto; SLSA v1.0 está aposentada (v1.2 é a atual), conceitos estáveis, níveis e nomes podem ter mudado.
+- 05: Continuous Delivery não aberto; SLSA citada na v1.2, a atual.
 - 06: texto de Continuous Delivery inacessível (PDF bloqueado, O'Reilly 403); Release It! só por conhecimento consolidado; seção de ramo de suporte do artigo de Fowler truncada; dados do Kubernetes servem só de exemplo.
 - 07: nenhum livro aberto (O'Reilly 403, PDF 404); Hodgson e Echagüe, Humble e Farley, Nygard citados por conhecimento consolidado; trunkbaseddevelopment.com não verificável nesse tópico.
 - 08: Continuous Delivery embasado por notas de leitura; Release It! e Netflix Technology Blog não abertos; blog de espelhamento é de fornecedor.

@@ -187,30 +187,36 @@ percentil_exigido(0.50, 100)      # ~0.9931  -> a mediana composta é o p99,3 do
 # bucket i cobre [limite[i-1], limite[i]); mesma lista `limite` em todas as instâncias
 func somar(hs):                   return [ sum(h[i] for h in hs) for i in range(len(limite)) ]
 func percentil(h, q):
+    if sum(h) == 0: return SEM_DADOS           # janela sem tráfego não é latência ótima; o alerta trata à parte
     alvo = q * sum(h); acum = 0
     for i, c in enumerate(h):
         acum += c
-        if acum >= alvo: return limite[i]      # limite superior do bucket (erro <= largura do bucket)
+        if acum >= alvo:
+            if i == ultimo: return ACIMA_DE(limite[i-1])     # transbordo: o valor real é desconhecido
+            return limite[i]                   # limite superior do bucket (erro <= largura do bucket)
 
 p99_fleet = percentil(somar([h_instancia_1, h_instancia_2, ...]), 0.99)   # correto
 errado    = media([percentil(h, 0.99) for h in instancias])                # NÃO FAZER
 
 # 3. Requisição protegida com orçamento e cancelamento (apenas operações idempotentes)
 func chamar_protegida(classe, req):
-    t0 = agora()
+    t0 = agora(); prazo = t0 + TIMEOUT                                    # um prazo só para todas as esperas
     primaria = enviar(replica_a(req), req, prioridade=NORMAL)
-    atraso = p95_recente(classe)                 # medido sobre as primárias, por classe
-    r = aguardar(primaria, timeout=atraso)
-    if r.ok:
-        registrar(classe, agora() - t0, protegida=false)
-        return r
-    if orcamento.tentar_consumir(classe) and not sistema_saturado():     # teto de ~5%
+    atraso = p95_recente(classe) ou ATRASO_PADRAO                         # série `primarias`; padrão se SEM_DADOS
+    r = aguardar(primaria, ate=min(t0 + atraso, prazo)); copia = nulo
+    if not r.respondeu and orcamento.tentar_consumir(classe) and not sistema_saturado():   # teto de ~5%
         copia = enviar(replica_b(req), req, prioridade=BAIXA)             # outra réplica
-        r = primeira_a_responder(primaria, copia)
-        cancelar(o_que_perdeu)
-        registrar(classe, agora() - t0, protegida=true)                   # latência do cliente
-        return r
-    return aguardar(primaria, timeout=TIMEOUT)                            # sem cópia
+    if not r.respondeu:
+        r = primeira_a_responder([primaria, copia se houver], ate=prazo)  # sucesso vence erro; erro só se todas falharem
+        cancelar(o_que_nao_respondeu)
+
+    # duas séries: o que o cliente sentiu e o que a primária levou
+    cliente.registrar(classe, agora() - t0, protegida=(copia != nulo), desfecho=r)       # inclusive timeout e erro
+    if primaria.respondeu: primarias.registrar(classe, primaria.duracao)
+    else:                  primarias.registrar_pelo_menos(classe, agora() - t0)          # cancelada: censurada, mas conta
+    return r.respondeu ? r : erro(PRAZO_ESGOTADO)
+# Erro rápido da primária volta ao chamador: repetir é decisão da política de retentativa, não do hedge.
+# Sem a segunda série, o p95 só veria amostras menores que o atraso, e o limiar encolheria a cada janela.
 
 # Medição sem omissão coordenada: cronômetro no instante PRETENDIDO de envio
 func carga_aberta(taxa, duracao):

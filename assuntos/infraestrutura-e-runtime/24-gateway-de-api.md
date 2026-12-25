@@ -181,7 +181,7 @@ rota "pedidos":
   destino: servico "pedidos" porta 8080
   tempo_limite: 2s
   tentativas: 1 apenas para leitura idempotente
-  disjuntor: abrir_apos 50% de erros em 10s
+  disjuntor: abrir_apos 50% de erros em 10s com no minimo 20 chamadas na janela
 
 # Composição simples no gateway (sem regra de domínio)
 rota "resumo-do-pedido":

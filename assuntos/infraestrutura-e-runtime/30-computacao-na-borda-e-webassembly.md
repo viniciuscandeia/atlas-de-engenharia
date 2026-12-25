@@ -25,7 +25,7 @@ relacionados: [infraestrutura-e-runtime/03-modelos-de-computacao-e-criterios-de-
 
 **Ambiente de execução típico**: milhares de unidades de código isoladas dentro de um mesmo processo de runtime (isolamento por memória do próprio runtime de linguagem ou do Wasm, não por processo nem por máquina virtual). Resultado: partida a frio na ordem de milissegundos e pouca memória por instância, ao custo de restrições:
 - Tempo de CPU por requisição limitado (a espera de rede costuma não contar).
-- Memória por instância limitada (da ordem de centenas de MB, incluindo memória do Wasm).
+- Memória por instância limitada (da ordem de uma centena de MB, 128 MB no provedor consultado, incluindo memória do Wasm).
 - Sem sistema de arquivos, sem processos filhos, sem binários arbitrários.
 - Limite de subrequisições por invocação e de tamanho do artefato.
 - Escopo global com tempo de inicialização limitado.

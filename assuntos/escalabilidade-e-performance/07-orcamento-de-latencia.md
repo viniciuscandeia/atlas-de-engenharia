@@ -188,26 +188,26 @@ O cancelamento acompanha o prazo: ao expirar, o chamador falha a chamada e o rec
 Meta derivada da experiência: navegação e consulta devem manter o fluxo de pensamento (~1 s) para 99% das requisições, medido no cliente. Meta: **p99 ≤ 1000 ms**, carga de até 500 req/s.
 
 ```
-Parcela                                      Fatia (ms)   Observação
+Parcela                                      Fatia (ms)   Observação (ε = parte do 1% que pode exceder)
 -------------------------------------------  ----------   ---------------------------------
-Cliente: processamento + renderização            250      recebido do orçamento do cliente
-Rede cliente <-> borda (p99 da população)        150      medido por região, não por média
+Cliente: processamento + renderização            250      recebido do orçamento do cliente; ε nas demais
+Rede cliente <-> borda (p99,7 da população)      150      ε = 0,3%; medido por região, não por média
 Borda / balanceador / gateway                     20
-Autenticação e autorização (decisão em cache)     30
+Autenticação e autorização                        30      decisão em cache com prazo de revogação declarado
 Serviço orquestrador, trabalho próprio            60
-Fan-out paralelo de 3 serviços de domínio        300      máximo dos 3; teto por ramo = 300
+Fan-out paralelo de 3 serviços de domínio        300      ε = 0,5%; máximo dos 3; teto por ramo = 300
    por ramo: lógica 50 + 2 leituras seq. 2x100 + hop 50
-Reserva de retorno (montar e enviar resposta)     40
+Reserva de retorno (montar e enviar resposta)     40      demais parcelas somadas: ε = 0,2%
 Margem para variação e cauda                     150      15% da meta
 -------------------------------------------  ----------
 Total                                           1000
 ```
 
-Percentis por componente (derivados da regra `1−ε/N` e `1−ε/k`, com `ε = 1%`):
+Percentis por componente (derivados da regra `1−ε/N` e `1−ε/k`; `0,3% + 0,5% + 0,2% = 1%`, que é o ε do p99):
 
 ```
-fan-out de 3 ramos obrigatórios      -> cada ramo cumpre 300 ms em ~p99,67
-2 leituras seq. dentro do ramo       -> cada leitura cumpre 100 ms em ~p99,83
+fan-out de 3 ramos obrigatórios      -> cada ramo cumpre 300 ms em ~p99,83   (0,5% / 3)
+2 leituras seq. dentro do ramo       -> cada leitura cumpre 100 ms em ~p99,92  (0,5% / 6)
 (a ser validado por simulação; a soma de quantis é limite conservador)
 ```
 
@@ -224,16 +224,17 @@ function tratar(req):
     if restante <= MINIMO_UTIL_DO_SERVICO:
         return erro(PRAZO_INSUFICIENTE)     // rejeita na entrada; não inicia trabalho
 
-    // etapa em série: reserva para o que vier depois
-    reserva_apos = soma(fatia_p_alto(etapa) para etapa em etapas_seguintes_obrigatorias) 
-                   + RESERVA_RETORNO
+    // a reserva de cada etapa contém só o que vem DEPOIS dela
+    reserva_apos_a     = fatia_p_alto(dep_b) + RESERVA_RETORNO    // depois de a: o ramo obrigatório e o retorno
+    reserva_apos_ramos = RESERVA_RETORNO                          // depois dos ramos: só o retorno
 
-    dados_a = chamar(dep_a, orcamento = min(TETO_A, prazo - relogio_monotonico() - reserva_apos - MARGEM_REDE))
+    dados_a = chamar(dep_a, orcamento = min(TETO_A, prazo - relogio_monotonico() - reserva_apos_a - MARGEM_REDE))
+    if dados_a.falhou: return erro(...)
 
     // ramos paralelos: mesmo prazo base; opcionais com teto menor
     ramos = paralelo(
-        chamar(dep_b, orcamento = min(TETO_B, prazo - relogio_monotonico() - reserva_apos - MARGEM_REDE)),   // obrigatório
-        chamar(dep_c, orcamento = min(TETO_C_OPCIONAL, prazo - relogio_monotonico() - reserva_apos - MARGEM_REDE))   // opcional
+        chamar(dep_b, orcamento = min(TETO_B, prazo - relogio_monotonico() - reserva_apos_ramos - MARGEM_REDE)),   // obrigatório
+        chamar(dep_c, orcamento = min(TETO_C_OPCIONAL, prazo - relogio_monotonico() - reserva_apos_ramos - MARGEM_REDE))   // opcional
     )
     if ramos.b.falhou:   cancelar(ramos.c); return erro(...)
     if ramos.c.falhou:   resposta.marcar_degradada("c")
@@ -242,8 +243,10 @@ function tratar(req):
 
 function chamar(dep, orcamento):
     if orcamento < MINIMO_UTIL(dep): return FALHA_SEM_TEMPO   // sem repetir e sem chamar
-    enviar(dep, tempo_restante = orcamento)                   // dep reaplica a mesma regra
-    verificar_cancelamento_antes_de_cada_etapa_longa()
+    chamada = enviar(dep, tempo_restante = orcamento)         // dep reaplica a mesma regra
+    r = aguardar(chamada, timeout = orcamento + MARGEM_REDE)  // quem chama também desiste: dep pode ter travado
+    if r é TIMEOUT: cancelar(chamada); return FALHA_PRAZO
+    return r
 ```
 
 ### 3. Validação por simulação

@@ -79,6 +79,8 @@ Para falha total (`e = 1`), meta 99,9%, `T = 14,4`, `J = 1h`: cerca de 52 segund
 
 Limiar de razão de erro = taxa × 0,001. Ex.: 14,4 → 1,44%; 6 → 0,6%; 1 → 0,1%.
 
+Para janela de SLO de 28 dias (672 h), recalcule com `T = fração × 672 / J` (13,44; 5,6; 0,93; e 2,8 na opcional) ou mantenha 14,4/6/1/3 e registre o consumo real ao disparar (2,1%; 5,4%; 10,7%; 10,7%).
+
 ## Regras
 
 1. **DEVE** derivar limiares a partir da meta e da janela do SLO, pela fórmula de orçamento consumido, e nunca escolhê-los por intuição. Porque: o limiar passa a expressar "quanto do orçamento aceito perder antes de acordar alguém" e recalcula-se ao mudar a meta.
@@ -87,7 +89,7 @@ Limiar de razão de erro = taxa × 0,001. Ex.: 14,4 → 1,44%; 6 → 0,6%; 1 →
 4. **DEVE** associar severidade ao impacto no orçamento: página para o que exige ação em minutos ou horas, chamado para o que pode esperar. Porque: pagar com página uma queima lenta gera fadiga de alerta. Ver [13-principios-de-alertas](./13-principios-de-alertas.md) e [17-on-call](./17-on-call.md).
 5. **DEVE** calcular a razão de erro como erros sobre total na mesma janela (razão de somas), nunca média de razões por instante. Porque: média de razões dá peso igual a minutos de tráfego pequeno e distorce o resultado.
 6. **DEVE** pré-calcular a razão de erro por janela como série derivada (regra de gravação) e comparar os limiares sobre essas séries. Porque: janelas de dias recalculadas a cada avaliação são caras e inconsistentes entre regras.
-7. **DEVE** tratar ausência de dados explicitamente (série vazia, divisão por zero com zero requisições). Porque: sem tráfego a razão é indefinida e a regra silenciosamente "não dispara" justo quando o serviço caiu.
+7. **DEVE** tratar ausência de dados em regra própria, avaliada na janela **curta** contra o tráfego esperado (série vazia ou zero requisições onde deveria haver tráfego é página). Porque: sem tráfego a razão é indefinida e a regra de queima silenciosamente "não dispara" justo quando o serviço caiu; esperar a janela longa zerar atrasa o aviso em horas ou dias.
 8. **DEVE** anexar a cada alerta o SLO afetado, a taxa de queima, o orçamento restante e o link para o runbook ([19-runbooks-e-automacao-operacional](./19-runbooks-e-automacao-operacional.md)). Porque: quem recebe precisa julgar a urgência sem abrir painéis.
 9. **DEVE** suprimir ou agrupar notificações quando várias regras do mesmo SLO disparam pelo mesmo incidente (a de maior severidade inibe as demais). Porque: um incidente satisfaz várias regras e duplica notificações.
 10. **DEVERIA** adotar um conjunto único de janelas e taxas para todos os serviços, ajustando só a meta e a classe de requisição. Porque: parâmetros por serviço viram dívida de manutenção e ninguém compara alertas entre equipes.
@@ -102,13 +104,16 @@ Limiar de razão de erro = taxa × 0,001. Ex.: 14,4 → 1,44%; 6 → 0,6%; 1 →
 
 ### Orçamento perdido antes da detecção
 
-A detecção custa orçamento. O pior caso aceito por regra é `T * J / janela_do_SLO` (2% na regra 1 h/14,4, 5% na 6 h/6). Para uma falha total, o gasto real é bem menor, pois a regra dispara cedo:
+A detecção custa orçamento. Partindo de zero erro, qualquer falha constante acima do limiar consome a mesma fração até o disparo, porque `e` se cancela:
 
 ```
 gasto_antes_da_deteccao = e * tempo_de_deteccao / (janela_do_SLO * (1 - meta))
+                        = T * J / janela_do_SLO        # 2% na 1 h/14,4; 5% na 6 h/6
 ```
 
-Se 2% de orçamento por incidente for demais, aumente a taxa limiar (detecta mais rápido, gera ruído) ou reduza a janela longa. Se uma página mensal fixa de 2% já cabe no orçamento, mantenha. O consumo pelas falhas que ficam abaixo da regra rápida (ex.: queima 5x) é pego pela regra lenta, ao custo de até 10% do orçamento antes de gerar chamado.
+O que muda com a gravidade é só o tempo: 52 s na falha total, 1 h com erro de 1,44%. Some o gasto durante o atraso de coleta, avaliação e notificação, que cresce com `e`.
+
+Se 2% de orçamento por página for demais, reduza o produto `T × J`: janela longa menor (mais ruído) ou taxa limiar menor (mais páginas). Aumentar a taxa limiar faz o contrário: detecta mais tarde e gasta mais. O consumo pelas falhas que ficam abaixo da regra rápida (ex.: queima 5x) é pego pela regra lenta, ao custo de até 10% do orçamento antes de gerar chamado.
 
 ### Serviços de baixo tráfego
 
@@ -118,7 +123,7 @@ Condição de dimensionamento: seja `N_J` o número de requisições na janela l
 
 Estratégias, da menos para a mais invasiva:
 
-1. **Gerar tráfego sintético** (sondas) que alimente o mesmo SLI. Limitação: cobertura parcial, e sondas bem-sucedidas mascaram erros de usuários reais. Ver [15-monitoramento-sintetico-e-de-caixa-preta](./15-monitoramento-sintetico-e-de-caixa-preta.md).
+1. **Gerar tráfego sintético** (sondas) como fonte de um SLI próprio de sonda, ou somado ao tráfego real em proporção máxima declarada (regra 9 de [11-indicadores-de-nivel-de-servico](./11-indicadores-de-nivel-de-servico.md)). Limitação: cobertura parcial, e sondas bem-sucedidas somadas ao mesmo SLI mascaram erros de usuários reais. Ver [15-monitoramento-sintetico-e-de-caixa-preta](./15-monitoramento-sintetico-e-de-caixa-preta.md).
 2. **Agregar serviços** que compartilham domínio de falha (mesmo banco, mesma infraestrutura) em um SLO e um alerta comuns. Limitação: a queda total de um deles pode não parecer significativa no agregado.
 3. **Alargar as janelas** e usar limiares por contagem mínima de eventos ruins além da razão (ex.: razão acima do limiar E ao menos `k` falhas na janela). Limitação: detecção mais lenta.
 4. **Tornar o cliente mais resiliente** (novas tentativas com recuo exponencial e jitter, caminho alternativo que enfileira a requisição para depois). Isso converte falhas visíveis em eventos recuperáveis e aumenta o que o orçamento absorve.
@@ -149,8 +154,8 @@ Processo de aposentadoria: rodar os dois em paralelo por pelo menos uma janela d
 | Se | Faça | Senão |
 |---|---|---|
 | Serviço com tráfego contínuo e meta entre 99% e 99,99% | Use os parâmetros de partida (1 h/5 min a 14,4, 6 h/30 min a 6, 3 d/6 h a 1) | Recalcule por `T = fração * janela_SLO / J` |
-| Falha total deve acordar em menos de 1 minuto | Janela longa 1 h com taxa 14,4 (≈52 s no pior caso) | Janelas de 6 h bastam, com detecção de minutos |
-| Queima de 3x a 5x não pode passar despercebida | Regra de chamado de 1 dia/2 h a 3 e a de 3 dias/6 h a 1 | Só a de 3 dias/6 h |
+| Falha total deve acordar em poucos minutos | Janela longa 1 h com taxa 14,4: ≈52 s de dados ruins na falha total, mais os atrasos de coleta, avaliação e notificação (com erro logo acima do limiar, até 1 h) | A regra de 6 h basta: ≈2 min de dados ruins na falha total, mais os mesmos atrasos |
+| Chamado de queima lenta precisa se desfazer em até 2 h após a recuperação | Acrescente a regra de 1 dia/2 h a 3 (não detecta antes: `T × J` é o mesmo da de 3 dias) | Só a de 3 dias/6 h a 1, que já cobre queima de 3x a 5x no mesmo prazo |
 | Poucas requisições por hora | Combine sintético, agregação de serviços, contagem mínima e janelas maiores | Se nada resolve, reavalie meta ou janela |
 | `N_J < k / t` na janela longa | Não confie na razão sozinha; exija `k` falhas ou aumente a janela | Mantenha só razão |
 | Meta menor que ~99% | Reajuste a fração de orçamento por página (para que a regra possa disparar) | Parâmetros de partida |
@@ -174,7 +179,7 @@ Processo de aposentadoria: rodar os dois em paralelo por pelo menos uma janela d
 - [ ] Ponto de medição do SLI próximo ao usuário.
 - [ ] Série de razão de erro por janela pré-calculada (5 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d).
 - [ ] Tráfego por janela comparado a `k / t` para cada regra. Serviço de baixo tráfego tem estratégia definida.
-- [ ] Ausência de dados tratada.
+- [ ] Ausência de dados com regra própria, na janela curta, contra tráfego esperado declarado por serviço e classe.
 - [ ] Inibição entre regras do mesmo SLO e roteamento por severidade definidos.
 - [ ] Inventário dos alertas de causa existentes, cada um classificado como manter, rebaixar ou remover.
 - [ ] Plano de execução paralela por uma janela de SLO antes de desligar alertas antigos.
@@ -215,6 +220,7 @@ Meta 99,9%, janela do SLO 30 dias (720 h), orçamento 0,001. Séries pré-calcul
 ```
 razao_erro[J](servico, classe) =
     soma(eventos_ruins nos últimos J) / soma(eventos_totais nos últimos J)
+    # total zero ou série ausente -> indefinida; comparação com indefinido é falsa
 
 ORCAMENTO = 1 - META            # 0.001
 
@@ -226,12 +232,19 @@ REGRAS = [
   ( 1.0, 3d,  6h,  CHAMADO),    # consome  1.0 * 72/720 = 10%
 ]
 
-para cada (servico, classe):
+para cada (servico, classe) em CATALOGO:        # lista declarada, não as séries que existem
+  # 1. ausência: uma vez por (servico, classe), na janela curta
+  total_5m = soma(eventos_totais nos últimos 5m)
+  se (total_5m ausente OU total_5m == 0)
+     E trafego_esperado(servico, classe, agora) > 0:
+       disparar(PAGINA, servico, classe, "sem tráfego medido: serviço, borda ou coleta fora")
+  # trafego_esperado: piso por faixa de horário declarado no CATALOGO; sem valor declarado,
+  # o catálogo é recusado na validação. Onde zero em 5 min é normal, o piso é 0 e a
+  # cobertura vem de sonda (tópico 15) e do batimento da coleta (tópico 13).
+
+  # 2. queima
   para cada (T, longa, curta, sev) em REGRAS:
     limiar = T * ORCAMENTO
-    total_longa = soma(eventos_totais nos últimos longa)
-    se total_longa == 0:                       # ausência de dados é falha da coleta
-        emitir alerta_de_dados_ausentes(servico, classe); continuar
     ruins_longa = soma(eventos_ruins nos últimos longa)
     se razao_erro[longa] > limiar
        E razao_erro[curta] > limiar
@@ -250,7 +263,7 @@ detecção = 1h * 14.4 * 0.001 / 1 = 51.8 s
 #   eventos_totais = todas as requisições da classe
 ```
 
-Cenários (meta 99,9%): falha total dispara a primeira regra em ~52 s. Erro constante de 1% (queima 10) fica abaixo do limiar da primeira regra (1,44%) e dispara a segunda (limiar 0,6%) em `6h × 6 × 0,001 / 0,01 = 3,6 h`, com ~5% do orçamento consumido. Erro constante de 0,3% (queima 3) só dispara a regra de chamado de 1 dia/2 h, em `24h × 3 × 0,001 / 0,003 = 24 h`.
+Cenários (meta 99,9%): falha total dispara a primeira regra em ~52 s. Erro constante de 1% (queima 10) fica abaixo do limiar da primeira regra (1,44%) e dispara a segunda (limiar 0,6%) em `6h × 6 × 0,001 / 0,01 = 3,6 h`, com ~5% do orçamento consumido. Erro constante de 0,3% (queima 3) dispara a regra de 3 dias/6 h em `72h × 1 × 0,001 / 0,003 = 24 h`, com 10% do orçamento consumido; a opcional de 1 dia/2 h dispara no mesmo instante só para queima acima de 3 e acrescenta apenas reinício mais rápido. Tráfego que cessa de repente deixa a razão indefinida: as regras de queima calam, e a de ausência dispara em cerca de 5 min. Reinício de processo não gera falso erro porque as contagens vêm de taxa por instância, com ajuste de reinício, somada depois.
 
 ## Referências
 

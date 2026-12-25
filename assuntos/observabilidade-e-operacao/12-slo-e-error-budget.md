@@ -179,9 +179,11 @@ slo:
   conta_no_orcamento: [manutencao programada, falha de dependencia]
   teto_dependencias:
     - dep: autorizacao-de-pagamento (rigida)  meta_publicada: 99.95%
-    - dep: catalogo (rigida)                  meta_publicada: 99.9%
+    - dep: catalogo                           meta_publicada: 99.9%
+        mitigacao: servir copia local desatualizada de preco e disponibilidade (deixa de ser rigida)
     - dep: notificacoes (suave, fora do caminho critico)
-    suposicao: falhas independentes -> teto aprox. 99.85%
+    teto: 99.95%   # so a dependencia rigida; sem a mitigacao, 0.9995 x 0.999 = 99.85%, abaixo do alvo
+  orcamento_proprio: 0.05%   # teto menos alvo: cerca de 20 min em 28 dias
   justificativa: "usuario nao percebe diferenca acima de 99.9%; custo estimado do proximo nove > valor recuperado"
   sla_cliente: 99.5% mensal, medido em calendario   # mais frouxo que o SLO interno
 ```
@@ -191,6 +193,8 @@ slo:
 ```
 funcao orcamento(slo, janela):
     total_eventos = contar_eventos_validos(janela)
+    se total_eventos ausente OU total_eventos < MINIMO_PARA_DECIDIR:
+        retornar indefinido, indefinido        # evita 0/0 e ruido de baixo trafego (ver topico 14)
     ruins_permitidos = (1 - slo) * total_eventos
     ruins_ocorridos  = contar_eventos_ruins(janela)
     saldo = ruins_permitidos - ruins_ocorridos
@@ -198,6 +202,8 @@ funcao orcamento(slo, janela):
     retornar saldo, queima_pct
 
 funcao decidir_release(queima_pct, tipo_mudanca):
+    se queima_pct e indefinido:
+        retornar "sem dados suficientes: decidir por revisao humana e abrir chamado de coleta"
     se queima_pct <= 1.0:                      # dentro do SLO
         retornar "liberar sob politica normal"
     se tipo_mudanca em {incidente_critico, correcao_de_seguranca}:
@@ -232,7 +238,7 @@ se saldo < 0 na janela:
         - erro mal classificado que nao afetou usuario
 
 se um incidente consumiu > 20% do orcamento da janela:
-    postmortem obrigatorio com ao menos um item de prioridade maxima sobre a causa raiz
+    postmortem obrigatorio com ao menos um item de prioridade maxima sobre os fatores contribuintes
 
 se uma classe de incidente consumiu > 20% do orcamento do trimestre:
     item de prioridade maxima no planejamento do proximo trimestre

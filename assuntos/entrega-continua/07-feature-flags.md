@@ -57,7 +57,7 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 12. **DEVE** adotar a convenção de que **flag desligada significa comportamento existente ou legado**. Porque: a convenção torna o desligamento sempre seguro e viabiliza as regras de teste e de padrão seguro abaixo.
 13. **DEVE** tomar a decisão da flag no servidor ou na camada que controla o dado, não no cliente, quando a flag protege lógica, dado ou funcionalidade sensível. Porque: o cliente é controlável pelo usuário; sobrescritas e regras visíveis no cliente podem vazar funcionalidade ou serem adulteradas.
 14. **DEVERIA** posicionar decisões de permissão e de experimento na borda (onde há contexto do usuário) e decisões técnicas (trocar implementação, camada de cache) dentro do serviço afetado. Porque: a borda tem o contexto; o interior tem o conhecimento do que muda.
-15. **DEVE** decidir uma vez por requisição e propagar o resultado adiante, em vez de reavaliar a mesma flag em etapas distintas da mesma requisição. Porque: reavaliar permite que uma mudança de configuração no meio da requisição produza caminho híbrido.
+15. **DEVE** decidir uma vez por requisição e propagar o resultado adiante, em vez de reavaliar a mesma flag em etapas distintas da mesma requisição. A exceção é o kill switch (regra 21). Porque: reavaliar permite que uma mudança de configuração no meio da requisição produza caminho híbrido.
 
 ### Avaliação, segmentação e consistência
 
@@ -66,7 +66,7 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 18. **DEVE** ampliar um percentual apenas aumentando o limite da faixa, nunca trocando o sal. Porque: ampliar só acrescenta usuários ao tratamento; trocar o sal reembaralha todos e quebra a consistência. Trocar o sal só se justifica de propósito, para reiniciar um experimento ou depois de variante defeituosa.
 19. **DEVE** definir a unidade de atribuição (usuário, conta, dispositivo, organização) por flag e usar a mesma em todos os serviços que avaliam essa flag. Porque: unidades diferentes entre serviços dão decisões divergentes para a mesma jornada.
 20. **DEVE** tratar a transição de anônimo para autenticado: ou atribuir por um identificador que sobrevive à transição, ou carregar a decisão já tomada para a identidade autenticada. Porque: sem isso, o mesmo humano vê comportamento diferente antes e depois do login.
-21. **DEVE** garantir consistência entre serviços de uma mesma jornada resolvendo a decisão **uma vez na entrada** e propagando-a (cabeçalho ou campo de contexto assinado) em vez de cada serviço reavaliar de forma independente, quando a jornada exigir comportamento coerente. Porque: serviços leem a configuração em momentos diferentes e divergem durante a propagação.
+21. **DEVE** garantir consistência entre serviços de uma mesma jornada resolvendo a decisão **uma vez na entrada** e propagando-a (cabeçalho ou campo de contexto assinado) em vez de cada serviço reavaliar de forma independente, quando a jornada exigir comportamento coerente. Isso vale para a decisão de **coorte** (liberação, experimento, permissão). O **kill switch** e as demais flags de operação são lidos localmente por cada serviço, imediatamente antes do efeito, e prevalecem sobre a decisão propagada. Em mensagem assíncrona, a decisão leva instante de emissão e validade curta; vencida, o consumidor reavalia. Porque: serviços leem a configuração em momentos diferentes e divergem durante a propagação; e um desligamento embutido na decisão da entrada não alcança o que já está em voo ou na fila.
 22. **DEVERIA** usar atribuição determinística sem estado; usar atribuição persistida (registro usuário, flag, variante) quando a decisão não puder mudar nem sob alteração de regra, por exemplo em experimentos longos. Porque: a dispersão é rápida e resiliente mas depende do identificador e do sal; a persistência dá estabilidade absoluta ao custo de latência, dependência de armazenamento e estado a gerenciar.
 23. **EVITAR** reduzir o percentual e depois subir de novo esperando que as mesmas pessoas voltem. Porque: dependendo da implementação, parte dos usuários perde e ganha acesso de forma diferente; trate redução como evento que invalida a expectativa de consistência.
 24. **EVITAR** colocar dado pessoal ou sensível no contexto de avaliação enviado a um serviço terceiro. Porque: o contexto trafega e pode ser registrado; envie só os atributos necessários às regras (ver [segurança por design](../seguranca-por-design/)).
@@ -76,15 +76,15 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 25. **DEVE** exigir um valor padrão em toda chamada de avaliação, definido no código e com o mesmo sentido da convenção "desligada = comportamento existente". Porque: o padrão é o que o sistema faz quando tudo mais falha.
 26. **DEVE** garantir que a avaliação **nunca lança nem bloqueia indefinidamente**: erro, tipo inesperado, flag inexistente ou fonte indisponível retornam o padrão e registram o motivo (razão e código de erro) em métrica, não em log por chamada. Porque: a avaliação está no caminho quente; uma falha da fonte de flags não pode derrubar a requisição, e log por chamada degrada o desempenho.
 27. **DEVE** avaliar em processo, a partir de uma cópia local das regras atualizada por varredura periódica ou por fluxo de eventos, e não por chamada de rede em cada avaliação. Porque: elimina a dependência síncrona e mantém a latência em microssegundos.
-28. **DEVE** definir, para cada flag crítica, o comportamento quando a fonte está fora: manter a **última configuração conhecida** (preferido) e só então cair no padrão do código. Porque: voltar ao padrão do código pode reverter silenciosamente uma funcionalidade liberada; a última configuração conhecida preserva o estado de produção.
-29. **DEVE** definir o padrão de uma flag de funcionalidade nova como **desligado**, e o padrão de um kill switch como **desativado** (funcionalidade continua ligada). Porque: assim a perda da fonte nem expõe funcionalidade inacabada nem desliga uma funcionalidade em produção.
+28. **DEVE** definir, para cada flag crítica, o comportamento quando a fonte está fora: manter a **última configuração conhecida** (preferido) e só então cair no padrão do código. Persista essa configuração fora da memória do processo (arquivo local, cópia embarcada na implantação, cópia no ambiente) e carregue na partida a mais recente das válidas. Porque: voltar ao padrão do código pode reverter silenciosamente uma funcionalidade liberada, e o cache em memória some justamente quando a instância reinicia ou a frota escala com a fonte fora.
+29. **DEVE** definir o padrão de uma flag de funcionalidade nova como **desligado**, e o padrão de um kill switch como **desativado** (funcionalidade continua ligada). Porque: assim a perda da fonte não expõe funcionalidade inacabada. Na partida sem cópia, porém, esse padrão desfaz a liberação em curso e ignora um kill switch já acionado; quem evita isso é a cópia persistida da regra 28.
 30. **DEVE** expor o estado da fonte (pronta, desatualizada, em erro, fatal) e a idade da última configuração carregada como métrica com alerta. Porque: o uso silencioso de padrões ou de configuração velha é uma falha invisível.
-31. **DEVE** incluir no teste de resiliência o cenário "serviço de flags fora do ar na partida e em regime". Porque: a partida sem configuração e sem cache é o caso em que o padrão do código realmente decide (ver [resiliência](../resiliencia-e-tolerancia-a-falhas/)).
+31. **DEVE** incluir no teste de resiliência o cenário "serviço de flags fora do ar na partida e em regime". Se voltar ao padrão for inseguro para alguma flag (dado já gravado pelo caminho novo), a partida sem nenhuma cópia válida falha, em vez de seguir com o padrão. Não ponha a fonte de flags na prontidão: ela é compartilhada pela frota (ver [verificações de saúde](../infraestrutura-e-runtime/10-verificacoes-de-saude-e-prontidao.md), regra 8, e [configuração em runtime](../infraestrutura-e-runtime/13-configuracao-em-runtime.md), regra 24). Porque: a partida sem configuração e sem cópia é o caso em que o padrão do código realmente decide (ver [resiliência](../resiliencia-e-tolerancia-a-falhas/)).
 
 ### Desligamento emergencial
 
 32. **DEVE** prover chave de desligamento (*kill switch*) para toda mudança de risco que toque dinheiro, dado persistente, integração externa ou caminho crítico, criada **antes** da liberação. Porque: no incidente, não há tempo de escrever e implantar a chave.
-33. **DEVE** garantir que o kill switch seja acionável pelos operadores em segundos, sem implantação, sem aprovação em cadeia e sem depender do mesmo caminho que está falhando. Porque: a chave só vale se o custo de uso for menor que o do dano.
+33. **DEVE** garantir que o kill switch seja acionável pelos operadores em segundos, sem implantação, sem aprovação em cadeia e sem depender do mesmo caminho que está falhando, e que valha também para requisições em voo e mensagens já enfileiradas (regra 21). Porque: a chave só vale se o custo de uso for menor que o do dano.
 34. **DEVE** criar o kill switch como flag separada da flag de liberação, com nome próprio, e não converter a flag de liberação em kill switch no lugar. Porque: converter exige coordenar código e implantação e pode desligar por acidente uma funcionalidade lançada.
 35. **DEVE** definir, antes de liberar, o que "desligado" faz com os dados já gravados pelo novo caminho (gravações novas, filas, estados intermediários). Porque: desligar a funcionalidade não desfaz efeitos; sem plano de compatibilidade, o desligamento corrompe (ver [compatibilidade](./10-compatibilidade-entre-versoes-durante-a-implantacao.md) e [rollback](./12-rollback-e-roll-forward.md)).
 36. **DEVERIA** testar o acionamento do kill switch periodicamente em produção ou ambiente equivalente. Porque: chave nunca exercitada tende a estar quebrada quando for necessária.
@@ -110,7 +110,7 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 ### Remoção
 
 49. **DEVE** remover a flag inteira ao fim da vida: a definição na configuração, todos os pontos de decisão, o ramo morto do código, os testes do ramo removido e a entrada no inventário. Porque: remoção parcial deixa código morto que pode ser reativado por erro de configuração.
-50. **DEVE** fazer a remoção em passos que respeitem a ordem segura: (1) fixar o valor desejado em produção por tempo suficiente para cobrir um ciclo completo do negócio e a janela de rollback; (2) remover o ponto de decisão e o ramo não escolhido, implantar; (3) só então apagar a definição da flag; (4) remover dados e esquemas do caminho antigo, se houver. Porque: apagar a definição antes do código faz o código cair no padrão e pode reverter a funcionalidade.
+50. **DEVE** fazer a remoção em passos que respeitem a ordem segura: (1) fixar o valor desejado em produção por tempo suficiente para cobrir um ciclo completo do negócio e a janela de rollback; (2) remover o ponto de decisão e o ramo não escolhido, implantar; (3) apagar a definição da flag só depois que a janela de rollback da implantação do passo 2 fechar **e** a métrica de avaliações da flag ficar em zero por todo esse período; em cliente instalado, só quando a última versão que avalia a flag sair da faixa suportada (ver [versões antigas em campo](../arquitetura-de-clientes/23-convivencia-com-versoes-antigas-em-campo.md)); (4) remover dados e esquemas do caminho antigo, se houver. Porque: enquanto existir código que avalia a flag, inclusive o que voltaria num rollback, apagar a definição o faz cair no padrão e pode reverter a funcionalidade.
 51. **DEVE** tratar uma flag com 100% de liberação como candidata à remoção, não como removível automaticamente; verificar se é um kill switch ou de operação deliberado. Porque: percentual total não prova que a flag perdeu a finalidade.
 52. **DEVERIA** automatizar a detecção (flags sem alteração por N semanas, flags expiradas, flags sem tráfego de avaliação) e a geração da alteração de limpeza para o dono, com lembretes. Porque: sem gatilho automático, a limpeza depende de disciplina individual, que falha.
 53. **DEVE** tratar a remoção como trabalho planejado com prioridade, não como "quando sobrar tempo". Porque: o custo é pago pelo fluxo futuro de toda a equipe.
@@ -123,10 +123,10 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 | Troca de implementação interna (novo repositório de dados, novo cálculo) | Abstração em ramo com duas implementações e escolha na composição | Flag com condicional pontual, só se houver um único ponto |
 | Mudança de risco precisa de recuo em segundos | Kill switch separado, criado antes da liberação | Se risco baixo e recuo por implantação é rápido, dispense a chave |
 | Exposição gradual a usuários | Percentual por dispersão determinística com identificador estável e faixa fixa | Coorte persistida, se a decisão não pode mudar nem sob mudança de regra |
-| Jornada passa por vários serviços | Decidir na entrada e propagar o resultado | Cada serviço avalia, só se divergência momentânea for aceitável |
+| Jornada passa por vários serviços | Decidir a coorte na entrada e propagar; ler o kill switch em cada serviço, antes do efeito | Cada serviço avalia, só se divergência momentânea for aceitável |
 | Funcionalidade para um plano ou grupo | Flag de permissão na borda; o modelo de acesso fica em [identidade e acesso](../identidade-e-acesso/) | Se for regra de negócio permanente por papel, não use flag: modele como permissão |
 | Flag protege lógica ou dado sensível | Decidir no servidor | Decidir no cliente apenas para variações cosméticas |
-| A fonte de flags está indisponível | Última configuração conhecida, depois padrão do código | Padrão do código apenas na partida fria |
+| A fonte de flags está indisponível | Última configuração conhecida, inclusive na partida, a partir de cópia persistida; depois padrão do código | Sem nenhuma cópia: padrão do código; se ele for inseguro para a flag, falhar a partida |
 | Duas flags afetam o mesmo fluxo | Unificar em uma flag com variantes ou testar o par | Flags independentes, com testes dos dois estados de cada uma |
 | Flag em 100% há várias semanas | Remover (passos da regra 50) | Se for kill switch ou operação, reclassificar e manter com revisão |
 | Precisa reutilizar um nome de flag antigo | Não reutilize; crie flag nova | Nunca existe "senão" aceitável |
@@ -134,7 +134,7 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 
 > Nota (posição minoritária): parte da literatura recomenda que a conversão de uma flag de liberação em kill switch seja a prática ("depois de lançada, a flag vira a chave de emergência"). A posição dominante, adotada aqui, é criar chave separada, porque a conversão no lugar mistura ciclo de vida de liberação (curto) com o de operação (longo) e arrisca desligamento acidental.
 
-> Nota (posição minoritária): algumas fontes preferem voltar ao padrão do código quando a fonte cai; a posição dominante em especificações de avaliação é retornar o padrão. Esta base adota "última configuração conhecida, depois padrão", porque o padrão do código só é seguro como último recurso e pode reverter uma liberação em curso.
+> Nota (posição minoritária): algumas fontes preferem voltar ao padrão do código assim que a fonte cai. A especificação de avaliação citada só exige devolver o valor padrão quando a avaliação falha, e deixa o cache a cargo do provedor. Esta base acrescenta "usar antes a última configuração conhecida", porque o padrão do código só é seguro como último recurso e pode reverter uma liberação em curso.
 
 > Nota (posição minoritária): para flags de liberação, parte dos autores aceita guardar a configuração em arquivo versionado e alterar só por implantação, por reprodutibilidade; para flags de operação, a configuração dinâmica é necessária. As duas posições coexistem: o dinamismo deve acompanhar a finalidade (ver [configuração como mudança](./13-implantacao-declarativa-e-entrega-de-configuracao.md)).
 
@@ -147,9 +147,9 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 - [ ] Padrão seguro definido: nova funcionalidade desligada; kill switch desativado.
 - [ ] Ponto de decisão único, com função de nome semântico ou escolha na composição.
 - [ ] Unidade de atribuição e identificador estável definidos; tratamento do anônimo para autenticado resolvido.
-- [ ] Salvaguarda de consistência entre serviços (decidir na entrada e propagar) definida quando a jornada cruza serviços.
+- [ ] Consistência entre serviços definida quando a jornada cruza serviços: coorte decidida na entrada e propagada com validade; kill switch lido em cada serviço antes do efeito.
 - [ ] Kill switch separado definido para mudanças de risco; efeito sobre dados já gravados descrito.
-- [ ] Comportamento com a fonte indisponível definido (última configuração conhecida, depois padrão).
+- [ ] Comportamento com a fonte indisponível definido (última configuração conhecida, depois padrão), inclusive na partida, com cópia fora da memória.
 - [ ] Plano de ampliação em etapas, com métricas de guarda e critério de interrupção.
 - [ ] Combinações de teste decididas (produção esperada, candidato, tudo desligado, ocasional tudo ligado).
 - [ ] Quem altera, quem revisa e onde a mudança é auditada.
@@ -164,7 +164,7 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 - [ ] A flag que protege dado ou lógica sensível é decidida no servidor.
 - [ ] Alteração de flag gera registro de auditoria e evento visível na observabilidade.
 - [ ] Inventário: flags vencidas, sem dono, em 100% ou sem avaliação foram tratadas.
-- [ ] A remoção seguiu a ordem: fixar valor, remover código, implantar, apagar definição.
+- [ ] A remoção seguiu a ordem: fixar valor, remover código, implantar, esperar a janela de rollback e as avaliações zerarem, apagar definição.
 
 ## Antipadrões
 
@@ -176,9 +176,9 @@ O desenho estatístico de experimentos pertence a [produto, UX e processo](../pr
 | Mesma chave lida em dezenas de lugares | Um roteador, uma função semântica por decisão, ponto único de entrada |
 | Percentual avaliado por sorteio a cada requisição | Dispersão determinística de identificador estável com sal por flag |
 | Troca do sal para "ampliar" o percentual | Aumentar só o limite da faixa; sal só muda de propósito |
-| Serviços avaliam a mesma flag de modo independente e divergem durante a propagação | Decidir na entrada e propagar o resultado na jornada |
+| Serviços avaliam a mesma flag de modo independente e divergem durante a propagação | Decidir a coorte na entrada e propagar na jornada; só o kill switch é lido em cada serviço |
 | Falha do serviço de flags derruba o sistema ou aumenta a latência por chamada de rede | Avaliação em processo com cópia local, tempo limite, padrão e métrica de estado |
-| Padrão do código diferente do estado de produção, e a fonte cai | Última configuração conhecida e padrão alinhado à convenção "desligada = legado" |
+| Padrão do código diferente do estado de produção, e a fonte cai | Última configuração conhecida, persistida e lida na partida, e padrão alinhado à convenção "desligada = legado" |
 | Kill switch inexistente, ou criado só durante o incidente | Criar antes da liberação, separado, testado, acionável em segundos |
 | Rollback parcial (retirar código de uma parte da frota) com flag ainda ligada | Desligar a flag para toda a frota primeiro; rollback consistente de sistema |
 | Flag alterada em produção sem revisão, sem registro nem aviso | Auditoria, papéis, revisão por segunda pessoa, evento na observabilidade |
@@ -231,24 +231,33 @@ funcao pertence_ao_percentual(id, sal, limite_em_10000):
   faixa = dispersao_uniforme(id + sal) mod 10000   // determinística, sem estado
   retornar faixa < limite_em_10000                 // ampliar = subir o limite; sal fica
 
-// 3. Função semântica: única que conhece as chaves
-funcao usar_novo_calculo_frete(contexto):
-  se avaliar("desligar-novo-calculo-frete", contexto, padrao=DESATIVADO) == ATIVADO:
-    retornar falso
-  retornar avaliar("novo-calculo-frete", contexto, padrao=DESLIGADO)
+// 3. Funções semânticas: únicas que conhecem as chaves
+funcao coorte_do_frete_novo(contexto):               // propagável
+  retornar avaliar("novo-calculo-frete", contexto, padrao=DESLIGADO) == LIGADO
+
+funcao frete_novo_desligado(contexto):               // nunca propagada: lida em cada serviço
+  retornar avaliar("desligar-novo-calculo-frete", contexto, padrao=DESATIVADO) == ATIVADO
 
 // 4. Ponto de decisão único, na composição (inversão de decisão)
-funcao montar_servico_de_frete(contexto):
-  se usar_novo_calculo_frete(contexto):
+funcao montar_servico_de_frete(contexto, na_coorte):  // chamada imediatamente antes do efeito
+  se na_coorte e nao frete_novo_desligado(contexto):
     retornar CalculoFreteNovo()
   retornar CalculoFreteLegado()
-// remoção: apagar a função semântica e a escolha; fica CalculoFreteNovo.
-// Nunca apagar a definição antes do código.
+// remoção: apagar as funções semânticas e a escolha; fica CalculoFreteNovo.
+// A definição só sai depois da janela de rollback e com zero avaliações (regra 50).
 
-// 5. Consistência na jornada: decidir na entrada, propagar
+// 5. Consistência na jornada: a coorte é decidida na entrada e propagada; o kill switch, não
 na_entrada(requisicao):
-  decisoes = { "frete_novo": usar_novo_calculo_frete(contexto(requisicao)) }
-  requisicao.cabecalho["decisoes"] = assinar(decisoes)   // serviços seguintes leem, não reavaliam
+  decisoes = { "frete_novo": coorte_do_frete_novo(contexto(requisicao)),
+               "valida_ate": agora() + VALIDADE_CURTA }
+  requisicao.cabecalho["decisoes"] = assinar(decisoes)   // segue também nas mensagens publicadas
+
+em_cada_servico(entrada):                                // requisição ou mensagem
+  d = verificar_assinatura(entrada.cabecalho["decisoes"])
+  na_coorte = d.frete_novo se d é válida e agora() <= d.valida_ate
+              senao coorte_do_frete_novo(contexto(entrada))
+  servico = montar_servico_de_frete(contexto(entrada), na_coorte)   // lê o kill switch aqui
+  // operação que já gravou por um caminho termina por ele ou é compensada, conforme a regra 35
 
 // 6. Testes
 rodar_suite(configuracao = producao_esperada)

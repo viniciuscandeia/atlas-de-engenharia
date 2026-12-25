@@ -1708,7 +1708,7 @@ export const migracaoDeEsquemaSemParar = {
       recommended: 'passos',
       explanation: [
         'Criar uma coluna já obrigatória confere a tabela inteira, linha a linha, sob um **bloqueio da tabela inteira**: até a leitura espera. Com 5 mil linhas são 200 ms; com 3 milhões, minutos. O teste na homologação mediu a velocidade, não o tamanho.',
-        'A saída é **expandir, migrar, contrair**: a coluna nasce opcional (expandir), o código grava nas duas e o histórico é preenchido (migrar), e ela vira obrigatória só no fim (contrair). Enquanto não contrair, a versão anterior continua funcionando com a tabela nova.',
+        'A saída é **expandir, migrar, contrair**: a coluna nasce opcional (expandir), o código grava nas duas e, quando todas as instâncias já gravam assim, o histórico é preenchido (migrar), e ela vira obrigatória só no fim (contrair). Enquanto não contrair, a versão anterior continua funcionando com a tabela nova.',
       ],
       diff: [
         { op: '+', text: '1) coluna opcional · 2) versão grava porte e tamanho' },
@@ -1762,7 +1762,7 @@ export const migracaoDeEsquemaSemParar = {
       title: 'Três milhões de linhas, mil por vez',
       body: [
         'O histórico precisa de porte. Um comando que atualiza 3 milhões de linhas de uma vez seguraria a tabela por minutos. Em vez disso, um trabalho em segundo plano atualiza **1.000 linhas por vez**: ≈50 ms de trabalho, 100 ms de pausa, e o próximo lote. São 3.000 lotes × 0,15 s = 450 s, ≈8 min, com o site aberto e o p99 em 300 ms.',
-        'O lote é idempotente: só pega linhas ainda sem porte. Se parar no meio, recomeça de onde estava.',
+        'O lote é idempotente: só pega linhas ainda sem porte. Se parar no meio, recomeça de onde estava. No fim, um segundo passe corrige as linhas em que os dois valores não batem: são as que uma instância da versão antiga alterou no meio da troca.',
         'A ligação com a tabela de portes, a chave estrangeira, também vai em dois tempos: primeiro é registrada só para as linhas novas, sem conferir as antigas; depois, o banco confere as antigas sem travar a escrita. Por último, a coluna vira obrigatória, também conferida sem travar. O porte do histórico sai do campo "tamanho". E o campo "tamanho", que a versão anterior lia, só sai semanas depois: removido, a versão anterior não volta mais.',
       ],
       conceitos: [
@@ -1830,7 +1830,7 @@ export const migracaoDeEsquemaSemParar = {
       short: 'Resumo',
       title: 'Acrescentar, mover, remover por último',
       body: [
-        'A **migração de esquema** de uma tabela grande não pode fazer um **bloqueio da tabela inteira** nem entrar numa **fila atrás do bloqueio** sem timeout. O caminho é **expandir, migrar, contrair**: a coluna nasce opcional, o código passa a gravá-la, o histórico é preenchido aos poucos (**preencher em lotes**, ≈8 min) e só no fim ela vira obrigatória. Zero requisições com erro, zero minutos fora do ar.',
+        'A **migração de esquema** de uma tabela grande não pode fazer um **bloqueio da tabela inteira** nem entrar numa **fila atrás do bloqueio** sem timeout. O caminho é **expandir, migrar, contrair**: a coluna nasce opcional, o código passa a gravá-la, o histórico é preenchido aos poucos (**preencher em lotes**, ≈8 min) e conferido, e só no fim ela vira obrigatória. Zero requisições com erro, zero minutos fora do ar.',
         'Tudo isso deu certo. Mas e quando uma versão vai ao ar e dá errado? É a última lição do módulo.',
       ],
       callout: { tone: 'ideia', text: 'Antes de cada mudança de tabela, pergunte: a versão que está no ar agora continua funcionando depois deste passo?' },

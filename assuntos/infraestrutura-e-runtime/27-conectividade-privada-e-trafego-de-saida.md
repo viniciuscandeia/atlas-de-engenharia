@@ -165,15 +165,15 @@ plano_de_enderecos:
   raiz: 10.0.0.0/8
   rede_local:           10.10.0.0/16
   parceiro_A:           10.20.0.0/24
-  regiao_1:
+  regiao_1:             10.100.0.0/14      # resumo anunciado; contém os três blocos abaixo
     concentrador:       10.100.0.0/20
     raio_prod:          10.101.0.0/16
     raio_nao_prod:      10.102.0.0/16
-  reservado_regiao_2:   10.110.0.0/12      # crescimento
+  reservado_regiao_2:   10.104.0.0/14      # crescimento; não cruza com a região 1
 
 concentrador regiao_1:
   gateway_externo: [tunel_cifrado(rede_local, caminhos=2), tunel_cifrado(parceiro_A, caminhos=2)]
-  roteamento: dinamico, filtro_aceita=[10.10.0.0/16, 10.20.0.0/24], filtro_anuncia=[10.100.0.0/12]
+  roteamento: dinamico, filtro_aceita=[10.10.0.0/16, 10.20.0.0/24], filtro_anuncia=[10.100.0.0/14]
   tabela_rota "producao":  [raio_prod -> concentrador, rede_local -> gateway_externo]
   tabela_rota "nao_prod":  [raio_nao_prod -> concentrador]    # sem rota para prod
   saida_internet:
@@ -197,8 +197,10 @@ Verificação de orçamento de portas (aritmética neutra):
 ```
 portas_por_endereco_por_destino  ~ 55.000
 pico_conexoes_simultaneas_para_destino D = 120.000
-enderecos_minimos = ceil(D / 55.000) = 3  ->  reservar 4 (margem)
-com 3 zonas, cada tradutor atende ~1/3 do pico: 40.000 por tradutor -> 1 endereço por zona basta, com folga pequena
+uso_maximo = 50%                              # folga para espera final e picos; mesma conta do tópico 18
+com 3 zonas e uma fora: 120.000 / 2 = 60.000 por tradutor
+enderecos_por_zona = ceil(60.000 / (0,5 * 55.000)) = 3
+total reservado = 3 zonas * 3 = 9 endereços   # cabe no /28 (16)
 ```
 
 Solução para sobreposição de faixas (serviço de A consumido por B, ambos em 10.5.0.0/16):

@@ -137,22 +137,38 @@ sub-rede gestão    zona1 10.0.40.0/26  zona2 10.0.40.64/26 rota: somente local
 # Regras (negação por padrão em entrada e saída; as demais são permissões)
 grupo borda      : entrada  de internet porta 443
                    saída    para grupo aplicação porta 8080
-grupo aplicação  : entrada  de grupo borda porta 8080
+grupo aplicação  : entrada  de grupo borda e de grupo aplicação porta 8080
+                   entrada  de grupo gestão portas administrativas
+                   saída    para grupo aplicação porta 8080
                    saída    para grupo dados porta 5432
-                   saída    para serviço de nomes porta 53
+                   saída    para serviço de nomes porta 53 (UDP e TCP)
 grupo dados      : entrada  de grupo aplicação porta 5432
+                   entrada  de grupo gestão portas administrativas
                    saída    nenhuma
 grupo gestão     : entrada  apenas do ponto de acesso autenticado
                    saída    para grupos aplicação e dados portas administrativas
 
 # Política por carga (microssegmentação) dentro do grupo aplicação
 política negar-tudo   : seleciona todas as cargas do espaço, sem regras de entrada/saída
+política infraestrutura-minima : seleciona todas as cargas do espaço
+                        entrada das verificações de saúde da plataforma
+                        saída  para serviço de nomes porta 53 (UDP e TCP)
+política gateway      : seleciona carga=gateway
+                        entrada de grupo borda porta 8080
+                        saída  para carga=pedidos porta 8080
 política pedidos      : seleciona carga=pedidos
                         entrada de carga=gateway porta 8080
                         saída  para carga=catalogo porta 8080
+                        saída  para grupo dados porta 5432
+política catalogo     : seleciona carga=catalogo
+                        entrada de carga=pedidos porta 8080
+                        saída  para grupo dados porta 5432
 
 # Testes de intenção (pipeline)
-espera permitido : borda -> aplicação:8080
+espera permitido : borda -> aplicação-gateway:8080
+espera permitido : aplicação-pedidos -> serviço de nomes:53
+espera permitido : aplicação-pedidos -> aplicação-catalogo:8080
+espera permitido : aplicação-pedidos -> dados:5432
 espera negado    : borda -> dados:5432
 espera negado    : aplicação-pedidos -> aplicação-pagamentos:qualquer
 espera negado    : internet -> gestão:qualquer

@@ -253,19 +253,32 @@ funcao chamar_dependencia(destino, operacao, dados, span_pai):
       s = telemetria.iniciar_span("chamar " + destino + " " + operacao, tipo=SAIDA, pai=span_pai)
       s.atributo("dependencia.destino", destino); s.atributo("tentativa", tentativa)
       injetar_contexto_na_chamada(dados)                         # propagação
-      resultado = executar(dados, tempo_limite)
-      s.atributo("resultado", resultado.classe); s.encerrar()
+      tentar:
+          resultado = executar(dados, tempo_limite)
+      capturar excecao:
+          resultado = falha(classificar(excecao))                # timeout, falha de conexão, ...
+      finalmente:
+          s.atributo("resultado", resultado.classe)
+          se nao resultado.ok: s.estado(ERRO)
+          s.encerrar()
       se resultado.ok: retornar resultado
+      se nao resultado.repetivel: sair do laço                   # erro do chamador não se repete
+  lançar FalhaDeDependencia(destino, resultado)                  # esgotou: nunca termina em silêncio
 
 # Consumidor de fila
 funcao consumir(mensagem):
   contexto = extrair_contexto(mensagem.cabecalhos)               # continua o trace do produtor
-  espera_ms = agora() - mensagem.enfileirada_em
+  espera_ms = maximo(0, agora() - mensagem.enfileirada_em)       # relógios de máquinas diferentes
   span = telemetria.iniciar_span("consumir " + fila.nome, tipo=CONSUMO, pai=contexto)
   span.atributo("fila.espera_ms", espera_ms)
-  metrica_profundidade.registrar(fila.profundidade())
-  processar(mensagem)
-  span.encerrar()
+  # idade e profundidade da fila são medidas fora do consumidor (tópico 16): aqui sumiriam com ele
+  tentar:
+      processar(mensagem)
+  capturar e:
+      span.estado(ERRO); span.atributo("erro.tipo", classe(e))
+      relançar e                                                 # o broker decide reentrega ou fila de mortas
+  finalmente:
+      span.encerrar()
 
 # Exportador (fora do caminho da requisição)
 laco_exportador():

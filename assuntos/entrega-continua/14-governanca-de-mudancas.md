@@ -152,8 +152,9 @@ função decidir_promoção(mudança, ambiente, evidências):
         se risco == MEDIO:        aprovação = AUTOMÁTICA + rollout_progressivo_obrigatório
         se risco == ALTO:         aprovação = SEGUNDO_APROVADOR(dono_do_domínio) + rollout_progressivo + janela_com_equipe
 
-    se restrição_vigente(data) e risco != correção_aprovada:
-        recuse com motivo = restrição(data, critério_de_saída)
+    se restrição_vigente(data) e não mudança.é_correção_aprovada:
+        registrar_trilha(..., resultado = RECUSADA, motivo = restrição(data, critério_de_saída))
+        retorne RECUSADA
 
     registrar_trilha(
         artefato, commit, autor, revisor, aprovador, risco, política_versão,
@@ -161,11 +162,15 @@ função decidir_promoção(mudança, ambiente, evidências):
     )
     retorne aprovação
 
-função implantar_emergência(mudança, incidente_id, solicitante):
+função implantar_emergência(mudança, incidente_id, solicitante, evidências):
     exigir incidente_id existe e está aberto
     exigir solicitante em grupo_de_plantão
-    # mesmo pipeline, mesmos registros; reduz apenas a aprovação
-    aprovação = UM_RESPONSÁVEL(plantão)
+    # mesmo pipeline, mesmos registros; reduz a aprovação e o conjunto de testes, nunca a procedência
+    exigir evidências.testes.aprovados(conjunto_mínimo_de_emergência)
+    exigir evidências.proveniência.válida_para(mudança.artefato)
+    aprovação = UM_RESPONSÁVEL(plantão, diferente_de = [mudança.autor, solicitante])
+    se aprovação == NINGUÉM_DISPONÍVEL:
+        aprovação = EXCEÇÃO_REGISTRADA(solicitante)   # a revisão posterior passa a ser obrigatória por outra pessoa
     emitir_alarme(canal_de_auditoria, mudança, incidente_id, solicitante)
     registrar_trilha(..., caminho = EMERGÊNCIA, incidente_id)
     criar_tarefa_de_revisão_posterior(prazo = prazo_de_revisão)

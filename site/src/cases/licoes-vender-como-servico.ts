@@ -1952,7 +1952,7 @@ export const corrigirDadoAMao = {
       short: 'Lotes',
       title: 'Revisado, guardado e aos poucos',
       body: [
-        'É um **script revisado e versionado**: fica no repositório, outra pessoa revisa, roda antes numa cópia do banco, guarda o valor anterior e o valor novo de cada linha como plano de volta e entra no log de auditoria com o motivo.',
+        'É um **script revisado e versionado**: fica no repositório, outra pessoa revisa, roda antes numa cópia do banco, guarda o valor anterior e o valor novo de cada linha, na mesma transação da mudança, como plano de volta (que só mexe em linha que ainda tem o valor corrigido) e entra no log de auditoria com o motivo.',
         'E roda com **poucos registros primeiro**: 10 alunos, conferidos na tela; depois lotes de 200 com pausa, como o preencher em lotes do módulo 06, parando no primeiro erro. São (3.200 − 10) ÷ 200 ≈ 16 lotes, ≈5 min. O filtro inclui "mensalidade abaixo de R$ 10" e o id da importação: rodar de novo não muda o que já foi corrigido (idempotência, módulo 04).',
       ],
       conceitos: [

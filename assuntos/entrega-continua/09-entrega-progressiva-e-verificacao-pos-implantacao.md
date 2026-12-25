@@ -45,7 +45,7 @@ Este tópico trata de uma única decisão repetida: depois de aplicar a mudança
 
 ### Tempo de observação
 
-10. **DEVE** definir o tempo de observação por onda e esperar também um volume mínimo de dados (por exemplo, número mínimo de chamadas de cada operação relevante), não só o relógio. Porque: tempo sem tráfego não prova nada; numa janela ociosa a onda passa sem ter sido testada.
+10. **DEVE** definir o tempo de observação por onda e esperar também um volume mínimo de dados (por exemplo, número mínimo de chamadas de cada operação relevante), não só o relógio, com um tempo máximo: se ele vence sem o volume mínimo ou com o alarme sem dados, reverta a onda e acione o plantão, sem promover. Porque: tempo sem tráfego não prova nada; numa janela ociosa a onda passa sem ter sido testada.
 11. **DEVE** ter observação mais longa após a primeira onda regional que após as intermediárias (ordem de grandeza útil: de uma hora após a unidade única, mais de uma dezena de horas após a primeira região, de duas a quatro horas nas ondas seguintes). Porque: a primeira região confirma comportamento sob carga real inteira; as demais repetem uma validação já feita.
 12. **DEVE** cobrir ao menos um ciclo completo da unidade de trabalho nos sistemas não interativos (renderização, codificação, lotes). Porque: uma janela mais curta que o tempo de processamento de uma unidade não vê nenhum resultado final.
 13. **DEVERIA** incluir um período de pico de carga na janela quando a regressão provável for de desempenho. Porque: defeitos de desempenho e contenção aparecem sob carga alta; uma observação só em horário ocioso deixa passar.
@@ -69,9 +69,9 @@ Este tópico trata de uma única decisão repetida: depois de aplicar a mudança
 ### Limiares e decisão
 
 27. **DEVE** classificar a decisão em três vias (promover, humano decide, abortar), com dois limiares, e dar o poder de zerar o escore a indicadores críticos (por exemplo, erro de servidor em operação financeira). Porque: a via do meio absorve a incerteza sem forçar falso alarme nem falso aceite.
-28. **DEVE** definir uma zona de tolerância em torno da diferença estimada (ignorar diferenças pequenas que não importam ao usuário) e exigir que o intervalo de confiança esteja inteiramente fora dela antes de marcar um indicador como diferente. Porque: sem tolerância, cada pequena flutuação estatisticamente detectável vira alarme.
-29. **DEVE** tratar a ausência de dados como estado próprio: falha para indicadores de erro quando a ausência é suspeita (sem dados de erro pode significar coleta quebrada) e exclusão quando a ausência é esperada. Porque: o pior falso negativo é aprovar por não ter medido nada.
-30. **DEVE** falhar a análise quando uma fração grande dos indicadores (ordem de metade) não tem dados. Porque: aprovação com maioria cega não é aprovação.
+28. **DEVE** definir uma zona de tolerância em torno da diferença estimada (o menor efeito que importa ao usuário, fixado antes por indicador, na unidade dele) e exigir que o intervalo de confiança esteja inteiramente além dela antes de marcar um indicador como diferente. **EVITAR** tolerância calculada como fração da própria diferença observada. Porque: sem tolerância, cada pequena flutuação estatisticamente detectável vira alarme; e a tolerância proporcional à diferença encolhe junto com ela e não filtra nada.
+29. **DEVE** tratar a ausência de dados como estado próprio: falha para indicadores de erro quando a ausência é suspeita (sem dados de erro pode significar coleta quebrada) e exclusão quando a ausência é esperada. Indicador **crítico** sem dados zera o escore, como se tivesse piorado. Zero erros em N chamadas é dado; zero chamadas é ausência de dado. Porque: o pior falso negativo é aprovar por não ter medido nada.
+30. **DEVE** falhar a análise quando uma fração grande dos indicadores (ordem de metade) não tem dados, ou quando nenhum grupo de indicadores foi medido. Grupo inteiro sem dados sai da média junto com o peso dele. Porque: aprovação com maioria cega não é aprovação, e um grupo vazio leva a uma divisão por zero.
 31. **DEVERIA** calibrar limiares e tolerâncias com o histórico de canários passados (taxa de falha, motivos dos abortos, casos de falso alarme) e revisá-los periodicamente. Porque: definições rígidas demais geram falsos positivos; frouxas demais deixam regressões passarem; o serviço muda e os limiares envelhecem.
 32. **DEVERIA** usar o modelo mais simples que atenda ao negócio. Porque: modelagem excessiva leva a ajuste sem fim.
 33. **DEVE** registrar, para cada decisão, o escore, os indicadores que pesaram e os dados brutos usados. Porque: sem isso não há como investigar falsos alarmes nem justificar aprovações.
@@ -88,13 +88,13 @@ Este tópico trata de uma única decisão repetida: depois de aplicar a mudança
 ### Automação e bloqueios
 
 40. **DEVE** ter um alarme agregado por equipe (soma dos alarmes de alta gravidade dos serviços e dos alarmes sintéticos) que, ao disparar, reverte todas as implantações em curso daquela equipe naquela região. Porque: uma falha em um serviço pode ser causada por uma mudança em outro; reverter só o suspeito é adivinhar.
-41. **DEVE** bloquear automaticamente o início de qualquer nova onda (ou nova implantação) quando um alarme relevante estiver ativo, com sobrescrita explícita e auditada só para recuperação de incidente. Porque: implantar durante um incidente aumenta o que está quebrado e destrói o sinal.
+41. **DEVE** bloquear automaticamente o início de qualquer nova onda (ou nova implantação) quando um alarme relevante não estiver **comprovadamente normal**: ativo ou sem dados bloqueia do mesmo modo. Só há sobrescrita explícita e auditada para recuperação de incidente. Porque: implantar durante um incidente aumenta o que está quebrado e destrói o sinal, e a condição "não há alarme" passa quando a coleta quebra.
 42. **DEVE** ter alarmes específicos para a fatia pequena (canário de instância única), porque o tráfego da fatia é pequeno demais para mover o alarme do serviço inteiro. Porque: sem isso, a regressão existe mas ninguém a vê.
 43. **DEVE** reverter para um artefato imutável da versão anterior, já verificado (soma de verificação), sem recompilar. Porque: a reversão precisa ser a operação mais testada e mais previsível ([Rollback e roll-forward](./12-rollback-e-roll-forward.md)).
 44. **DEVE** exigir revisão de código aprovada antes de a mudança entrar na linha principal e bloquear commits não revisados no pipeline; a revisão checa testes, cobertura de monitoramento e segurança da reversão. Porque: a automação sem intervenção humana só é aceitável se a entrada é controlada.
 45. **DEVERIA** tratar código, configuração, flags, infraestrutura e correções de sistema operacional como mudanças que passam por pipelines com as mesmas barreiras (ver [Implantação declarativa](./13-implantacao-declarativa-e-entrega-de-configuracao.md)). Porque: configuração ruim derruba tanto quanto código ruim.
 46. **DEVERIA** manter pipelines independentes por componente (em torno de cinco por microsserviço típico: aplicação, infraestrutura, configuração, dependências, ferramentas). Porque: um pipeline bloqueado não para os outros.
-47. **DEVERIA** atualizar dependências e imagens base com frequência (ao menos semanalmente) pelo mesmo pipeline. Porque: o pipeline sem intervenção é também o caminho das correções de segurança.
+47. **DEVERIA** atualizar dependências e imagens base com frequência (ao menos semanalmente) pelo mesmo pipeline, para a versão mais recente que já cumpriu a quarentena de idade mínima; correção de segurança com aviso publicado não espera ([ciclo de vida de dependências](../decisoes-e-documentacao/15-ciclo-de-vida-e-atualizacao-de-dependencias.md), regra 10). Porque: o pipeline sem intervenção é também o caminho das correções de segurança, e levaria à produção sem espera uma versão comprometida recém-publicada.
 
 ### Sistemas com várias regiões e células
 
@@ -115,7 +115,7 @@ Este tópico trata de uma única decisão repetida: depois de aplicar a mudança
 | A mudança é de dados ou esquema, ou muda estado persistente | Combine com migração compatível e flag; ondas menores; reversão pode não existir ([Migrations](./11-migrations-sem-downtime-coordenadas-com-a-implantacao.md)) | Para mudança sem estado, reversão automática é segura |
 | A fatia canária é pequena demais para mover o alarme do serviço | Alarme dedicado à fatia e/ou análise comparativa | Se a fatia é grande, o alarme do serviço serve |
 | Escore na zona intermediária | Decisão humana com prazo e o padrão de aborto se ninguém decidir | Escore claro: automático |
-| Alarme ativo em qualquer parte relevante | Bloquear o pipeline; reverter as implantações em curso | Sem alarme, prosseguir |
+| Alarme ativo em qualquer parte relevante | Bloquear o pipeline; reverter as implantações em curso | Alarme sem dados: não iniciar nem promover onda, e reverter se o tempo máximo vencer. Alarme em estado normal: prosseguir |
 | Falta de dados em muitos indicadores | Falhar a análise e investigar a coleta | Dados completos: seguir a decisão do escore |
 | Mudança urgente de correção | Atalho com revisão sênior, poucas mudanças em voo e vigilância humana | Mudança normal segue o tempo de observação padrão |
 
@@ -127,7 +127,8 @@ Este tópico trata de uma única decisão repetida: depois de aplicar a mudança
 
 Nenhuma das fontes lidas fixa números universais; a regra operacional é dimensionar pelo efeito que se quer detectar. Raciocínio, derivado de estatística elementar (não de fonte específica):
 
-- Para uma taxa de erro p no controle, detectar um aumento absoluto d com poder razoável exige da ordem de `16 * p * (1 - p) / d^2` requisições por grupo (aproximação para 95% de confiança e 80% de poder). Com p = 0,1% e d = 0,1 ponto percentual (dobrar a taxa), são cerca de 16 mil requisições por grupo. Para detectar aumentos de 0,02 ponto percentual, o volume sobe 25 vezes.
+- Detectar um aumento absoluto d na taxa de erro com poder razoável exige da ordem de `16 * p * (1 - p) / d^2` requisições por grupo (aproximação para 95% de confiança e 80% de poder), em que p é a média das taxas dos dois grupos. Com controle em 0,1% e d = 0,1 ponto percentual (dobrar a taxa), p = 0,15% e são cerca de 24 mil requisições por grupo. Para detectar aumentos de 0,02 ponto percentual, são cerca de 440 mil, 18 vezes mais.
+- Mínimos pequenos só pegam defeito grosseiro: 100 chamadas sem nenhum erro excluem, com 95% de confiança, apenas taxas acima de cerca de 3%.
 - O grupo menor limita o poder. Se o canário recebe 1% do tráfego e o volume total é baixo, a janela precisa ser longa ou a fatia maior.
 - Latência em percentis altos (p99) exige muito mais amostras que a média: um p99 só tem sentido com centenas de observações acima do corte. Prefira percentis intermediários nas primeiras ondas.
 - Indicadores correlacionados (requisições da mesma sessão, retentativas) não contam como amostras independentes; o tamanho efetivo é menor.
@@ -142,7 +143,7 @@ Nenhuma das fontes lidas fixa números universais; a regra operacional é dimens
 - [ ] Definir o tempo de observação por onda e o volume mínimo de dados por operação como critério de saída.
 - [ ] Escolher poucos indicadores a partir dos SLIs, normalizados por unidade de trabalho, segmentados por canário e controle.
 - [ ] Definir limiares de promover, humano decide e abortar, tolerância, indicadores críticos e tratamento de ausência de dados.
-- [ ] Definir alarme agregado da equipe, alarme específico da fatia pequena e bloqueio do pipeline com alarme ativo.
+- [ ] Definir alarme agregado da equipe, alarme específico da fatia pequena, bloqueio do pipeline com alarme ativo ou sem dados e tempo máximo de cada onda.
 - [ ] Definir teste de fumaça pós-troca, transações sintéticas contínuas e marcação de implantações na telemetria.
 - [ ] Definir janelas de horário permitidas para novas ondas e a política de exceção urgente.
 - [ ] Confirmar que a reversão é automática, para artefato imutável, e que as mudanças de estado têm caminho compatível.
@@ -178,7 +179,7 @@ Nenhuma das fontes lidas fixa números universais; a regra operacional é dimens
 | Sem dados é tratado como "sem problema" | Ausência de dados falha a análise para indicadores críticos |
 | Dois canários simultâneos no mesmo serviço | Fila: uma por vez, ou isolamento total |
 | Janela de agregação do indicador maior que a observação | Janela de agregação menor que a observação |
-| Pipeline implanta em meio a um incidente | Bloqueio automático por alarme ativo |
+| Pipeline implanta em meio a um incidente | Bloqueio automático enquanto o alarme não estiver em estado normal |
 | Reversão que depende de recompilar | Artefato imutável anterior, verificado |
 | Mudanças acumuladas em lotes grandes porque as janelas são curtas demais | Entrada na primeira onda assim que a anterior for promovida; janelas ajustadas ao ritmo |
 | Janelas de horário amplas demais, com alarmes ignorados à noite | Excluir horários sem plantão e horários de alto risco |
@@ -196,7 +197,7 @@ politica_ondas "servico-padrao":
   ondas:
     - nome: instancia-unica-pre-producao
       alvo: 1 instancia em pre-producao
-      observacao: min_tempo=30min..1h, min_dados={criar_pedido: 100 chamadas}
+      observacao: min_tempo=30min..1h, min_dados={criar_pedido: 100 chamadas}   # só defeito grosseiro
     - nome: instancia-unica-regiao-baixo-trafego
       alvo: 1 instancia (<=10% do trafego) na regiao R1
       observacao: min_tempo=1h, min_dados={criar_pedido: 100}
@@ -213,10 +214,12 @@ politica_ondas "servico-padrao":
       alvo: demais regioes, ate 12 em paralelo
       observacao: min_tempo=2h
   janelas_permitidas: dias_uteis, 10h-16h, excluir feriados
+  # estado(alarme): OK, ALARME ou SEM_DADOS
   bloqueios:
-    - alarme_agregado(equipe, regiao) == ALARME  -> bloquear inicio de onda
+    - estado(alarme_agregado(equipe, regiao)) != OK  -> bloquear inicio e promocao de onda
   reversao:
-    gatilho: alarme_servico OU alarme_fatia OU veredito == ABORTAR
+    gatilho: estado(alarme_servico) == ALARME OU estado(alarme_fatia) == ALARME OU veredito == ABORTAR
+             OU tempo_maximo(onda) vencido sem min_dados ou com algum alarme em SEM_DADOS
     acao: reimplantar artefato_anterior (imutavel, verificado)
 
 analise_canario(onda):
@@ -224,16 +227,25 @@ analise_canario(onda):
   canario  = grupo com a versao nova
   base     = grupo recem-criado com a versao antiga (opcional)
   para cada indicador i em indicadores:
-      se dados(i) insuficientes: classe[i] = SEM_DADOS (ou FALHA se critico)
+      referencia = base se existe, senao controle
+      se volume(i) < minimo(i) em canario ou referencia:      # inclui denominador zero e serie ausente
+         classe[i] = FALHA se i e critico ou a ausencia e suspeita, senao SEM_DADOS
       senao:
-         ic = intervalo_confianca(diferenca(canario, base), nivel=0.98)
-         tolerancia = 0.25 * |estimativa_diferenca|
-         se ic fora de [-tolerancia, +tolerancia] E efeito > corte(i) E direcao(i) permite:
-             classe[i] = MAIS_ALTO ou MAIS_BAIXO
+         ic = intervalo_confianca(canario - referencia, nivel=0.98)
+         # menor efeito que importa; a parte absoluta (> 0) vale quando a referencia e zero
+         corte = max(corte_absoluto(i), 0.05 * valor(referencia, i))
+         se limite_inferior(ic) > corte e subir e ruim para i:       classe[i] = PIOR
+         senao se limite_superior(ic) < -corte e cair e ruim para i: classe[i] = PIOR
          senao: classe[i] = EQUIVALENTE
-  se algum indicador critico em MAIS_ALTO/MAIS_BAIXO acima do corte critico: escore = 0
-  senao escore = media_ponderada_por_grupo( equivalentes / (equivalentes + diferentes + falhas_por_falta_de_dados) ) * 100
-  se fracao(SEM_DADOS) >= 0.5: escore = 0
+
+  se nao ha indicadores: escore = 0
+  senao se algum indicador critico em PIOR ou FALHA: escore = 0
+  senao se fracao(SEM_DADOS ou FALHA) >= 0.5: escore = 0
+  senao:
+     medidos = grupos com ao menos um indicador fora de SEM_DADOS
+     se peso(medidos) <= 0.5 * peso(todos os grupos): escore = 0     # cobre "nenhum grupo medido"
+     senao escore = 100 * media_ponderada em medidos de
+                    equivalentes / (equivalentes + piores + falhas)  # denominador >= 1
   retorna PROMOVER se escore >= limiar_promover
           HUMANO   se escore >= limiar_marginal   (com prazo; sem resposta = ABORTAR)
           ABORTAR  caso contrario
@@ -248,9 +260,9 @@ pos_troca(onda):
 pipeline_sem_humano:
   merge_aprovado -> build -> testes -> pre-producao ->
   para cada onda em politica_ondas:
-     esperar janela_permitida E ausencia de alarme
+     esperar janela_permitida E estado(alarme_agregado) == OK
      aplicar; pos_troca; observar; decidir
-  qualquer ABORTAR ou alarme -> reversao automatica + pagina plantao + bloqueia fila
+  qualquer gatilho de reversao -> reversao automatica + pagina plantao + bloqueia fila
 ```
 
 Valores numéricos acima são ordens de grandeza de ponto de partida, a serem calibrados pelo histórico do serviço.

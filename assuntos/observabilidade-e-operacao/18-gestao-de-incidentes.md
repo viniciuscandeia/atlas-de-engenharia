@@ -13,7 +13,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 
 **Os três objetivos de qualquer processo de incidente.** Coordenar o esforço de resposta, comunicar (com responsáveis, organização e mundo externo) e manter o controle da resposta. O processo existe para impedir que dezenas de pessoas competentes trabalhem em paralelo, desfaçam o trabalho umas das outras e deixem os interessados no escuro.
 
-**Prioridade durante o incidente.** Parar o dano, restaurar o serviço, preservar evidências. Entender a causa raiz vem depois. O usuário sofre até o impacto cessar; a causa só interessa a ele indiretamente. A métrica que reflete isso é o **tempo até mitigar**: do reconhecimento do alerta até o usuário deixar de sentir o problema.
+**Prioridade durante o incidente.** Parar o dano, restaurar o serviço, preservar evidências. Entender as causas vem depois. O usuário sofre até o impacto cessar; a causa só interessa a ele indiretamente. A métrica que reflete isso é o **tempo até mitigar**: do reconhecimento do alerta até o usuário deixar de sentir o problema.
 
 **Mitigação genérica.** Ação rápida e grosseira, aplicável sem saber a causa: reverter uma mudança recente, desviar tráfego de uma região, desligar uma funcionalidade por chave de configuração, reduzir carga, adicionar capacidade, reiniciar de forma escalonada. Pode causar efeitos colaterais, mas para o dano. Só funciona se as ferramentas existirem, estiverem testadas e forem conhecidas antes do incidente.
 
@@ -63,7 +63,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 
 ### Ciclo de vida e mitigação
 
-19. **DEVE** mitigar antes de diagnosticar; só investigar a causa raiz depois que o usuário deixou de sentir o problema, exceto quando a causa for necessária para mitigar. Porque: o tempo de impacto é o custo real, e diagnóstico durante a queda atrasa a restauração.
+19. **DEVE** mitigar antes de diagnosticar, depois de capturar a evidência barata (marcar a instância, salvar a janela e as consultas) e de confirmar que a mitigação é reversível; só investigar as causas depois que o usuário deixou de sentir o problema, exceto quando a causa for necessária para mitigar. Reverter a versão só quando a mudança não alterou dados ou esquema de forma incompatível; caso contrário, desligar por chave ou corrigir para a frente (ver [rollback e roll-forward](../entrega-continua/12-rollback-e-roll-forward.md)). Porque: o tempo de impacto é o custo real, e diagnóstico durante a queda atrasa a restauração.
 20. **DEVE** preparar mitigações genéricas antes de qualquer incidente: reversão de versão, redirecionamento de tráfego, chaves de desligamento de funcionalidade, redução controlada de carga, aumento de capacidade, e documentar o caminho de mitigação para cada alerta relevante. Porque: ferramenta construída durante o incidente chega tarde.
 21. **DEVE** testar as mitigações genéricas regularmente em ambiente seguro. Porque: reversão nunca exercitada prolonga a queda quando falha.
 22. **DEVERIA** congelar implantações e mudanças não relacionadas enquanto o incidente estiver aberto. Porque: mudanças continuadas confundem o diagnóstico e podem causar novo incidente.
@@ -129,7 +129,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 | Em dúvida entre declarar ou não | Declare; encerre rápido se for simples | Registre a decisão de não declarar e o gatilho de revisão |
 | Em dúvida entre dois níveis de severidade | Adote o mais alto e reveja depois | Siga o critério escrito |
 | Existe mitigação genérica aplicável e segura (reversão, desvio, chave) | Aplique imediatamente, depois investigue | Mantenha tentativas de mitigação em ordem de risco crescente e preserve evidências |
-| Impacto vindo de mudança recente | Reverta a mudança e congele novas | Procure mudança de configuração, dependência ou carga |
+| Impacto vindo de mudança recente | Reverta a mudança, se a versão anterior lê os dados já gravados; senão desligue por chave ou corrija para a frente. Congele novas | Procure mudança de configuração, dependência ou carga |
 | Três ou mais pessoas trabalhando | Designe comunicação, operações e escriba | O comando pode acumular papéis pequenos |
 | Comando está cansado, saturado ou sem experiência para o caso | Transfira com passagem explícita; o antigo vira operações ou sai | Mantenha e reforce com vice-comando |
 | Incidente passou de poucas horas | Planeje rotação, logística e reavaliação periódica | Mantenha a equipe atual |
@@ -195,7 +195,7 @@ relacionados: [observabilidade-e-operacao/13-principios-de-alertas, observabilid
 
 ```
 # Política de severidade (esquema neutro)
-SEV1: perda de dados, violação de segurança, ou serviço crítico fora para a maioria dos clientes
+SEV1: perda de dados ou serviço crítico fora para a maioria dos clientes
       -> aciona: comando + operações + comunicação + ligação com liderança
       -> externo: sim, cadência 30 min
 SEV2: função crítica degradada para muitos clientes
@@ -203,6 +203,8 @@ SEV2: função crítica degradada para muitos clientes
 SEV3: impacto parcial ou risco de escalar; aciona equipe do serviço com urgência alta
 SEV4: impacto sem efeito para clientes; ticket com prioridade acima do normal
 SEV5: cosmético; ticket
+Incidente de segurança (qualquer nível): canal restrito; nenhum comunicado público antes do fluxo de
+      notificação de seguranca-por-design; preservar máquinas e registros (não reiniciar nem recriar)
 Regra: na dúvida entre dois níveis, usar o mais alto; revisar depois.
 
 # Gatilhos de declaração

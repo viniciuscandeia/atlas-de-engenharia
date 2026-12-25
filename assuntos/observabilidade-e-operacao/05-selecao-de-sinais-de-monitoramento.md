@@ -68,7 +68,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 18. **DEVE** separar erros esperados de erros prováveis de defeito (ex.: falha de escrita condicional por concorrência versus requisição malformada vinda de código próprio). Porque: erro esperado alto é carga normal; erro inesperado baixo pode ser defeito.
 19. **DEVE** emitir, para cada contador de falha, também o contador de tentativas. Porque: a razão de falha é o que importa, e ela não se reconstrói só com falhas.
 20. **DEVE** inicializar com zero as séries que se sabe que existirão (cada código de resposta, cada motivo de erro). Porque: série que só nasce no primeiro evento faz "sem dados" parecer "sem problemas" e quebra a taxa na primeira ocorrência.
-21. **DEVE** usar contadores monotonicamente crescentes para eventos e calcular taxas por janela na consulta. Porque: contador sobrevive a perdas de coleta e a reinícios sem distorcer a taxa.
+21. **DEVE** usar contadores monotonicamente crescentes para eventos e calcular taxas por janela na consulta. Contar também reinícios e términos anormais, medidos de fora do processo. Porque: contador tolera perda de coleta, mas no reinício perde o que ainda não foi coletado; em laço de reinício os erros que derrubam o processo somem e a taxa de erro interna tende a zero.
 22. **EVITAR** rótulos de alta cardinalidade (identificador de usuário, de requisição, de pedido) em métricas. Porque: explode o custo e a lentidão de consulta; esse detalhe pertence a logs e rastros ([04-metricas-tipos-modelo-e-cardinalidade](./04-metricas-tipos-modelo-e-cardinalidade.md)).
 
 ### Cliente, servidor e ponto de vista
@@ -88,7 +88,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 ### Indicadores antecedentes
 
 31. **DEVE** alertar esgotamento por previsão, não só por limiar fixo, para recursos que enchem de forma contínua (disco, banco de logs, fila, cota consumida). Porque: "100% em N horas" diz quanto tempo resta e o limiar fixo de 90% ou dispara cedo demais ou tarde demais conforme a taxa de enchimento.
-32. **DEVE** alertar certificados em múltiplos marcos independentes (por exemplo 30, 14 e 7 dias), com o último marco de severidade alta. Porque: cada marco é uma chance de renovar; o primeiro tem que cair em horário comercial.
+32. **DEVE** alertar certificados em mais de um marco, proporcionais à validade e posteriores ao início da renovação automática (por exemplo, renovar com um terço restante, avisar com menos de um sexto, escalar com menos de um doze avos; ver [certificados](../infraestrutura-e-runtime/20-tls-e-gestao-de-certificados.md)). Marcos fixos em dias só servem a validade longa com renovação manual. Porque: cada marco é uma chance de renovar, e um aviso de 30 dias fica aceso quase metade da vida de um certificado curto e deixa de ser lido.
 33. **DEVERIA** acompanhar idade do item mais antigo, tempo de espera e crescimento da fila, e atraso de consumidor em relação ao produtor. Porque: são os primeiros sinais de que consumo ficou abaixo da produção.
 34. **DEVERIA** acompanhar latência de cauda e razão utilização/limite como proxy de saturação iminente. Porque: o p99 sobe antes da média e antes dos erros.
 35. **DEVERIA** acompanhar sinais de limitação aplicada ao sistema: rejeições por cota ou limitação de taxa (própria e do provedor), descarte de carga, estouro de timeout. Porque: são esgotamentos já em curso que o RED agregado pode mascarar.
@@ -121,7 +121,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 | Sinal de diagnóstico | Painel de segundo nível, ligado ao de entrada | Se não aparece em nada, remova |
 | Fluxo gera valor de negócio | Métrica de resultado + funil por etapa + comparação sazonal | Se o volume é baixo, janela longa ou sonda sintética |
 | Recurso enche de forma contínua | Alerta de previsão de esgotamento | Se enche em saltos, limiar de margem fixa |
-| Item expira (certificado, credencial, licença) | Instante de expiração, marcos escalonados, alerta de "já expirou" | Renovação automatizada ainda exige alerta de falha de renovação |
+| Item expira (certificado, credencial, licença) | Instante de expiração, marcos proporcionais à validade, alerta de "já expirou" | Renovação automatizada ainda exige alerta de falha de renovação |
 | Sinal dá dúvida de utilidade | Defina decisão associada; sem decisão, não colete | Se há dúvida por capacidade futura, guarde com retenção curta e reavalie |
 | Dados de telemetria atrasam | Meça frescor da própria telemetria e alerte | Dados atrasados durante incidente induzem erro de diagnóstico |
 
@@ -207,7 +207,7 @@ fila_entrada_total ; fila_saida_total ; fila_em_processamento
 fila_descartados_total
 
 # 4. Job de conciliação
-job_ultimo_sucesso_timestamp
+job_ultimo_sucesso_timestamp                                # criado na implantação do job, com o instante da criação
 job_ultima_conclusao_timestamp{resultado}
 job_duracao_seconds ; job_itens_processados_total ; job_itens_falhos_total
 
@@ -220,7 +220,7 @@ pedidos_iniciados_total ; pedidos_pagos_total ; pedidos_confirmados_total
 # razão pagos/iniciados e confirmados/pagos por janela, comparada à mesma hora da semana anterior
 
 # 7. Itens que expiram e cotas
-certificado_expira_timestamp{nome}
+certificado_expira_timestamp{nome} ; certificado_emitido_timestamp{nome}
 cota_uso{recurso} ; cota_limite{recurso}
 
 # 8. Mudança
@@ -230,8 +230,9 @@ build_info{versao}  ; config_versao ; chave_funcionalidade_ativa{nome}
 #   razão pagos/iniciados, resultado da sonda externa.
 # Painel de diagnóstico: saturação, fila, dependências, mudanças.
 # Alertas urgentes: razão de erro > limiar por janela; p99 acima do acordado; queda de razão pagos/iniciados;
-#   idade do mais antigo > prazo; (agora - job_ultimo_sucesso) > 1,5 × período; certificado expirando em 7 dias; já expirado.
-# Avisos de baixa severidade: certificado em 30 e 14 dias; previsão de enchimento de disco em 24 h; cota > 80%.
+#   idade do mais antigo > prazo ou ausente; ausente(job_ultimo_sucesso) OU (agora - job_ultimo_sucesso) > 1,5 × período;
+#   certificado com menos de 1/12 da validade; já expirado; série de expiração ausente para certificado do inventário.
+# Avisos de baixa severidade: certificado com menos de 1/6 da validade (a renovação já deveria ter ocorrido); previsão de enchimento de disco em 24 h; cota > 80%.
 ```
 
 Perguntas de verificação: se o provedor externo ficar lento, o painel de entrada mostra o sintoma e o de diagnóstico mostra a causa? Se o job parar de rodar em silêncio, algum alerta dispara? Se o código do cliente envia requisições inválidas, o orçamento de erro do serviço é preservado? Se pedidos pararem de ser concluídos sem erro técnico, o alerta de negócio dispara?

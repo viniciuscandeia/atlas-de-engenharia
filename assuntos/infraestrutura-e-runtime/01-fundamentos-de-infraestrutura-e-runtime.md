@@ -134,20 +134,24 @@ carga "api-pedidos":
   config:        referencia("config/api-pedidos")  # fora do artefato
 
 # Controlador (executa para sempre; nível, não borda)
-loop a cada N segundos ou a cada evento:
+loop a cada N segundos ou a cada evento (uma passagem por vez, um controlador ativo):
   desejado = ler_declaracao("api-pedidos")
   atual    = observar_instancias("api-pedidos")
-  se atual.versao != desejado.artefato:
-      substituir_gradualmente(atual, desejado)     # cria nova, espera prontidão, remove antiga
-  diferenca = desejado.replicas - contar(atual.prontas)
-  se diferenca > 0: criar(diferenca, escolhendo domínios menos ocupados)
-  se diferenca < 0: remover(-diferenca)
-  # toda ação é idempotente: repetir não duplica nem quebra
+  se atual ainda não reflete o último pedido e ele tem menos que PRAZO_DO_PEDIDO: esperar a próxima passagem
+  existentes = atual.nao_terminando                # prontas ou ainda iniciando
+  remover(existentes nao prontas ha mais que PRAZO_DE_PARTIDA), com recuo e alerta
+  se alguma em existentes tem versao != desejado.artefato:
+      avancar_substituicao(existentes, desejado)   # um passo: cria até replicas + 1; com nova pronta, remove uma antiga
+  senao:
+      diferenca = desejado.replicas - contar(existentes)
+      se diferenca > 0: criar(diferenca, escolhendo domínios menos ocupados)
+      se diferenca < 0: remover(-diferenca, preferindo as nao prontas)
+  # repetir não duplica porque a conta usa o que já foi pedido, não o que já ficou pronto
 ```
 
 Contraste imperativo (frágil): `criar instancia; criar instancia; criar instancia; abrir porta`. Se uma criação falha no meio, ou uma instância some depois, nada corrige.
 
-Contrato da aplicação com a plataforma: ler configuração do ambiente; escutar na porta informada; responder `/vivo` e `/pronto`; ao receber sinal de término, parar de aceitar requisições novas, concluir as em curso e sair; não gravar estado de negócio localmente.
+Contrato da aplicação com a plataforma: ler configuração do ambiente; escutar na porta informada; responder `/vivo` e `/pronto`; ao receber sinal de término, continuar atendendo enquanto a retirada do roteamento se propaga, então parar de aceitar, concluir as em curso e sair ([11](./11-desligamento-gracioso.md)); não gravar estado de negócio localmente.
 
 ## Referências
 **Livros**

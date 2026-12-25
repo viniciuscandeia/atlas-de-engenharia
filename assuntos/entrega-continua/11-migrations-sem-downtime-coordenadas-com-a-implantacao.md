@@ -26,9 +26,9 @@ Aplicado a banco, "clientes" são todas as versões de todos os programas que le
 | # | Implantação | O que contém | Versão da aplicação que roda depois | Reversível? |
 |---|---|---|---|---|
 | 1 | Expandir schema | Apenas adições: coluna/tabela nova anulável ou com valor padrão, índice novo | Versão atual, que ignora o que não conhece | Sim (remover a adição) |
-| 2 | Aplicação com escrita dupla | Passa a gravar na estrutura antiga **e** na nova; leitura continua na antiga | V2 | Sim: voltar para a versão atual, que ainda funciona |
-| 3 | Migrar dados | Preencher a estrutura nova com o histórico, depois verificar equivalência | V2 | Sim: dado antigo intacto |
-| 4 | Troca de leitura | Aplicação lê da estrutura nova; escrita dupla continua | V3 | Sim, enquanto a escrita dupla mantém a antiga atualizada |
+| 2 | Aplicação com escrita dupla | Passa a gravar na estrutura antiga **e** na nova; leitura continua na antiga | V2 | Sim: voltar para a versão atual, que ainda funciona; ao refazer, a fase 3 recomeça do início |
+| 3 | Migrar dados | Com a escrita dupla em 100%: preencher a estrutura nova com o histórico, reparar divergências e verificar equivalência | V2 | Sim: dado antigo intacto |
+| 4 | Troca de leitura | Aplicação lê da estrutura nova; escrita dupla continua | V3 | Sim, enquanto a escrita dupla mantém a antiga atualizada; a leitura volta antes de a escrita dupla ser desligada |
 | 5 | Parar de escrever na antiga | Aplicação grava só na nova | V4 | **Parcial**: voltar para V3 deixa a antiga defasada |
 | 6 | Contrair schema | Remover estrutura antiga | V4 | **Não**: ponto sem volta |
 
@@ -61,13 +61,13 @@ A posição dominante nas fontes é desacoplar. O acoplamento só é aceitável 
 5. **DEVE** tornar a aplicação compatível com o schema novo **antes** de aplicar o schema novo, quando a mudança exigir compatibilidade prévia (por exemplo, a versão atual precisa tolerar a coluna anulável nova ou parar de depender de uma restrição). Porque: a versão corrente é quem enfrenta o schema novo primeiro.
 6. **DEVE** manter cada migration pequena, imutável após publicação e versionada no mesmo repositório do código que depende dela. Porque: migration editada depois de aplicada diverge entre ambientes e destrói a rastreabilidade.
 7. **DEVE** exigir que o histórico de aplicação seja registrado em cada banco e que o pipeline recuse implantar uma versão cuja migration exigida não esteja aplicada. Porque: aplicação sem o schema que espera falha em produção.
-8. **DEVE** verificar a equivalência entre estrutura antiga e nova (reconciliação dos dados migrados e comparação das leituras) antes de trocar a leitura. Porque: a troca de leitura é o último ponto com validação sem impacto para o usuário.
+8. **DEVE** verificar a equivalência entre estrutura antiga e nova (reconciliação dos dados migrados e comparação das leituras) antes de trocar a leitura. O critério é zero **divergências**, não zero nulos: linha preenchida e depois alterada por escritor sem escrita dupla não é nula e está vencida. Porque: a troca de leitura é o último ponto com validação sem impacto para o usuário.
 9. **DEVE** concluir 100% de cada fase de implantação (todas as instâncias na nova versão, verificado) antes de iniciar a seguinte. Porque: ferramenta que declara sucesso com parte da frota atrasada deixa uma instância na versão antiga quando a fase seguinte quebra o que ela supõe.
 10. **DEVE** ter um responsável nomeado pela fase de contração, com prazo, ticket e marcação no código das estruturas deprecadas. Porque: contração esquecida deixa o sistema em estado pior que o inicial, com duas estruturas e dupla manutenção indefinidamente.
 11. **DEVE** adiar o ponto sem volta (remoção física de dados e estruturas) pelo período em que ainda se espera reverter a aplicação, e antes dele tornar a estrutura antiga inacessível, mas não apagada. Porque: o passo de remoção é a única etapa que impede voltar sem perda de dados.
-12. **DEVERIA** controlar escrita dupla, troca de leitura e troca de escrita por flags de configuração em runtime, independentes da implantação, com percentuais graduais (ver [07](./07-feature-flags.md)). Porque: ligar e desligar a fase é imediato e não exige nova versão nem reverter.
+12. **DEVERIA** controlar escrita dupla, troca de leitura e troca de escrita por flags de configuração em runtime, independentes da implantação (ver [07](./07-feature-flags.md)). O percentual gradual serve à troca de **leitura**. A **escrita dupla** é ligada por inteiro, com 100% da frota na versão que a conhece; o caminho sem ela **DEVE** anular as colunas novas ao gravar a antiga. Se a escrita dupla for desligada ou a versão revertida, a leitura volta antes à estrutura antiga, e backfill e reparo recomeçam do zero quando ela for religada. Porque: ligar e desligar a fase é imediato e não exige nova versão nem reverter; mas, em percentual, a mesma linha alterna entre escritas com e sem a cópia nova, e a cópia fica vencida sem ser nula.
 13. **DEVERIA** disparar a migration por pipeline com permissão própria, por pessoa ou automação identificada, nunca a partir de cada instância da aplicação. Porque: execução por instância concorre consigo mesma e sem rastro de quem aplicou.
-14. **DEVERIA** executar backfill como processo separado, retomável e limitado em taxa, fora do caminho de implantação. Porque: migração de dados longa não pode bloquear nem atrasar a troca de versão.
+14. **DEVERIA** executar backfill como processo separado, retomável e limitado em taxa, fora do caminho de implantação, iniciado só com a escrita dupla em 100% das instâncias e das escritas, (mecânica do backfill em [banco-de-dados/15](../banco-de-dados/15-migrations-de-schema.md), regras 26 e 38) e seguido de reparo das divergências (etapa 3 do exemplo). Porque: migração de dados longa não pode bloquear nem atrasar a troca de versão.
 15. **DEVERIA** testar a sequência completa avançar-e-voltar em ambiente com mais de uma instância, mesma ordem de implantação e mesma configuração de produção, com tráfego contínuo (metade da frota na nova versão, frota inteira, depois reversão total). Porque: ambiente de instância única torna toda implantação atômica e esconde a coexistência de versões.
 16. **DEVERIA** usar, durante a transição, uma camada de compatibilidade no banco (visão com o nome antigo, gatilho que sincroniza as duas estruturas) quando há consumidores que não controlamos. Porque: permite que cada consumidor migre no próprio ritmo.
 17. **DEVERIA** fazer o acesso ao campo antigo falhar de forma explícita (erro, coluna invisível ou renomeada) antes de apagá-lo. Porque: acha código esquecido sem perder dado.
@@ -87,7 +87,7 @@ A posição dominante nas fontes é desacoplar. O acoplamento só é aceitável 
 | Migration roda antes da troca de versão | A versão atual precisa tolerar o schema novo (regras 3 e 5) | Rodar depois, se a versão nova for compatível com o schema antigo (schema por último) |
 | Migration roda depois da troca de versão | Só estruturas que a versão em produção não usa mais | Rodar antes, se for aditiva |
 | Dados precisam ser copiados | Backfill separado, retomável; verificar por reconciliação | Cópia preguiçosa ao atualizar + varredura final |
-| Há flag disponível para controlar a fase | Flag por fase (escrita dupla, leitura nova, escrita nova), com percentual | Implantação por fase (uma versão por fase), com observação entre elas |
+| Há flag disponível para controlar a fase | Flag por fase; percentual só na leitura nova. Escrita dupla e fim da escrita antiga mudam por inteiro | Implantação por fase (uma versão por fase), com observação entre elas |
 | Vários serviços leem o mesmo banco | Um dono por estrutura; cada consumidor migra por versão; contração só após todos confirmarem | Introduzir camada de compatibilidade (visão) enquanto migram |
 | A fase seguinte impede voltar para versão anterior | Período de observação (dias) e confirmação de 100% da frota na fase atual | Não avançar |
 | Quer reversibilidade máxima | Adiar a contração; manter escrita dupla até a confiança ser total | Aceitar roll-forward como única via (ver [12](./12-rollback-e-roll-forward.md)) |
@@ -119,6 +119,8 @@ A posição dominante nas fontes é desacoplar. O acoplamento só é aceitável 
 - [ ] A migration é pequena, numerada, imutável e está no mesmo repositório do código que depende dela?
 - [ ] Nenhuma migration longa roda na inicialização de instâncias?
 - [ ] Escrita dupla grava as duas estruturas na mesma transação, ou há reconciliação para divergência?
+- [ ] A escrita dupla foi ligada por inteiro, e o reparo terminou com zero divergências depois disso (e de novo após qualquer reversão)?
+- [ ] A coluna antiga aceita nulo, e comparação e reparo estão desligados, antes de a aplicação parar de gravá-la?
 - [ ] A remoção física foi precedida de bloqueio de acesso e de período sem uso?
 - [ ] A fase seguinte só inicia após 100% da frota na fase anterior, verificado?
 
@@ -133,6 +135,7 @@ A posição dominante nas fontes é desacoplar. O acoplamento só é aceitável 
 | Rollback da aplicação exige restaurar backup | Adiar a contração e manter escrita dupla; reversão de aplicação sem reversão de banco |
 | Flag de troca de leitura ligada em 100% sem comparação prévia | Comparar leituras antiga e nova, alertar divergências, ligar gradualmente |
 | Escrita dupla sem verificação; as estruturas divergem em silêncio | Reconciliação periódica e alerta por divergência |
+| Escrita dupla ligada em percentual, ou religada após reversão, com backfill só de `IS NULL` | Ligar por inteiro; caminho sem escrita dupla anula as colunas novas; refazer backfill e reparo do início |
 | Backfill roda dentro da janela da implantação e atrasa a troca | Backfill separado, em lotes, retomável, fora do caminho crítico |
 | Implantação "bem-sucedida" com parte da frota na versão anterior | Exigir 100% antes de passar para a fase seguinte |
 | Ambiente de teste com uma instância valida a migration | Teste com várias instâncias, com tráfego e a ordem de produção |
@@ -155,37 +158,50 @@ migration 0101: ALTER TABLE cliente ADD COLUMN logradouro TEXT NULL;
 gravar(cliente):
     escrever endereco
     se flag("endereco.escrita_dupla"):          -- padrão: desligada
-        (logradouro, cidade) = dividir(endereco)
-        escrever logradouro, cidade
+        escrever (logradouro, cidade) = dividir(endereco)   -- mesma transação
+    senão:
+        escrever (logradouro, cidade) = (NULL, NULL)        -- nunca deixar cópia vencida
 ler(cliente): ler endereco                       -- leitura ainda na estrutura antiga
--- ligar a flag em 1%, 10%, 50%, 100%, observando carga e erros.
+-- com 100% da frota em V2, ligar a flag por inteiro (sem percentual), observando carga e erros.
+-- dividir é determinística e nunca devolve logradouro nulo para endereco preenchido.
 
--- Etapa 3: migrar dados (processo separado, retomável, em lotes)
-para cada lote de clientes onde logradouro IS NULL:
-    preencher logradouro, cidade a partir de endereco
-verificar: contagem de linhas com endereco <> NULL e logradouro = NULL deve ser 0
--- A reconciliação compara endereco com juntar(logradouro, cidade) e alerta divergência.
+-- Etapa 3: migrar dados (processo separado, retomável, em lotes por faixa de id)
+-- Início: métrica confirma que toda escrita de toda instância grava as duas formas.
+backfill: UPDATE cliente SET (logradouro, cidade) = dividir(endereco)
+          WHERE id na faixa E endereco IS NOT NULL E logradouro IS NULL
+reparo:   UPDATE cliente SET (logradouro, cidade) = dividir(endereco)
+          WHERE id na faixa E endereco IS NOT NULL
+            E (logradouro, cidade) IS DISTINCT FROM dividir(endereco)
+          -- alcança linhas que uma instância V1 alterou preservando a cópia nova
+-- Condição e valor saem da linha atual, no comando que grava: escrita concorrente mais nova não é desfeita.
+verificar: contagem de linhas divergentes (mesma condição do reparo) deve ser 0
+-- Compara com dividir(endereco), não com juntar(logradouro, cidade): a divisão pode perder detalhe do texto.
+-- Flag desligada ou V2 revertida: ao religar, backfill e reparo recomeçam da primeira faixa.
 
 -- Implantação 4: aplicação V3 (troca de leitura)
 ler(cliente):
     se flag("endereco.leitura_nova"):            -- padrão: desligada
         novo = ler logradouro, cidade
-        se flag("endereco.comparar"): comparar com endereco e registrar divergência
+        se flag("endereco.comparar"): comparar com dividir(endereco) e registrar divergência
         devolver novo
     senão: devolver endereco
 -- ligar comparar; sem divergência, ligar leitura_nova gradualmente.
--- Reversão: desligar flag. A escrita dupla manteve a estrutura antiga atual.
+-- Reversão: desligar leitura_nova. A escrita dupla manteve a estrutura antiga atual.
+-- Ordem de volta: primeiro leitura_nova, e só depois escrita_dupla ou a versão.
 
 -- Implantação 5: aplicação V4 (para a escrita antiga)
--- Ponto de atenção: reverter para V3 deixa endereco defasado.
--- Antes deste passo: período de observação de alguns dias com leitura nova em 100%.
+-- Antes deste passo: período de observação de alguns dias com leitura nova em 100%;
+--   comparação e reparo desligados (o reparo copiaria endereco vencido sobre o valor novo);
+--   migration 0102: ALTER TABLE cliente ALTER COLUMN endereco DROP NOT NULL;  -- senão todo INSERT falha
+-- Ponto de atenção: reverter para V3 é possível com leitura_nova em 100%. endereco está defasado,
+--   então desligar leitura_nova ou voltar a V2 exige antes recompor endereco a partir das colunas novas.
 gravar(cliente): escrever logradouro, cidade  -- endereco deixa de ser gravado
 
--- Implantação 6: schema (contrair). PONTO SEM VOLTA.
+-- Implantação 6: schema (contrair).
 -- Pré-condições: nenhuma versão em execução ou reversível lê endereco;
 --                todos os consumidores confirmaram; período sem acesso cumprido.
-migration 0102: ALTER TABLE cliente RENAME COLUMN endereco TO endereco_obsoleta;  -- falha explícita
--- após novo período: migration 0103: ALTER TABLE cliente DROP COLUMN endereco_obsoleta;
+migration 0103: ALTER TABLE cliente RENAME COLUMN endereco TO endereco_obsoleta;  -- falha explícita, reversível
+-- após novo período: migration 0104: ALTER TABLE cliente DROP COLUMN endereco_obsoleta;  -- PONTO SEM VOLTA
 ```
 
 Pipeline por mudança: `[construir artefato da aplicação] -> [aplicar migration pendente (etapa própria, 1 execução)] -> [implantar versão] -> [verificar 100% da frota]`. Em fases aditivas a migration vem antes da implantação; em fases destrutivas, depois.

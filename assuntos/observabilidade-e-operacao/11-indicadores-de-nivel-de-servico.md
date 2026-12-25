@@ -58,7 +58,7 @@ Regra de leitura: quanto mais perto do usuário, maior a qualidade; quanto mais 
 6. **DEVE** expressar latência como proporção de requisições abaixo de um limite, com mais de um limite quando a cauda importa (por exemplo, 90% abaixo de L1 e 99% abaixo de L2). Porque: proporções são agregáveis entre instâncias e janelas; média e percentil pré-calculado não se agregam e escondem a cauda.
 7. **DEVE** medir pelo ponto mais próximo do usuário que o custo permitir (borda ou balanceador como piso razoável), e documentar o que esse ponto não vê. Porque: medição só no servidor superestima a disponibilidade percebida.
 8. **DEVERIA** combinar fontes: borda ou servidor para alerta rápido, cliente para calibração e custo de orçamento, sonda sintética para cobertura sem tráfego. Porque: cada ponto cobre o viés do outro.
-9. **DEVE** excluir do denominador tráfego que o serviço não deve ser cobrado por atender: erro causado pelo cliente (requisição malformada, não autorizada por culpa do chamador), robôs e varreduras identificados, tráfego de teste e sintético de verificação interna. Porque: tráfego inválido polui o SLI e gera falsos incidentes ou falsa tranquilidade.
+9. **DEVE** excluir do denominador tráfego que o serviço não deve ser cobrado por atender: erro causado pelo cliente (requisição malformada, não autorizada por culpa do chamador), robôs e varreduras identificados, tráfego de teste e sintético. Quando a sonda for fonte do indicador (baixo tráfego, cobertura fora de horário), definir um SLI próprio de sonda ou declarar por escrito que o SLI soma sonda e tráfego real, com a proporção máxima da sonda. Porque: tráfego inválido polui o SLI e gera falsos incidentes ou falsa tranquilidade, e sonda bem-sucedida somada sem limite dilui erro de usuário.
 10. **DEVE** tratar como erro do serviço, não excluir, qualquer falha de rejeição causada por limite de capacidade do próprio serviço ou por erro de configuração dele. Porque: excluir "erro do cliente" de forma ampla demais esconde falhas reais (por exemplo, uma validação defeituosa que rejeita requisições legítimas).
 11. **DEVERIA** separar tráfego em categorias (interativo × lote, camada de cliente, jornada) e medir cada uma ou rotular o evento para quebrar o relatório. Porque: tráfego em lote tolera latência que o interativo não tolera, e misturá-los distorce os dois.
 12. **DEVE** definir a unidade contada (requisição, sessão, usuário, registro) e o tratamento de repetições automáticas de tentativa. Porque: um cliente com laço de repetição infla o denominador e muda o sentido do indicador.
@@ -157,6 +157,7 @@ SLI-frescor-catalogo:
 # Implementação (como medir)
 ponto_de_medicao: borda (balanceador) para catálogo; evento de transação para pagamento
 unidade: requisição; pagamento contado por usuário e tentativa deduplicada por chave
+# sonda fora daqui: se for fonte (baixo tráfego), tem SLI próprio, com a mesma forma bom/válido
 valido(evento) :=
     evento.origem NOT IN (robo_conhecido, teste_interno, sonda_sintetica)
     AND NOT evento.erro_do_cliente        # malformado, credencial inválida do chamador
@@ -170,6 +171,7 @@ bom_latencia(evento)        := valido(evento) AND evento.duracao_ms < 300
 #   contam como evento válido e ruim.
 
 SLI = contar(bom) / contar(valido)      # 0.0 .. 1.0 por janela de agregação
+      # contar(valido) == 0 ou ausente -> SLI indefinido (nunca 100%); tratar como ausência de dados
 
 # Frescor ponderado por acesso
 frescor = soma(acessos(item) onde idade(item) <= 6h) / soma(acessos(item))

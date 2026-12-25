@@ -55,7 +55,7 @@ Consequências:
 | Lido muito mais do que escrito | Escrito tanto quanto lido (invalida antes de reutilizar) |
 | Caro de produzir (consulta pesada, agregação, chamada remota lenta, renderização) | Barato de produzir (lookup por chave primária em origem rápida: o ganho some no custo do hop ao cache) |
 | Compartilhado entre muitas requisições e usuários (referência, catálogo, configuração) | Único por requisição ou lido uma vez |
-| Tolera defasagem conhecida (segundos a horas) | Exige leitura estritamente atual (saldo para decidir débito, estoque na confirmação, autorização) |
+| Tolera defasagem conhecida (segundos a horas) | Exige leitura estritamente atual (saldo para decidir débito, estoque na confirmação, autorização sem prazo de revogação declarado) |
 | Imutável ou versionado | Dado que não pode vazar entre contextos e cuja chave não consegue isolá-los com segurança |
 | Pode ser reconstruído da origem a qualquer momento | Única cópia do dado |
 
@@ -192,7 +192,7 @@ Um cache justifica-se quando **reduz carga na origem ou latência de forma mensu
 | Há leitura repetida do mesmo resultado, resultado caro e defasagem tolerável | Adicione cache e meça a taxa de acerto | Não cacheie; reveja a necessidade |
 | Cada requisição produz resultado único ou lido uma vez | Não cacheie esse resultado | Cacheie as partes compartilháveis |
 | Defasagem aceita é de poucos segundos e a escrita é frequente | Cache com TTL curto ou sem cache, medindo o ganho de coalescer leituras simultâneas | TTL conforme a defasagem aceita |
-| Dado exige leitura estritamente atual (saldo para decisão, autorização, confirmação de estoque) | Leia da origem; no máximo cacheie partes estáveis | Cache conforme a defasagem aceita |
+| Dado exige leitura estritamente atual (saldo para decisão, confirmação de estoque, autorização de alto risco) | Leia da origem; no máximo cacheie partes estáveis. Decisão de autorização só com prazo de revogação curto e invalidação por evento ([17](./17-invalidacao-e-consistencia-de-cache.md), regra 29) | Cache conforme a defasagem aceita |
 | Conteúdo público, igual para todos, mudança rara | Borda / proxy reverso, TTL longo, URL versionada | Camadas mais internas |
 | Resposta depende de usuário, inquilino ou permissão | Chave com o contexto e autorização por requisição; cache privado ou de aplicação; nunca borda compartilhada sem chave por contexto | Cache compartilhado normal |
 | Dado pequeno, quase imutável, lido em toda requisição | Cache em processo com atualização periódica | Cache distribuído |
@@ -263,7 +263,8 @@ Leitura de um perfil de cliente com cache compartilhado e cache local pequeno, c
 const FORMATO = "v3"
 const TTL_BASE = 300 s; const JITTER = 0.2            // 300 s ± 20%
 const TTL_AUSENTE = 30 s                              // cache de "não existe"
-const LIMITE_ORIGEM = semáforo(max = 50)              // concorrência máx. na origem
+const IDADE_MAXIMA = 900 s                            // teto declarado para servir vencido; é o TTL físico da entrada
+const LIMITE_ORIGEM = semáforo(max = 50)              // por instância: a origem recebe até instâncias × 50
 
 função chave_perfil(ctx, id):
     // ctx vem de identidade autenticada no servidor, nunca do cliente
@@ -274,30 +275,41 @@ função ler_perfil(ctx, id):
     k = chave_perfil(ctx, id)
 
     v = cache_local.obter(k)
-    se v existe: métrica("hit", camada="local"); retornar v
+    se v existe: métrica("hit", camada="local"); retornar ou_nao_encontrado(v)
 
-    v = cache_compartilhado.obter(k, timeout = 20 ms) // falha ou timeout => tratado como miss
-    se v existe:
-        cache_local.gravar(k, v, ttl = 10 s)          // local com defasagem curta
-        métrica("hit", camada="compartilhado"); retornar v
-    métrica("miss", camada="compartilhado")
+    // ACERTO(valor) | FALTA(ficha, vencido ou nulo) | FALHA (erro, timeout: segue como miss, sem ficha)
+    r = cache_compartilhado.obter(k, timeout = 20 ms)
+    se r é ACERTO:
+        cache_local.gravar(k, r.valor, ttl = 10 s)    // até 10 s de defasagem a mais; o local não tem ficha
+        métrica("hit", camada="compartilhado"); retornar ou_nao_encontrado(r.valor)
+    métrica(r é FALHA ? "erro" : "miss", camada="compartilhado")
 
+    lido_em = agora()                                 // idade conta do início da leitura, não da gravação
     se não LIMITE_ORIGEM.tentar_adquirir(espera = 50 ms):
-        v_velho = cache_compartilhado.obter_vencido(k)    // valor expirado, dentro de limite
-        se v_velho existe: retornar v_velho               // degradação controlada
+        se r é FALTA e r.vencido existe e idade(r.vencido) <= IDADE_MAXIMA:
+            retornar ou_nao_encontrado(r.vencido.valor)   // degradação controlada
         lançar ServiçoOcupado                             // descarta carga em vez de saturar a origem
 
     tentar:
-        v = origem.buscar_perfil(id)                  // fonte autoritativa
+        v = origem.buscar_perfil(id)                  // fonte autoritativa, com prazo
     finalmente:
         LIMITE_ORIGEM.liberar()
 
-    se v é nulo:
-        cache_compartilhado.gravar(k, AUSENTE, ttl = TTL_AUSENTE)
-        lançar NãoEncontrado
-    cache_compartilhado.gravar(k, v, ttl = TTL_BASE * aleatório(1 - JITTER, 1 + JITTER))
+    // preenchimento condicional: rejeitado se uma escrita invalidou k desde o miss (ver 17, regra 5)
+    se r é FALTA:
+        se v é nulo: cache_compartilhado.gravar_com_ficha(k, AUSENTE, r.ficha, lido_em, ttl = ttl_fisico = TTL_AUSENTE)
+        senão:       cache_compartilhado.gravar_com_ficha(k, v, r.ficha, lido_em,
+                         ttl = TTL_BASE * aleatório(1 - JITTER, 1 + JITTER), ttl_fisico = IDADE_MAXIMA)
+    se v é nulo: lançar NãoEncontrado
     cache_local.gravar(k, v, ttl = 10 s)
     retornar v
+
+função ou_nao_encontrado(v):                          // o sentinela nunca sai do cache como se fosse perfil
+    se v é AUSENTE: lançar NãoEncontrado
+    retornar v
+
+// escrita: grava na origem, depois apaga k no compartilhado (o apagar anula a ficha e remove o vencido);
+// falha ao apagar é registrada e repetida, e até lá o teto é o TTL (ver 17, regra 10)
 ```
 
 Cálculo de dimensionamento associado:

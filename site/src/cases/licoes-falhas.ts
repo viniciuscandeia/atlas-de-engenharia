@@ -249,7 +249,7 @@ export const falhaEmCascata = {
       body: [
         'Reiniciar parece ajudar, e piora. Com as vagas presas, nem a verificação de saúde é atendida, e a plataforma reinicia as instâncias. Cada uma volta vazia e recebe de uma vez os alunos que apertam "tentar de novo" e os pedidos que se acumularam; enche em segundos e é reiniciada outra vez.',
         'O parceiro volta às 12h23, e o laço segue sozinho até 12h48. O gatilho foi o parceiro; o que segura o sistema no chão é o laço de reiniciar e encher. Para sair dele, tira-se carga: a chave de desligamento do módulo 6 apaga o pagamento avulso por alguns minutos, e as instâncias voltam uma de cada vez.',
-        'Por isso a vivacidade do módulo 6 pergunta só se o processo travou, e é respondida fora das vagas de atendimento, nunca se ele está respondendo rápido.',
+        'Por isso a vivacidade do módulo 6 pergunta só se o processo travou: só diz que sim se há pedidos nas vagas e nenhum terminou nos últimos minutos, e responde sem esperar por uma vaga livre. Nunca pergunta se ele está respondendo rápido.',
       ],
       conceitos: [
         {
@@ -1298,7 +1298,7 @@ export const recursosQueAcabam = {
         {
           id: 'conta-de-conexoes',
           termo: 'Conta das conexões',
-          texto: 'Instâncias vezes o tamanho do pool, somadas aos pools de cada programa extra, precisam caber no máximo que o banco aceita. Dobrar as instâncias ou o pool dobra a conta.',
+          texto: 'Instâncias vezes o tamanho do pool, somadas aos pools de cada programa extra, precisam caber no máximo que o banco aceita. Caber é o teto, não o alvo: acima do que os núcleos do banco executam, mais conexões só fazem fila lá dentro. Dobrar as instâncias ou o pool dobra a conta.',
         },
       ],
       options: [

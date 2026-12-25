@@ -32,7 +32,7 @@ Regra de ouro de escolha: se o valor pode diminuir, é medidor; se só acumula, 
 
 **Coleta por puxar (pull) versus empurrar (push).**
 
-- *Puxar:* o sistema de monitoramento consulta periodicamente um ponto de exposição de cada alvo, que mantém o estado atual em memória. O coletor conhece a lista esperada de alvos (descoberta de serviço), então **alvo sem resposta é um sinal** (a coleta falha e a série "up" vira 0). Alvos inspecionáveis à mão, coletor substituível, duas réplicas idênticas do coletor para alta disponibilidade, controle central sobre o que é coletado e a que ritmo.
+- *Puxar:* o sistema de monitoramento consulta periodicamente um ponto de exposição de cada alvo, que mantém o estado atual em memória. O coletor conhece a lista esperada de alvos (descoberta de serviço), então **alvo sem resposta é um sinal** (a coleta falha e a série "up" vira 0). Alvos inspecionáveis à mão, coletor substituível, duas réplicas idênticas do coletor para alta disponibilidade (quando cada uma tem armazenamento próprio ou o destino comum deduplica por rótulo de réplica; sem isso, particionar os alvos, ver [09-pipeline-de-telemetria](./09-pipeline-de-telemetria.md)), controle central sobre o que é coletado e a que ritmo.
 - *Empurrar:* o alvo envia dados a um destino. Funciona através de firewall e NAT, serve a trabalhos curtos e a eventos. Exige que cada fonte conheça o destino, e fontes sem controle podem inundar o armazenamento; ausência de dados é ambígua (parou de enviar ou parou de existir?).
 - Ambos os modelos escalam; o gargalo é a ingestão e a gravação de amostras, não quem inicia a conexão.
 
@@ -170,16 +170,17 @@ rotulos:
   metodo             -> 5
   classe_status      -> 5   (2xx, 3xx, 4xx, 5xx, outro)
 faixas (fronteiras em segundos):
-  0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, +inf  -> 12 faixas
-  (+ séries de soma e contagem = 14 séries por combinação)
+  0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.3, 0.5, 1, 2.5, 5, 10, +inf  -> 13 faixas
+  (0.3 é o limite do SLO; + séries de soma e contagem = 15 séries por combinação)
 instancias: 30 hoje, 100 em 12 meses
 
-series_por_instancia = 40 * 5 * 5 * 14 = 2.800
-series_total_hoje    = 2.800 * 30      = 84.000
-series_total_12m     = 2.800 * 100     = 280.000
+combinacoes          = 40 * 5 * 5      = 1.000
+series_por_instancia = 1.000 * 15      = 15.000
+series_total_hoje    = 15.000 * 30     = 450.000
+series_total_12m     = 15.000 * 100    = 1.500.000
 ```
 
-Ações a partir da estimativa: nem todas as combinações ocorrem (se 25% ocorrem, 70.000 em 12 meses); aceitar se o orçamento da métrica for maior que isso; senão, reduzir `metodo` a classes (leitura, escrita), cortar rotas de baixa importância em "outras", ou usar histograma exponencial (uma série composta por combinação, sem multiplicar por 12). Limite de série na coleta: rejeitar o alvo se passar de 120.000 séries, e expor um contador `coleta_series_descartadas_total`.
+Ações a partir da estimativa: nem todas as combinações ocorrem (se 25% ocorrem, 375.000 em 12 meses); aceitar só se o orçamento da métrica for maior que isso, o que é raro para uma única métrica; senão, reduzir `metodo` a classes (leitura, escrita), cortar rotas de baixa importância em "outras", ou usar histograma exponencial (uma série composta por combinação, sem multiplicar por 15). Limite de série na coleta: por alvo, logo acima do teto calculado (aqui, 20.000 por instância). Verifique o que a sua ferramenta faz ao exceder: em algumas a coleta inteira do alvo falha, e perdem-se também as métricas de alerta; em outras só o excedente é descartado. Nos dois casos alerte antes, a 80% do limite, e alerte sobre a falha ou o descarte (`coleta_series_descartadas_total`).
 
 Agregação correta de p99 entre instâncias:
 
@@ -196,7 +197,8 @@ media( p99(instancia_i) )    -- pesa igual uma instância com 10 req e outra com
 Fração sob o limite de SLO (limite de 300 ms, com fronteira em 0.3):
 
 ```
-fracao_ok = taxa(bucket(le=0.3), 5min) / taxa(contagem, 5min)
+fracao_ok = soma(taxa(bucket(le=0.3), 5min)) / soma(taxa(contagem, 5min))
+-- taxa por instância (ajusta reinício), depois soma; sem requisições é 0/0: indefinida, não 100%
 ```
 
 Nomenclatura:
@@ -235,6 +237,7 @@ Rótulos permitidos: `rota_normalizada`, `metodo`, `classe_status`, `regiao`. R�
 - Prometheus, "Metric and label naming" — https://prometheus.io/docs/practices/naming/ — embasa: prefixo, unidade base, sufixos `_total` e unidade, um tipo de grandeza por métrica, não colocar rótulos no nome, teste de agregação, aviso de cardinalidade, tabela de unidades base, razão em vez de porcentagem.
 - Prometheus, "Histograms and summaries" — https://prometheus.io/docs/practices/histograms/ — embasa: summary não agregável, histograma agregável, erro por largura de faixa versus erro de resolução em histogramas nativos, fração por limite, Apdex, regras práticas.
 - Prometheus, "Instrumentation" — https://prometheus.io/docs/practices/instrumentation/ — embasa: limites de cardinalidade (~10 e ~100), inicialização com zero, medidor versus contador, custo em caminho crítico, jobs de lote.
+- Prometheus, "Configuration" — https://prometheus.io/docs/prometheus/latest/configuration/configuration/ — embasa: limite de amostras por coleta que, excedido, faz a coleta inteira do alvo falhar.
 - Prometheus, "FAQ" — https://prometheus.io/docs/introduction/faq/ — embasa: vantagens de puxar, uso de intermediário para jobs de lote.
 - Prometheus, "Query functions" — https://prometheus.io/docs/prometheus/latest/querying/functions/ — embasa: taxa e reinício de contador, taxa antes de agregar, taxa instantânea só para gráficos, caveats da estimativa de quantil (última faixa, interpolação).
 - OpenTelemetry, "Metrics Data Model" — https://opentelemetry.io/docs/specs/otel/metrics/data-model/ — embasa: soma, medidor, histograma, histograma exponencial, resumo legado, temporalidade cumulativa e delta, instante de início, exemplares.

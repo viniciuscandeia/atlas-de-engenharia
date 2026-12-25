@@ -23,7 +23,7 @@ Modelo mental:
 
 **IC é fluxo de trabalho humano, não ferramenta**. Rodar um servidor de build sobre ramos de funcionalidade de longa vida, sem que todos integrem diariamente na linha principal, é teatro de IC: dá a aparência de prática sem entregar os benefícios. O servidor de build é facilitador, mas a prática são os acordos da equipe: integrar diariamente, manter o build verde, parar tudo quando ele quebra.
 
-**Teste de fogo em quatro perguntas** (aplicar em ordem; um "não" encerra): (1) a equipe diz praticar IC? (2) todos fazem commit na linha principal ao menos diariamente? (3) cada commit dispara build e teste automáticos? (4) quando o build quebra, ele costuma voltar a verde em até dez minutos?
+**Teste de fogo em três perguntas** (feito a quem diz praticar IC; aplicar em ordem; um "não" encerra): (1) todos fazem commit na linha principal ao menos diariamente? (2) cada commit dispara build e teste automáticos? (3) quando o build quebra, ele costuma voltar a verde em até dez minutos?
 
 **Práticas que definem IC** (conjunto consolidado):
 
@@ -154,7 +154,7 @@ As práticas 1 a 7 são o núcleo da IC; 8 a 11 a sustentam e a conectam à entr
 | Pull requests esperam dias por revisão | Priorizar revisão (horas, não dias) ou substituir por programação em par |
 | Correção "rápida" de build leva horas | Reverter e investigar depois |
 | Build local e do servidor usam scripts diferentes | Unificar o script; o servidor só orquestra |
-| Equipe trata IC como ferramenta e ninguém revisa a prática | Aplicar o teste das quatro perguntas periodicamente e medir frequência de integração e tempo de recuperação |
+| Equipe trata IC como ferramenta e ninguém revisa a prática | Aplicar o teste das três perguntas periodicamente e medir frequência de integração e tempo de recuperação |
 | Lotes grandes por "quase terminar" | Quebrar em pedaços verticais testáveis; integrar a cada poucas horas |
 
 ## Exemplo agnóstico
@@ -228,7 +228,7 @@ politica_integracao:
 **Artigos/papers**
 
 - Martin Fowler, "Continuous Integration" — https://martinfowler.com/articles/continuousIntegration.html — embasa: lista de práticas, integração ao menos diária, build de dez minutos, reverter em vez de consertar, etapas de verificação, "semi-integração" em ramos, IC x serviço de build.
-- Martin Fowler, "Continuous Integration Certification" — https://martinfowler.com/bliki/ContinuousIntegrationCertification.html — embasa: as quatro perguntas, "teatro de IC", regra de reverter se não voltar a verde em dez minutos.
+- Martin Fowler, "Continuous Integration Certification" — https://martinfowler.com/bliki/ContinuousIntegrationCertification.html — embasa: as três perguntas do teste (depois da pergunta inicial sobre praticar IC), "teatro de IC", regra de reverter se não voltar a verde em dez minutos.
 
 **Blogs**
 

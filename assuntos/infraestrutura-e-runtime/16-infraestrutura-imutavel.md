@@ -92,7 +92,7 @@ Se uma correção crítica não puder esperar o ciclo normal, a rota de emergên
 | Sistema, bibliotecas, runtime da aplicação, aplicação | Imagem | Mudam devagar; precisam ser testados juntos |
 | Agentes de monitoração e de coleta de logs | Imagem | São parte da versão testada; apontam para destino configurado na partida |
 | Identidade e papel da instância, ambiente, endereços de dependências | Partida | Variam por instância ou por ambiente |
-| Segredos e credenciais | Partida (de um cofre, com identidade da instância) | Não devem ser copiados com a imagem nem exigir rebuild para rotação |
+| Segredos e credenciais | Partida (de um cofre, com identidade da instância), com releitura ao vencer o cache ou, uma vez, após falha de autenticação | Não devem ser copiados com a imagem nem exigir rebuild para rotação; instância de vida longa não pode ficar presa ao valor revogado ([gestão de segredos](../seguranca-por-design/10-gestao-de-segredos.md), regra 15) |
 | Parâmetros operacionais que mudam sem nova versão | Partida ou serviço de configuração externo | Evitam reconstruir por ajuste |
 | Dados de negócio | Fora da instância | Sobrevivem à substituição |
 | Código e dependências baixados da rede na partida | Evitar | Variação e dependência externa na partida |
@@ -179,15 +179,22 @@ destino_logs  = "coletor-central"
 ```
 
 ```
-função atualizar_servico(nova_imagem):
+função atualizar_servico(nova_imagem, alvo = instâncias com outra imagem):
+    obter posse exclusiva do serviço, renovada enquanto roda, ou desistir   # uma por vez; perdeu a posse: parar
     garantir(testes_passaram(nova_imagem))
-    para cada lote de instâncias antigas (tamanho limitado):
+    para cada lote de alvo (tamanho limitado):
         criar instâncias_novas a partir de nova_imagem com config_de_partida
-        esperar(instâncias_novas.prontas)               # verificações de prontidão
-        retirar instâncias_antigas do tráfego (drenagem)
-        descartar instâncias_antigas
-        se taxa_de_erro > limite: parar e manter versão anterior ativa
+        se não esperar(instâncias_novas.prontas, até PRAZO_DE_PARTIDA):
+            descartar instâncias_novas; alertar; parar          # as antigas não saíram do tráfego
+        mover o tráfego do lote para as novas                   # as antigas continuam prontas, sem tráfego
+        observar taxa_de_erro(instâncias_novas) por JANELA
+        se taxa_de_erro > limite ou não há métrica:
+            devolver o tráfego às antigas; drenar e descartar as novas; alertar; parar
+        drenar instâncias_antigas (até PRAZO_DE_DRENAGEM) e descartar
     registrar(versão_em_producao = nova_imagem.id)
+
+# lote já concluído: voltar = atualizar_servico(imagem_anterior)
+# queda no meio: reexecutar; as novas já prontas contam no lote e o alvo encolhe
 
 # correção de segurança = mesma função, com a imagem reconstruída da base corrigida
 # acesso interativo = exceção: desviar instância do tráfego, abrir sessão temporária auditada,
@@ -197,7 +204,11 @@ função atualizar_servico(nova_imagem):
 ```
 # rotina de higiene
 a cada dia:
-    para cada instância: se idade > tempo_de_vida_maximo ou imagem_id != imagem_vigente: substituir
+    vencidas = instâncias com imagem_id != imagem_vigente ou idade > vida_maxima(instância)
+    se vencidas não vazio e nenhuma atualização em curso:
+        atualizar_servico(imagem_vigente, alvo = vencidas)      # em lotes, com as mesmas checagens
+    # vida_maxima(instância) = TEMPO_MAXIMO menos um sorteio fixo por instância (0 a 20%),
+    # para as criadas juntas não vencerem juntas
     para cada recurso: se estado_real != estado_declarado: alertar(deriva)
 a cada semana (ou ao sair correção da base): reconstruir imagem
 ```

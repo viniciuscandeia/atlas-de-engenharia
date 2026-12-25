@@ -58,11 +58,11 @@ Regra mnemônica: ao avançar, leitores vão antes dos escritores; ao reverter, 
 4. **DEVE** implantar leitores antes de escritores ao avançar e inverter a ordem ao reverter. Porque: o escritor novo só pode gravar o que todos os leitores em operação já entendem.
 5. **DEVE** concluir e verificar a fase de preparar em **todas** as instâncias, e em todos os serviços envolvidos, antes de iniciar a fase de ativar. Porque: uma instância esquecida na versão anterior falha ao ler o primeiro dado novo. Não aceitar como concluída uma implantação que apenas atingiu um mínimo de instâncias saudáveis.
 6. **DEVE** deixar um período de maturação (bake) entre preparar e ativar, de tamanho proporcional ao tempo de detecção de defeitos, tipicamente dias para estado durável. Porque: sem ele, reverter a preparação após ativar deixaria versões que não leem o novo formato.
-7. **DEVE** reescrever (backfill) todo dado existente para o novo formato antes de remover o suporte à leitura do formato antigo. Porque: remover a leitura antes do backfill torna ilegível o dado legado. A reescrita deve poder rodar junto de leituras e escritas ativas.
+7. **DEVE** reescrever (backfill) todo dado existente para o novo formato antes de remover o suporte à leitura do formato antigo. Porque: remover a leitura antes do backfill torna ilegível o dado legado. A reescrita deve poder rodar junto de leituras e escritas ativas: o valor é calculado a partir do dado atual da linha e a condição é repetida no comando que grava. Quando o novo é gravado **ao lado** do antigo, preencher os ausentes não basta: uma etapa de reparo recalcula os que divergem do campo antigo (exemplo da fase 3). Ordem das fases e escrita segura do backfill: [migrations de schema](../banco-de-dados/15-migrations-de-schema.md), regras 22, 26 e 38.
 8. **DEVE** separar mudança de compatibilidade de mudança de funcionalidade: a versão que passa a suportar o novo esquema não traz funcionalidade nova que dependa dele; a funcionalidade vem na versão seguinte. Porque: se uma das duas for defeituosa, reverte-se o binário sem reverter o esquema e sem rodar um binário nunca testado contra o esquema.
 9. **DEVE** dar a cada formato serializado uma versão explícita, independente da versão do artefato, gravada junto do dado ou nos seus metadados, e emitir métrica de versões lidas e gravadas. Porque: permite saber quem ainda escreve o formato antigo e decidir com dados quando contrair.
 10. **DEVE** projetar leitores tolerantes: ignorar campos desconhecidos, não falhar com valor de enumeração desconhecido (cair em tratamento padrão explícito), extrair apenas o que precisa e isolar o ponto de leitura em um só lugar. Porque: é o que habilita compatibilidade para frente e evita muitas implantações em duas fases.
-11. **DEVERIA** preservar campos desconhecidos quando uma versão antiga lê e regrava um registro. Porque: caso contrário a versão antiga apaga silenciosamente dados que a nova gravou; nos casos em que o formato não permite preservar, tratar a mudança como exigindo duas fases.
+11. **DEVERIA** preservar campos desconhecidos quando uma versão antiga lê e regrava um registro. Porque: caso contrário a versão antiga apaga silenciosamente dados que a nova gravou; nos casos em que o formato não permite preservar, tratar a mudança como exigindo duas fases. Preservar não basta quando o campo desconhecido é **cópia derivada** de um campo que a versão antiga altera: ela muda o original e devolve intacta a cópia vencida. Nesse caso, a leitura continua no campo antigo até não haver escritor antigo, nem possibilidade de ele voltar, e as cópias divergentes terem sido reparadas.
 12. **DEVE** usar formatos de serialização com regras de evolução definidas (campos identificados por tag ou nome estável, opcionalidade, valores padrão) em vez de serialização nativa de objetos da linguagem ou de estruturas de bibliotecas que você não controla. Porque: atualizar a linguagem ou biblioteca quebra a desserialização; formatos próprios repetem erros já resolvidos.
 13. **DEVE** adicionar campos como opcionais com valor padrão definido, nunca remover nem reaproveitar identificador de campo, nem mudar o significado ou a unidade de campo existente. Porque: mudar significado é incompatível e não é detectável por esquema.
 14. **DEVE** tratar remoção como a última etapa de um ciclo: parar de escrever, confirmar por métrica que nenhum produtor ou consumidor usa, aguardar o prazo de retenção de dados e artefatos antigos, só então remover. Porque: remoção prematura é a fonte comum de falha em reversão e em clientes antigos.
@@ -148,6 +148,7 @@ Regra mnemônica: ao avançar, leitores vão antes dos escritores; ao reverter, 
 - [ ] Campos adicionados são opcionais com padrão; nenhum identificador de campo foi reaproveitado; nenhum significado ou unidade mudou no lugar.
 - [ ] Leitores ignoram campos desconhecidos e tratam valor de enumeração desconhecido com comportamento definido.
 - [ ] Código que lê e regrava registro preserva campos desconhecidos, ou há justificativa explícita.
+- [ ] Com o campo novo derivado do antigo, os leitores preferem o antigo até o reparo terminar com zero divergências.
 - [ ] A remoção do suporte antigo só ocorre depois de backfill, evidência de que ninguém mais escreve o formato e o prazo de retenção.
 - [ ] A implantação não é declarada concluída com base em quórum de instâncias, e sim em todas as instâncias.
 - [ ] Mudanças de intervalo, tempo limite, compressão e política de repetição foram tratadas como mudança de protocolo.
@@ -168,6 +169,7 @@ Regra mnemônica: ao avançar, leitores vão antes dos escritores; ao reverter, 
 | Entradas de cache lidas incorretamente por versão diferente da que as gravou | Chave de cache versionada ou entrada com versão embutida |
 | Trabalho agendado na semana passada falha ao executar após implantação | Executor lê todos os formatos de carga ainda possíveis na fila; drenar antes de contrair |
 | Versão antiga apaga campo que a nova gravou ao atualizar o registro | Preservar campos desconhecidos na regravação ou impedir escrita de versão antiga naquele registro |
+| Versão antiga atualiza o campo antigo, preserva a cópia nova e o leitor devolve o valor vencido | Ler o campo antigo durante a frota mista; reparar divergências; só então trocar a leitura |
 | Mudança "só de configuração" (intervalo, tempo limite) derruba pares durante a implantação | Duas fases: primeiro relaxar a expectativa do receptor, depois mudar o emissor |
 | Ambiente de teste com uma instância por serviço, tudo implantado de uma vez | Ambiente com várias instâncias e implantação gradual igual à de produção, com teste de reversão |
 | Dois serviços sempre implantados juntos, com mensagem "implante o outro antes" em todo pedido de mudança | Redesenhar contrato (expandir e migrar) ou rever a fronteira, tratando-os como uma unidade se o acoplamento for inerente |
@@ -184,17 +186,19 @@ Cenário: o serviço de pedidos grava cada pedido em armazenamento durável com 
 
 Estado compartilhado envolvido: registros em armazenamento, eventos na fila (retenção de 7 dias), chamadas síncronas de consulta, cache de pedidos.
 
-Pseudocódigo da versão de leitura tolerante (usada nas fases 1 em diante):
+Pseudocódigo da versão de leitura tolerante (usada da fase 0 em diante):
 
 ```
 funcao lerEndereco(registro):
-    se registro tem "endereco_v2":
+    preferirNovo = flag("endereco.leitura_nova")    // desligada até a fase 4
+    se registro tem "endereco_v2" e (preferirNovo ou registro nao tem "endereco"):
         retorne registro.endereco_v2
-    senao se registro tem "endereco":
+    senao se registro tem "endereco":               // durante a frota mista, a fonte da verdade
         retorne interpretar(registro.endereco)      // pode retornar parcial
     senao:
         retorne enderecoVazio()
-    // campos desconhecidos permanecem no registro e são regravados intactos
+    // campos desconhecidos permanecem no registro e são regravados intactos:
+    // por isso a versão antiga muda "endereco" e devolve um "endereco_v2" vencido
 ```
 
 Fases (cada uma é uma implantação reversível):
@@ -215,23 +219,33 @@ Fase 2  Ativar (produtor):
         - pedidos passa a gravar AMBOS os campos ("endereco" e "endereco_v2")
           (escrita dupla evita quebrar versão antiga que ainda leia só o antigo)
         - eventos novos carregam os dois campos
+        - leitores e consumidores continuam preferindo "endereco"
+        - gate: 100% das instâncias gravando os dois campos (verificado por instância)
         - chave de cache inclui a versão do formato
 
-Fase 3  Backfill:
-        - tarefa em lote reescreve registros antigos para incluir endereco_v2
-          em lotes, retomável, convivendo com tráfego ativo
-        - concluída quando a contagem de registros sem endereco_v2 chega a zero
+Fase 3  Backfill e reparo (só depois do gate da fase 2):
+        - em lotes, retomável, convivendo com tráfego ativo
+        - backfill: grava endereco_v2 = interpretar(endereco) onde endereco_v2 está ausente
+        - reparo: faz o mesmo onde endereco_v2 difere de interpretar(endereco)
+          (registros que uma instância antiga alterou durante a fase 2)
+        - condição e cálculo no próprio comando que grava, sobre o valor atual do registro
+        - concluída quando ausentes e divergentes chegam a zero
 
-Fase 4  Contrair:
+Fase 4  Trocar a leitura:
+        - ligar "endereco.leitura_nova" aos poucos; leitores passam a preferir endereco_v2
+        - pedidos segue gravando os dois campos, então desligar a flag é seguro
+
+Fase 5  Contrair:
         - condições: (a) métrica mostra zero leituras do campo "endereco"
           por consumidores, (b) retenção da fila já expirou desde a fase 2,
           (c) sessões e trabalhos criados antes da fase 2 expiraram
-        - consumidores deixam de ler "endereco"
-        - depois, pedidos deixa de gravar "endereco"
+        - consumidores deixam de ler "endereco"; o reparo é desligado
+          (daqui em diante ele copiaria um "endereco" vencido sobre o valor novo)
+        - depois, pedidos deixa de gravar "endereco"; a leitura não volta mais ao campo antigo
         - por fim, remover "endereco" do contrato e do armazenamento
 ```
 
-Ordem ao avançar: leitores (consumidores) → escritor (produtor). Ordem ao reverter da fase 2: o produtor volta à versão da fase 1 primeiro; consumidores permanecem, porque seguem lendo os dois formatos.
+Ordem ao avançar: leitores (consumidores) → escritor (produtor). Ordem ao reverter: primeiro a leitura volta a preferir `endereco` (flag da fase 4); só depois o produtor volta à versão da fase 1. Consumidores permanecem, porque seguem lendo os dois formatos. Se a fase 2 foi revertida e refeita, backfill e reparo recomeçam do início: as escritas feitas no intervalo deixaram cópias vencidas em registros já percorridos.
 
 Validação antes de produção (ambiente com topologia realista, várias instâncias por serviço):
 

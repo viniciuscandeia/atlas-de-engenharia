@@ -76,7 +76,7 @@ relacionados: [infraestrutura-e-runtime/01-fundamentos-de-infraestrutura-e-runti
 15. **DEVE** embutir o servidor de protocolo na aplicação e expor o serviço por porta configurável. Porque: a aplicação fica autocontida e o roteamento passa a ser da plataforma.
 16. **DEVE** escalar por réplicas de processos divididos por tipo de carga (atendimento síncrono, tarefas em segundo plano, agendadas), não por processo único maior. Porque: um hospedeiro tem teto; processos independentes escalam e falham isoladamente.
 17. **EVITAR** que a aplicação se daemonize, grave arquivo de PID ou gerencie o próprio reinício. Porque: esconde falhas do gerenciador de processos da plataforma.
-18. **DEVE** iniciar pronto para servir em poucos segundos e tratar o sinal de término parando de aceitar trabalho novo, concluindo o em andamento e saindo. Porque: sustenta implantação rolante, escala elástica e realocação.
+18. **DEVE** iniciar pronto para servir em poucos segundos e tratar o sinal de término nesta ordem: parar de buscar tarefas, continuar atendendo requisições enquanto a retirada do roteamento se propaga, parar de aceitar, concluir o em andamento e sair (ver [desligamento gracioso](./11-desligamento-gracioso.md)). Porque: sustenta implantação rolante, escala elástica e realocação.
 19. **DEVE** devolver tarefa em andamento à fila ao encerrar e escrever tarefas de forma reentrante (idempotentes ou transacionais). Porque: morte súbita ocorre sem sinal e a fila precisa reentregar.
 20. **DEVE** projetar para término não controlado (falha de hardware, remoção forçada). Porque: o desligamento gracioso é melhor esforço, não garantia.
 21. **DEVERIA** usar os mesmos tipos e versões de serviço de apoio em todos os ambientes, inclusive no desenvolvimento local. Porque: adaptadores escondem diferenças pequenas que só quebram em produção.
@@ -204,17 +204,24 @@ ao_iniciar():
   abrir_conexoes(BANCO_URL, FILA_URL)
   escutar(PORTA); sinalizar_pronto()
 
-ao_receber_sinal_de_termino():
-  parar_de_aceitar(); aguardar_em_andamento(prazo = 25s)
-  devolver_tarefa_atual_a_fila(); sair(0)
+ao_receber_sinal_de_termino():          # soma dos prazos < prazo de carência da plataforma
+  parar_de_buscar_tarefas()             # worker: na hora
+  marcar_nao_pronto(); aguardar_propagacao(PROPAGACAO)   # web: segue atendendo
+  parar_de_aceitar(); aguardar_em_andamento(prazo = DRENAGEM)
+  devolver_a_fila(tarefas_nao_concluidas); sair(0)       # as concluídas já foram confirmadas
 
 processar_tarefa(t):            # reentrante
-  se ja_processada(t.id) retorne
-  em transacao { aplicar(t); marcar_processada(t.id) }
+  em transacao {
+    se inserir_unico(processadas, t.id):   # a restrição de unicidade decide a corrida
+      aplicar(t)                        # no mesmo banco; se falhar, a marca é desfeita junto
+  }
+  confirmar_a_fila(t)                   # depois do commit, inclusive na repetição (senão ela volta sempre)
 
 # Regra de auditoria: pontuar cada fator como ok / parcial / ausente
 # e priorizar por impacto: 3, 6, 9 -> 5 -> 10 -> 11 -> demais
 ```
+
+Duas entregas simultâneas da mesma tarefa: a segunda inserção espera a primeira transação e depois sai sem repetir o efeito (ou o aplica, se a primeira foi desfeita). Ver [consumidores idempotentes](../mensageria-e-processamento-assincrono/06-consumidores-idempotentes-e-deduplicacao.md) e [concorrência e estado](../concorrencia-e-estado/).
 
 ## Referências
 

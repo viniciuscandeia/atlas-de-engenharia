@@ -251,7 +251,9 @@ função rotear(requisição):
   retornar resposta
 
 função ler_do_catálogo(tenant):
-  se catálogo responde: cache.gravar(tenant, entrada); retornar entrada
+  se catálogo responde:
+      cache.gravar_se_versão_maior_ou_igual(tenant, entrada, entrada.mapping_version)   -- atômico: leitura lenta não repõe o mapa antigo
+      retornar entrada
   último = cache.último_valor(tenant)                     -- degradação
   se último existe e idade(último) < IDADE_MAXIMA: marcar métrica 'stale_served'; retornar último
   retornar nada                                           -- falha fechada

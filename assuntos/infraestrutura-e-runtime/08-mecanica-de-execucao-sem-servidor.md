@@ -134,7 +134,7 @@ O conceito de idempotência e as estratégias de deduplicação estão em [resil
 - **Saída de rede:** em geral livre para a internet pública; acesso a recursos em rede privada exige anexar o ambiente a uma rede virtual, o que pode somar tempo à partida a frio e consumir endereços ou interfaces (ver [27 — Conectividade privada e tráfego de saída](./27-conectividade-privada-e-trafego-de-saida.md)). Ambientes em rede privada sem rota de saída não alcançam serviços públicos.
 - **Entrada de rede:** o ambiente não aceita conexões arbitrárias; recebe requisições pela plataforma (gateway, URL gerenciada, fila). Não há IP fixo de entrada nem conexão persistente iniciada pelo cliente, salvo recursos específicos.
 - **Armazenamento:** disco local efêmero e limitado; sistemas de arquivos de rede compartilhados podem ser montados em alguns modelos, ao custo de latência e conexões; volumes de memória com tamanho definido evitam esgotar a memória em modelos em que o disco é memória.
-- **Segredos e configuração:** lidos na inicialização e mantidos em memória; mudanças só chegam a ambientes novos (ver [13 — Configuração em runtime](./13-configuracao-em-runtime.md)).
+- **Segredos e configuração:** lidos na inicialização e mantidos em memória; sem releitura, mudanças só chegam a ambientes novos (ver [13 — Configuração em runtime](./13-configuracao-em-runtime.md)). Segredo em memória precisa de prazo: reler quando o cache vencer e, uma única vez, ao receber falha de autenticação. A rotação mantém o valor anterior válido até todo ambiente ter relido (ver [gestão de segredos](../seguranca-por-design/10-gestao-de-segredos.md), regra 15).
 
 ### Término, sinais e CPU fora da requisição
 
@@ -176,7 +176,7 @@ Ao descartar o ambiente, a plataforma envia sinal de término e concede janela c
 | Dependência tem teto baixo de conexões | Intermediário de conexões e teto de concorrência | Pool de tamanho 1 por ambiente e fila |
 | Carga com várias requisições por instância é viável e o código é seguro para concorrência | Modelo de concorrência por instância > 1 | Uma por vez e mais instâncias |
 | Trabalho excede a duração máxima | Fatiar, fila de etapas, máquina de estados ou outro modelo ([03](./03-modelos-de-computacao-e-criterios-de-escolha.md)) | Aumentar o limite se a plataforma permite, com ressalvas |
-| Evento é crítico e a perda é inaceitável | Invocação assíncrona com fila de mensagens mortas e idempotência | Invocação síncrona com retentativa no chamador |
+| Evento é crítico e a perda é inaceitável | Gravar primeiro em fila ou fluxo durável do próprio time (retenção e reprocessamento sob seu controle) e consumir dali, com idempotência e destino de falhas monitorado | Invocação assíncrona direta, com destino de falhas, só se for aceitável perder eventos sob estrangulamento prolongado |
 | A resposta ao chamador exige o resultado | Síncrono com prazo curto e retentativa controlada | Assíncrono com notificação de conclusão |
 | A carga útil passa do limite | Enviar referência a objeto externo | Compactar ou fatiar |
 | Precisa de acesso a rede privada | Anexar à rede virtual, medindo o efeito na partida | Expor a dependência por interface pública protegida, se a política permitir |
@@ -240,7 +240,7 @@ Manipulador de eventos de pedido, acionado de forma assíncrona, com banco atrá
 
 ```
 # ESCOPO DE INICIALIZAÇÃO — roda uma vez por ambiente (partida a frio)
-config   = ler_configuracao_e_segredos()          # mantido em memória
+config   = ler_configuracao_e_segredos()          # em memória, com prazo; reler ao vencer
 db       = abrir_cliente(intermediario_de_conexoes, pool_max = 1)
 fila_dlq = cliente_da_fila(config.fila_mortas)
 
@@ -255,10 +255,9 @@ funcao tratar(evento, contexto):
 
     # 3. idempotência: reexecução do mesmo evento não repete o efeito
     transacao:
-        se db.existe("operacao_processada", chave):
-            retornar OK                           # já aplicada; devolver sucesso
-        aplicar_regra_de_negocio(evento, db)
-        db.inserir("operacao_processada", chave)  # na mesma transação do efeito
+        se não db.inserir_unico("operacao_processada", chave):
+            retornar OK                           # já aplicada; a unicidade decide a corrida
+        aplicar_regra_de_negocio(evento, db)      # na mesma transação da marca
 
     # 4. concluir tudo antes de retornar (sem trabalho em segundo plano)
     emitir_metricas_sincrono()

@@ -97,7 +97,7 @@ Reverter código, configuração e flag é problema de **implantação**. Revert
 | A mudança é uma flag ou uma configuração | Desligar a flag ou reaplicar o valor anterior; é a mitigação mais rápida e mais estreita | Reverter artefato |
 | A versão antiga e a nova coexistem e o tráfego pode ser dirigido | Desviar tráfego para a versão anterior (ver [estratégias de implantação](./08-estrategias-de-implantacao.md)) | Reverter artefato |
 | Já existem dados no formato novo e a versão anterior não os lê | Não reverter. Corrigir avançando, ou reverter só se a versão intermediária (que lê os dois formatos) estiver disponível | Reverter normalmente |
-| A correção é pequena, conhecida, testável e o caminho de entrega é rápido | Corrigir avançando, pelo mesmo pipeline, em implantação progressiva | Reverter |
+| A correção é pequena, conhecida, testável e chega à produção antes que a reversão terminaria | Corrigir avançando, pelo mesmo pipeline, em implantação progressiva | Reverter |
 | Reverter reabre uma vulnerabilidade ou reverte um requisito legal | Corrigir avançando; se necessário, mitigar por flag ou por bloqueio de acesso | Reverter |
 | A mudança emitiu efeitos externos irreversíveis | Reverter para parar a emissão e, em paralelo, executar a compensação | Apenas reverter |
 | A causa é desconhecida e nenhuma mudança recente a explica | Outras mitigações (desviar tráfego, reduzir carga, escalar) e investigar | Reverter a última mudança como hipótese barata, se segura |
@@ -217,18 +217,28 @@ rollback de V2 para V0: NÃO é seguro
 => piso: não reverter abaixo de V1 depois da fase 2
 
 # Fase 3 - reescrever dados antigos (processo em segundo plano, idempotente)
-para cada registro com versao_formato == 1:
-    regravar em formato 2
+início: 100% das instâncias em V2
+para cada lote, em um só comando atômico por registro:
+    preco_centavos = centavos(preco_texto), versao_formato = 2   SE versao_formato == 1
+    # condição e conversão usam o valor atual no próprio comando: valor lido antes desfaria escrita mais nova
 condição de término: contagem(versao_formato == 1) == 0 durante a janela de observação
+se V2 for revertida para V1 no meio: V1 volta a gravar formato 1; refazer a fase 3 depois de voltar a V2
 
-# Fase 4 - contrair (V3): remove leitura do formato 1 e a coluna antiga
-irreversível: o único passo sem volta; executado depois de tudo verificado
+# Fase 4a - contrair o código (V3): remove a leitura do formato 1 e não toca em preco_texto
+=> piso: sobe para V2 antes de implantar V3 (V1 voltaria a gravar formato 1, que V3 não lê)
+rollback de V3 para V2: seguro (a coluna antiga continua lá)
+
+# Fase 4b - contrair o esquema: migration separada, depois da janela de rollback de V3
+=> piso: sobe para V3 (V2 ainda consulta preco_texto)
+passo 1: tornar preco_texto inacessível (renomear) e observar; reversível
+passo 2: remover a coluna; é o único passo sem volta
 
 # Pipeline de qualquer fase
 estágio 1: uma unidade (uma instância) com métricas próprias
   gatilho: se taxa_erro(nova) > taxa_erro(controle) + margem  OU  p99(nova) > limite
            OU taxa_erro_absoluta > teto  ->  reverter automático
-  observação: tempo T_min E tráfego >= N_min
+  observação: tempo T_min E tráfego >= N_min E métricas presentes
+  T_max vencido sem isso: não promover, reverter e acionar o plantão   # comparação sem dados nunca dispara o gatilho
 estágio 2..n: ondas por zona, uma zona por vez; observação a cada onda
 alarme agregado da equipe: se disparar -> reverter todas as implantações em curso
                            e bloquear novas até decisão humana

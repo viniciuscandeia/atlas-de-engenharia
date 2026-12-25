@@ -471,7 +471,7 @@ export const livrariaOnLine = {
           { link: 'app-cache', kind: 'hit', note: 'Romance' },
         ],
       },
-      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao'],
+      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao', 'escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas'],
       objetivo: 4,
     },
     {
@@ -492,7 +492,7 @@ export const livrariaOnLine = {
           { link: 'app-cache', kind: 'hit', note: 'nº 3 em Romance' },
         ],
       },
-      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao'],
+      aprofundar: ['escalabilidade-e-performance/10-reducao-de-trabalho-no-caminho-da-requisicao', 'escalabilidade-e-performance/27-estruturas-de-dados-probabilisticas'],
       objetivo: 4,
     },
     {

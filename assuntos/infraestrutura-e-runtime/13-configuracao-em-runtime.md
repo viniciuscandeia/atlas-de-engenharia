@@ -55,7 +55,7 @@ Configuração por cliente ou inquilino é outro eixo (dado de negócio, não de
 7. **DEVE** definir uma ordem de precedência explícita, documentada e única entre as fontes. Ordem recomendada, da menor para a maior prioridade: padrões no código, arquivo, variáveis de ambiente, argumentos de linha de comando, e por último, se existir, serviço central. Porque: sem ordem fixa, a mesma chave resolve de forma diferente conforme o ambiente e o conflito é indiagnosticável.
 8. **DEVE** escolher padrões seguros: o valor padrão deve ser o mais conservador, nunca o que desliga proteção, amplia exposição ou aponta para recurso de produção. Parâmetro cujo padrão seguro não existe (endereço de banco, por exemplo) **DEVE** ser obrigatório e sem padrão. Porque: a maioria das instâncias aceita o padrão; um padrão perigoso vira configuração de produção.
 9. **DEVE** tratar valor ausente de parâmetro obrigatório como erro de partida, e não como vazio ou zero implícito. Porque: ausência silenciosa vira comportamento indefinido.
-10. **DEVE** rejeitar chave desconhecida ou obsoleta (ou ao menos alertar de forma proeminente). Porque: erro de digitação no nome da chave faz o padrão ser usado sem ninguém perceber.
+10. **DEVE** rejeitar chave desconhecida ou obsoleta na validação do pipeline, contra o esquema da versão que vai recebê-la; no processo em execução, alertar de forma proeminente e ignorar a chave. Porque: erro de digitação no nome da chave faz o padrão ser usado sem ninguém perceber; mas, na implantação gradual ou na reversão, a versão antiga recebe chave que só a nova conhece, e rejeitá-la impediria a partida.
 11. **DEVE** converter e tipar na borda: o resto do código recebe um objeto de configuração imutável e tipado, nunca texto cru lido de variáveis em qualquer ponto. Porque: leituras espalhadas impedem validação central e dificultam teste.
 12. **DEVE** manter segredos fora da configuração comum e fora de logs, injetados por canal próprio, e tratá-los como categoria distinta. Porque: sigilo, rotação e auditoria têm requisitos diferentes. Ver [seguranca-por-design](../seguranca-por-design/).
 13. **DEVE** expor a configuração efetiva de cada instância para inspeção (com sensíveis mascarados): no registro da partida, em um ponto de diagnóstico protegido e como identificador de versão em métricas. Porque: "qual configuração está valendo nesta instância" é a primeira pergunta de todo incidente.
@@ -129,7 +129,7 @@ Configuração por cliente ou inquilino é outro eixo (dado de negócio, não de
 - [ ] Nenhum valor de ambiente, endereço de dependência ou credencial no código ou no artefato.
 - [ ] Nenhuma leitura de variável de ambiente ou arquivo fora da camada de configuração.
 - [ ] Nenhum condicional por nome de ambiente.
-- [ ] Chaves desconhecidas e obsoletas são rejeitadas ou alertadas.
+- [ ] Chaves desconhecidas e obsoletas são rejeitadas no pipeline e alertadas no processo.
 - [ ] Valor ausente de parâmetro obrigatório derruba a partida; nenhum zero ou vazio implícito.
 - [ ] Teste automatizado cobre configuração válida, inválida, ausente e conflito entre fontes.
 - [ ] A validação roda na esteira contra a configuração candidata de cada ambiente.
@@ -146,7 +146,7 @@ Configuração por cliente ou inquilino é outro eixo (dado de negócio, não de
 | Constantes de endereço, credencial ou chave no código | Externalizar; credenciais por canal de segredo |
 | Perfis nomeados de ambiente com blocos grandes de configuração duplicada | Parâmetros independentes; só a diferença explícita por ambiente |
 | Aplicação inicia com configuração inválida e falha horas depois em caminho de recuperação | Validação completa na partida, inclusive parâmetros latentes; falha rápida |
-| Chave digitada errada e a aplicação usa o padrão sem avisar | Rejeitar chave desconhecida; registrar origem de cada valor |
+| Chave digitada errada e a aplicação usa o padrão sem avisar | Rejeitar chave desconhecida no pipeline e alertar no processo; registrar origem de cada valor |
 | Mesmo parâmetro com valores diferentes conforme o ambiente, sem ordem de precedência clara | Documentar e fixar a ordem; registrar a fonte vencedora |
 | Padrão perigoso (proteção desligada, apontando para produção) | Padrão conservador, ou parâmetro obrigatório sem padrão |
 | Leitura de variável de ambiente em dezenas de pontos do código | Camada única de configuração tipada e imutável |
@@ -180,12 +180,14 @@ regra: pool_max <= limite_de_conexoes_do_banco ; timeout_ms < timeout_do_balance
 
 # Carga (precedência crescente)
 funcao carregar():
-    efetiva = {}
+    efetiva = {}; erros = []
     para fonte em [padroes_do_esquema, arquivo_montado, variaveis_de_ambiente, argumentos]:
         para (chave, valor) em fonte.ler():
-            se chave nao em esquema: erros.adicionar("chave desconhecida", chave, fonte); continuar
-            efetiva[chave] = (converter(valor, esquema[chave].tipo), origem=fonte.nome)
-    retornar efetiva
+            se chave nao em esquema: alertar("chave desconhecida", chave, fonte); continuar   # versão antiga convivendo com a nova
+            convertido = tentar converter(valor, esquema[chave].tipo)
+            se falhou: erros.adicionar(chave, "tipo inválido", fonte); continuar
+            efetiva[chave] = (convertido, origem=fonte.nome)
+    retornar (efetiva, erros)
 
 funcao validar(efetiva):
     erros = []
@@ -198,8 +200,8 @@ funcao validar(efetiva):
     retornar erros
 
 # Partida: falha rápida, todos os erros de uma vez
-efetiva = carregar()
-erros   = validar(efetiva)
+(efetiva, erros_de_carga) = carregar()
+erros = erros_de_carga + validar(efetiva)
 se erros nao vazio:
     log.erro(erros mascarando segredos); sair(codigo=2)         # não abre porta, não aceita tráfego
 config = congelar(efetiva)                                       # imutável, tipada
@@ -208,9 +210,9 @@ expor_diagnostico("/config_efetiva", config.mascarada())         # protegido, se
 iniciar_servidor(config)
 
 # Recarga a quente (somente parâmetros dinamico=sim)
-ao_mudar(fonte_dinamica, nova):
-    candidata = mesclar(config, nova.somente_dinamicos())
-    erros = validar(candidata)
+ao_mudar(fonte_dinamica, nova):                                  # uma recarga por vez
+    (candidata, erros_de_carga) = mesclar(config, nova)          # chave desconhecida só alerta; tipo inválido ou parâmetro não dinâmico vira erro
+    erros = erros_de_carga + validar(candidata)
     se erros nao vazio:
         log.aviso("recarga rejeitada", erros); metrica.incrementar("config_recarga_falha"); retornar   # mantém a anterior
     config = congelar(candidata)                                 # troca atômica

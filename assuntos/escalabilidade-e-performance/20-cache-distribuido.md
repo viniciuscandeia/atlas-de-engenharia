@@ -79,9 +79,9 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 
 ### Combinar local e remoto sem multiplicar inconsistência
 
-5. **DEVE** definir a defasagem máxima tolerada como orçamento e **somar** as camadas: defasagem local máxima = TTL local + atraso de propagação da invalidação; defasagem total ≤ orçamento. Porque: o TTL local é o único limite garantido quando invalidações se perdem.
+5. **DEVE** definir a defasagem máxima tolerada como orçamento e **somar** as camadas: defasagem local máxima = TTL local + atraso de propagação da invalidação; defasagem total = defasagem do remoto + defasagem local ≤ orçamento. Declarar também a idade máxima de um valor servido em modo degradado. Porque: quando invalidações se perdem, só os TTLs das camadas limitam a defasagem.
 6. **DEVE** tratar invalidação para cópias locais como **melhor esforço** e manter TTL curto como rede de segurança. Porque: a propagação assíncrona pode perder eventos, e uma cópia local sem expiração fica velha indefinidamente. Sistemas que prometem consistência eventual para o cache próximo detectam perda de invalidação e fazem reconciliação periódica; sem isso, só o TTL protege.
-7. **DEVE** garantir leitura do próprio escrito (read-your-writes) apenas para a instância que escreveu, invalidando ou atualizando o cache local na própria escrita. Porque: custa quase nada e remove a anomalia mais visível ao usuário.
+7. **DEVE** garantir leitura do próprio escrito (read-your-writes) apenas para a instância que escreveu, invalidando ou atualizando o cache local na própria escrita, depois de invalidar o remoto. Não cobre a sessão que muda de instância nem leitura já em curso. Porque: custa quase nada e remove a anomalia mais visível ao usuário.
 8. **DEVE** configurar TTL (e, se houver, ociosidade) **na camada local**, e não esperar que expirações ou evicções do remoto invalidem as cópias locais. Porque: expirar no remoto normalmente não gera evento para quem copiou; um item lido com frequência na camada local pode até deixar o original expirar sem ser notificado, por não registrar acessos no remoto.
 9. **EVITAR** cache próximo com escrita frequente no mesmo dado. Porque: o custo de invalidar todas as cópias supera o ganho; invalidar em lote reduz tráfego ao preço de uma janela de defasagem maior.
 10. **DEVERIA** versionar o formato do valor guardado e aceitar ler a versão anterior durante implantações. Porque: instâncias novas e antigas convivem; um valor ilegível para a versão nova que persiste no cache vira falha em massa.
@@ -98,7 +98,7 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 ### Perda de nó, reinício e aquecimento
 
 17. **DEVE** planejar capacidade da origem para o **pior cenário de miss** que a operação aceita (um nó, uma zona ou o cluster inteiro frio), e não só para o hit rate normal. Porque: a perda de nó dispara a carga que o cache escondia.
-18. **DEVERIA** manter um pequeno pool de transbordo (da ordem de 1% dos nós) para absorver as chaves de nós falhos: o cliente, sem resposta do nó dono, consulta o pool; se também der miss, busca na origem e grava lá com **TTL curto**. Porque: converte parte das falhas em hits sem religar o hash e sem propagar chaves quentes para nós saudáveis; o TTL curto dispensa invalidação. Defasagem pequena é o preço.
+18. **DEVERIA** manter um pequeno pool de transbordo (da ordem de 1% dos nós) para absorver as chaves de nós falhos: o cliente, sem resposta do nó dono, consulta o pool; se também der miss, busca na origem e grava lá com **TTL curto**. Porque: converte parte das falhas em hits sem religar o hash e sem propagar chaves quentes para nós saudáveis; o TTL curto dispensa invalidação. Defasagem pequena é o preço. Ao readmitir o nó que caiu com a memória intacta, **esvaziá-lo** antes: ele não recebeu as invalidações do período.
 19. **DEVE** tratar erro ou timeout de leitura como miss, mas **não gravar** o valor recomputado no cache quando a leitura falhou por erro de rede ou de nó. Porque: gravar no nó doente piora a sobrecarga.
 20. **DEVERIA** aquecer nós novos a partir de uma cópia quente (outro cluster ou zona) em vez da origem, protegendo contra corrida de invalidação: a invalidação enviada ao cluster frio carrega uma janela de retenção durante a qual `adicionar-se-ausente` é rejeitado; se a gravação de aquecimento falhar, o dado é recarregado da origem. Desligar o aquecimento quando o hit rate estabiliza. Porque: recupera o cluster em horas em vez de dias, ao custo de inconsistência rara (invalidação atrasada além da janela).
 21. **DEVERIA** substituir nós **um de cada vez** e verificar a substituição antes de religar a topologia, com um modo "somente escrita" para nós que estão sendo aquecidos ou redimensionados. Porque: reduz o número de chaves frias simultâneas.
@@ -110,8 +110,8 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 24. **DEVE** definir um **prazo curto** para cada chamada ao cache, derivado do orçamento de latência (ver [07](./07-orcamento-de-latencia.md)): da ordem de um pequeno múltiplo do p99 observado do cache, e muito menor que o prazo da requisição. Porque: um cache lento é pior que um cache ausente, pois consome o prazo inteiro da requisição antes de cair para a origem.
 25. **DEVE** isolar o cache com **disjuntor** (parar de chamar após falhas consecutivas e testar de tempos em tempos) e com **limite de concorrência próprio** (compartimento). Porque: threads presas no cache esgotam o processo e transformam lentidão do cache em indisponibilidade da aplicação.
 26. **DEVE** proteger a origem na queda para ela: **coalescer** pedidos concorrentes da mesma chave, **limitar a taxa/concorrência** das chamadas à origem e **descartar carga** quando a origem sinalizar contrapressão. Porque: cair para a origem sem proteção transforma falha do cache em falha da origem. Ver [18](./18-stampede-e-modos-de-falha-de-cache.md).
-27. **DEVERIA** usar **TTL suave e TTL duro**: após o suave, o item é servido enquanto uma única requisição o renova; após o duro, só serve se a origem estiver indisponível e a defasagem for tolerável. Porque: mantém serviço durante falha da origem e evita o recálculo simultâneo.
-28. **DEVERIA** ter um cache local pequeno de último recurso para as chaves mais quentes durante a falha do remoto, em vez de ir direto à origem. Porque: a origem fica protegida e a degradação é gradual.
+27. **DEVERIA** usar **TTL suave e TTL duro**: após o suave, o item é servido enquanto uma única requisição o renova; após o duro, só serve se a origem estiver indisponível ou recusar carga, e até uma idade máxima declarada, que é o TTL físico da entrada (se o TTL físico for igual ao duro, a entrada já não existe quando a origem falha). Porque: mantém serviço durante falha da origem e evita o recálculo simultâneo.
+28. **DEVERIA** ter um cache local pequeno de último recurso para as chaves mais quentes durante a falha do remoto: dentro do TTL local serve direto; vencido, a leitura vai à origem **sob limite**, e a cópia vencida só é servida se a origem recusar ou falhar, até a idade máxima declarada. Porque: servir a cópia vencida antes de tentar a origem transforma falha do cache em dado velho sem prazo; ir à origem sem limite a derruba.
 29. **DEVERIA** cachear respostas de erro e de "não existe" com TTL próprio e curto. Porque: evita que cada nova requisição repita a consulta que sabidamente falha.
 30. **DEVE** testar a aplicação com o cache **desligado** em teste de carga realista e registrar o resultado como requisito de capacidade. Porque: só assim o modo de miss deixa de ser descoberto em produção.
 31. **EVITAR** retentativas imediatas e agressivas contra um cache lento. Porque: multiplicam a carga no momento em que ele está mais fraco; no máximo uma tentativa, com prazo curto e jitter.
@@ -155,7 +155,7 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 | Dado pequeno, leitura predominante, defasagem de segundos tolerada, poucas instâncias | Cache local em processo | Cache remoto |
 | Carga na origem cresce com a frota, implantações esvaziam o cache ou há versões divergentes visíveis | Cache remoto compartilhado | Manter local |
 | Poucas chaves respondem por grande parte das leituras e há tolerância a defasagem curta | Cache próximo local de TTL curto na frente do remoto | Sem camada local; replicar o conjunto quente no remoto se um nó saturar |
-| Defasagem inaceitável para o dado (saldo, permissão revogada) | Não usar cache local; invalidar no remoto na escrita, ou não cachear | Aceitar TTL como limite |
+| Defasagem inaceitável para o dado (saldo que decide débito, acesso de alto risco) | Ler da origem; se houver prazo de revogação declarado, só no remoto, com esse TTL e invalidação na escrita ([17](./17-invalidacao-e-consistencia-de-cache.md), regra 29) | Aceitar TTL como limite |
 | Poucos nós independentes, equipe pequena, sem necessidade de migração online | Particionamento no cliente | Fatias fixas no servidor com redirecionamento |
 | Muitos clientes e conexões, necessidade de política central (pools, lotes, fallback) | Proxy de roteamento | Biblioteca no cliente |
 | Origem pode reconstruir o dado em tempo aceitável e perda de nó é tolerável | Sem réplicas; pool de transbordo para chaves de nós falhos | Réplicas assíncronas por fatia |
@@ -169,7 +169,7 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 | Tolerar perda de região sem recomputar | Replicação assíncrona de itens caros, só metadados na fila | Reaquecer na região de destino |
 | Cache lento ou fora | Prazo curto, disjuntor, compartimento, coalescência, limite na origem, TTL suave/duro | Nunca cair para a origem sem proteção |
 
-> Nota (posição minoritária): parte dos autores recomenda **redistribuir as chaves do nó caído entre os nós vivos** (religar o hash) como o comportamento padrão, por ser simples e manter o hit rate. A posição dominante em escala grande é a de não fazê-lo quando a carga por chave é muito assimétrica, pois a chave quente que migra pode derrubar o nó herdeiro; ali se prefere o pool de transbordo ou a réplica. Em frotas pequenas e de carga uniforme, religar costuma ser aceitável.
+> Nota (posição minoritária): parte dos autores recomenda **redistribuir as chaves do nó caído entre os nós vivos** (religar o hash) como o comportamento padrão, por ser simples e manter o hit rate. A posição dominante em escala grande é a de não fazê-lo quando a carga por chave é muito assimétrica, pois a chave quente que migra pode derrubar o nó herdeiro; ali se prefere o pool de transbordo ou a réplica. Em frotas pequenas e de carga uniforme, religar costuma ser aceitável, com TTL curto no desvio. É a mesma condição da regra 9 de [14](./14-hash-consistente-e-distribuicao-de-chaves.md).
 
 > Nota (posição minoritária): lições de uma análise de centenas de clusters apontam que a política de evicção mais simples (FIFO) se iguala à LRU na maioria dos casos com cache de tamanho razoável, e que remover itens expirados deve ter prioridade sobre evicção. Ver [19](./19-politicas-de-evicao-e-dimensionamento-de-cache.md).
 
@@ -198,7 +198,9 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 
 - [ ] Existe teste de carga com o cache desligado e com um nó frio, e o resultado cabe na capacidade da origem.
 - [ ] O timeout do cache é muito menor que o da requisição e há limite de concorrência separado.
-- [ ] Erros de leitura não gravam valor no cache.
+- [ ] Erros de leitura não gravam valor no cache, e o preenchimento após miss é condicional (ficha ou versão).
+- [ ] Valor servido em modo degradado tem idade máxima e a resposta sai marcada.
+- [ ] Falha ao apagar no remoto é registrada e repetida, e não impede a invalidação local nem a difusão.
 - [ ] Nenhum lote nem item ultrapassa os limites; não há leituras sequenciais de chaves que poderiam ir em lote paralelo.
 - [ ] O TTL local limita a defasagem mesmo se a invalidação se perder.
 - [ ] Nenhum uso novo entrou num pool compartilhado sem avaliar churn, custo de miss e tamanho.
@@ -239,39 +241,45 @@ Com o tempo, um cache que "só acelera" vira requisito: o serviço passa a opera
 # Leitura com cache local próximo + remoto, prazo curto, proteção da origem
 
 constantes:
-  TTL_LOCAL        = 5 s            # teto de defasagem da camada local
+  TTL_LOCAL        = 5 s            # acrescenta até 5 s à idade em operação normal
   TTL_SUAVE        = 60 s           # após isso, renovar em segundo plano
-  TTL_DURO         = 600 s          # após isso, só serve se a origem estiver fora
+  TTL_DURO         = 600 s          # após isso, só serve se a origem falhar ou recusar
+  IDADE_MAXIMA     = 1200 s         # teto absoluto, contado da leitura na origem; TTL físico nas duas camadas
   PRAZO_CACHE      = 5 ms           # ~ múltiplo pequeno do p99 do cache
   MAX_CHAVES_LOTE  = 24
+  LIMITE_ORIGEM    = capacidade_da_origem_sem_cache / instancias_maximas   # semáforo por instância
 
 funcao ler(chave):
-    item = local.obter(chave)
-    se item e item.idade < TTL_LOCAL: retorne item.valor
+    item = local.obter(chave)                                      # devolve também vencido, até IDADE_MAXIMA
+    se item e item.tempo_na_copia < TTL_LOCAL: retorne item.valor
 
-    resultado = cache_remoto.obter(chave, prazo = PRAZO_CACHE)     # via disjuntor + compartimento
-    se resultado.ok e resultado.tem_valor:
-        se resultado.idade < TTL_SUAVE:
-            local.gravar(chave, resultado.valor, TTL_LOCAL)
-            retorne resultado.valor
-        renovar_em_segundo_plano_uma_vez(chave)                    # coalescido por chave
-        local.gravar(chave, resultado.valor, TTL_LOCAL)
-        retorne resultado.valor                                    # serve o item "velho" mas dentro do duro
+    # ACERTO(valor, lido_em) | FALTA(ficha) | FALHA (timeout, erro, disjuntor aberto)
+    r = cache_remoto.obter(chave, prazo = PRAZO_CACHE)             # via disjuntor + compartimento
+    se r é ACERTO e idade(r) < TTL_DURO:
+        local.gravar(chave, r.valor, r.lido_em)
+        se idade(r) >= TTL_SUAVE: renovar_em_segundo_plano_uma_vez(chave)   # pedir_ficha + carregar, coalescido
+        retorne r.valor                                            # acima do suave, serve o "velho" dentro do duro
 
-    cache_falhou = (nao resultado.ok)                              # timeout, erro, disjuntor aberto
-    se cache_falhou:
-        item_ultimo_recurso = local.obter_mesmo_expirado(chave)
-        se item_ultimo_recurso: retorne item_ultimo_recurso.valor  # degradação gradual
+    # chega à origem com proteção; vale também com o cache remoto fora do ar
+    ficha = r é FALTA ? r.ficha : (r é ACERTO ? cache_remoto.pedir_ficha(chave) : nulo)
+    tentar:
+        retorne coalescer(chave, funcao(): carregar(chave, ficha))
+    falha Sobrecarga ou ErroDaOrigem:                              # só aqui serve além do duro
+        velho = mais_recente(r se ACERTO, item)                    # por lido_em
+        se velho e idade(velho) <= IDADE_MAXIMA: retorne marcar_degradado(velho.valor)
+        relance
 
-    # chega à origem com proteção
-    retorne coalescer(chave, funcao():
-        se origem.concorrencia_atual > LIMITE: lance Sobrecarga    # descarta carga
+funcao carregar(chave, ficha):
+    se nao LIMITE_ORIGEM.tentar_adquirir(): lance Sobrecarga       # descarta carga
+    tentar:
+        lido_em = agora()                                          # antes da leitura
         valor = origem.buscar(chave, prazo = PRAZO_ORIGEM)
-        local.gravar(chave, valor, TTL_LOCAL)
-        se nao cache_falhou:                                       # não gravar no nó doente
-            cache_remoto.gravar(chave, valor, TTL_DURO com jitter)
-        retorne valor
-    )
+    finalmente: LIMITE_ORIGEM.liberar()
+    local.gravar(chave, valor, lido_em)
+    se ficha != nulo:                                              # sem ficha (cache fora): não gravar no nó doente
+        # preenchimento condicional: rejeitado se a chave foi invalidada desde a ficha (ver 17, regra 5)
+        cache_remoto.gravar_com_ficha(chave, valor, ficha, lido_em, ttl_fisico = IDADE_MAXIMA com jitter para menos)
+    retorne valor
 
 # Lote: quebra por nó dono, paralelo, com janela de requisições em voo
 funcao ler_lote(chaves):
@@ -282,10 +290,24 @@ funcao ler_lote(chaves):
 
 # Escrita: invalida (não atualiza) e propaga invalidação em lote
 funcao escrever(chave, valor):
-    origem.gravar(chave, valor)
-    cache_remoto.apagar(chave)             # idempotente
-    local.apagar(chave); publicar_invalidacao(chave)   # melhor esforço; TTL_LOCAL é a rede de segurança
+    origem.gravar(chave, valor)                        # se falhar, propaga: nada a invalidar
+    tentar: cache_remoto.apagar(chave, prazo = PRAZO_CACHE)   # idempotente; anula as fichas da chave
+    falha:  registrar; reenfileirar_invalidacao(chave) # a escrita já está confirmada: não falha por isso
+    # sempre executa, mesmo com o remoto fora; depois do remoto, para a cópia local não ser reposta com o antigo
+    local.apagar(chave); coalescer.esquecer(chave)     # leitura seguinte não se junta a uma carga anterior à escrita
+    publicar_invalidacao(chave)                        # melhor esforço; TTL_LOCAL é a rede de segurança
 ```
+
+Tetos de defasagem deste desenho, para declarar junto do código:
+
+| Situação | Teto |
+|---|---|
+| Invalidação entregue | Atraso da invalidação + `TTL_LOCAL` |
+| Remoto fora, origem saudável | `TTL_LOCAL`: a leitura vai à origem, a até `instâncias × LIMITE_ORIGEM` buscas simultâneas; o excedente recebe valor velho ou erro |
+| Remoto volta com valor cujo apagar falhou | Até a invalidação reenfileirada, ou `TTL_DURO` + `TTL_LOCAL` se ela se perder |
+| Origem falha ou recusa | `IDADE_MAXIMA`, com resposta marcada como degradada; depois, erro |
+
+O exemplo não garante que toda instância veja a escrita de outra logo em seguida, nem que uma leitura já em curso na mesma instância não reponha a cópia antiga por até `TTL_LOCAL`. Quem precisa ver a própria escrita sem exceção usa versão mínima por sessão ([17](./17-invalidacao-e-consistencia-de-cache.md)).
 
 ## Referências
 

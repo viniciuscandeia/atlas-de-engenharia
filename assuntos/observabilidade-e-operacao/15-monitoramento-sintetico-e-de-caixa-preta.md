@@ -39,12 +39,12 @@ relacionados: [observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento,
 5. **DEVE** validar conteúdo e estado, não só código de status, nas jornadas críticas (texto esperado, campo na resposta, efeito observável no estado final). Porque: resposta de sucesso pode carregar conteúdo errado e só teste ponta a ponta detecta.
 6. **DEVE** escolher as jornadas sintéticas pelo valor de negócio e pela falha silenciosa possível: poucas, críticas e estáveis (autenticação, caminho de receita, operação central de leitura e de escrita, fluxo de recuperação de conta). Porque: cada jornada tem custo de manutenção e de falso alarme, e a cobertura total é inviável em serviço complexo.
 7. **DEVE** definir a frequência pelo objetivo de disponibilidade e pelo tempo de detecção exigido, não pelo mínimo técnico. Porque: para meta de 99,9% por ano, sondar mais de uma ou duas vezes por minuto é excessivo; intervalo maior que o orçamento de detecção atrasa o alerta e menor só gera custo, carga e ruído.
-8. **DEVE** identificar de forma inequívoca todo tráfego e dado sintético: conta de teste dedicada, marca no identificador (prefixo ou sufixo reservado), cabeçalho ou atributo de contexto propagado a todos os serviços a jusante, e marca nos registros persistidos. Porque: sem identificação, o tráfego sintético contamina análises, faturamento e métricas de negócio, e não dá para filtrá-lo depois.
-9. **DEVE** excluir o tráfego sintético das métricas de negócio, de produto, de faturamento e de relatórios (e dos SLIs de usuário real, quando existirem separados), mantendo-o em métricas técnicas próprias, rotuladas como sintéticas. Porque: contagem de conversões, receita e usuários ativos inflada ou distorcida leva a decisões erradas.
+8. **DEVE** identificar de forma inequívoca todo tráfego e dado sintético: conta de teste dedicada, marca no identificador (prefixo ou sufixo reservado), atributo de contexto propagado a todos os serviços a jusante e marca nos registros persistidos. A marca **DEVE** nascer na borda, da identidade autenticada da conta sintética (lista fechada, credencial própria): a borda remove qualquer marca vinda de fora e a reinjeta só para essas contas, e os serviços a jusante confiam nela apenas dentro do perímetro (regras 24 e 28 de [propagação de contexto](./07-propagacao-de-contexto-e-correlacao-de-sinais.md)). Supressão de cobrança ou de outro efeito de negócio confere a conta autenticada, não a marca. Porque: sem identificação, o tráfego sintético contamina análises, faturamento e métricas de negócio; e marca aceita do cliente deixa qualquer um sair do faturamento e do monitoramento.
+9. **DEVE** excluir o tráfego sintético das métricas de negócio, de produto, de faturamento e de relatórios (e dos SLIs de tráfego real, salvo soma declarada, ver regra 9 de [SLI](./11-indicadores-de-nivel-de-servico.md)), mantendo-o em métricas técnicas próprias, rotuladas como sintéticas. Porque: contagem de conversões, receita e usuários ativos inflada ou distorcida leva a decisões erradas.
 10. **DEVE** garantir que a jornada sintética não produza efeito colateral externo real: sem cobrança real, envio real de mensagens a terceiros, emissão de documentos fiscais, reserva de estoque escasso ou acionamento de integração paga. Use modo de teste do parceiro, destino simulado ou reversão (compensação) ao final. Porque: sondas rodam continuamente e multiplicam qualquer efeito.
 11. **DEVE** garantir que a sonda limpe o próprio estado ou use contas e dados que não se acumulam sem limite (reinício do estado da conta no início da execução, ou remoção programada). Porque: milhares de execuções por dia enchem tabelas, filas e caixas de entrada.
 12. **DEVE** conceder à conta sintética o menor privilégio possível, isolada de dados reais de clientes, com credenciais rotacionadas e guardadas em cofre de segredos. Porque: é uma identidade permanente em produção e alvo atraente.
-13. **DEVE** verificar a validade e a expiração de certificados, a resolução e propagação de DNS e a expiração de domínio, e alertar com antecedência (dias, não minutos). Porque: são falhas previsíveis que a caixa-branca raramente enxerga e que derrubam o serviço por completo.
+13. **DEVE** verificar a validade e a expiração de certificados, a resolução e propagação de DNS e a expiração de domínio, e alertar com antecedência proporcional à validade (ver [certificados](../infraestrutura-e-runtime/20-tls-e-gestao-de-certificados.md)). Porque: são falhas previsíveis que a caixa-branca raramente enxerga e que derrubam o serviço por completo.
 14. **DEVE** distinguir o alerta por falha de sonda (página, se a jornada for crítica e a falha confirmada) do alerta por expiração futura (ticket ou notificação não urgente). Porque: urgência diferente exige canal diferente; veja [princípios de alertas](./13-principios-de-alertas.md).
 15. **DEVERIA** sondar dependências externas das quais o serviço depende criticamente (provedor de identidade, gateway de pagamento, API de terceiros) com uma sonda própria e separada, para distinguir "o nosso serviço caiu" de "o fornecedor caiu". Porque: acelera o diagnóstico e embasa a decisão de comunicar ou ativar contingência. Detalhes de instrumentação de dependências em [observabilidade de dependências](./16-observabilidade-de-dependencias-e-processamento-assincrono.md).
 16. **DEVERIA** em sistemas de baixo tráfego gerar atividade sintética regular para obter sinal estatístico e reutilizar a lógica de alerta e as metas existentes. Porque: com poucas requisições reais, uma única falha vira taxa de erro alta e dispara alerta sem significado, e a ausência de tráfego esconde a falha.
@@ -87,7 +87,7 @@ relacionados: [observabilidade-e-operacao/05-selecao-de-sinais-de-monitoramento,
 - [ ] Jornadas sintéticas escolhidas por valor de negócio e risco de falha silenciosa, em número pequeno.
 - [ ] Pontos de observação independentes da infraestrutura do serviço, no mínimo três, e regra de consenso definida.
 - [ ] Frequência derivada da meta de disponibilidade e do tempo de detecção, com custo e carga estimados.
-- [ ] Identificação do tráfego sintético definida (conta, identificador marcado, atributo propagado, marca persistida) e honrada por todos os serviços da cadeia.
+- [ ] Identificação do tráfego sintético definida (conta em lista fechada, identificador marcado, marca aplicada pela borda, marca persistida) e honrada por todos os serviços da cadeia; marca enviada por cliente comum é removida, com teste.
 - [ ] Exclusão do tráfego sintético de métricas de negócio, produto, faturamento e relatórios definida e testada.
 - [ ] Efeitos colaterais externos mapeados e neutralizados (modo de teste, destino simulado, compensação).
 - [ ] Estratégia de limpeza de estado e teto de crescimento de dados definidos.
@@ -140,8 +140,16 @@ journey "criar-pedido":
   interval: 60s
   vantage_points: [A, B, C]           # redes e provedores independentes
   account: "synthetic+<run_id>@reserved-test-domain"   # identificador marcado, conta isolada
-  headers: { x-synthetic: "true", x-synthetic-run: run_id }  # propagado a jusante
+  # nenhum cabeçalho marca o tráfego: a borda ignora marca vinda de fora
   timeouts: { step: 5s, total: 20s }
+
+# borda, em toda requisição
+function edge(req):
+  remove_synthetic_mark(req)                                          # venha de quem vier
+  identity = authenticate(req)
+  if identity.account in SYNTHETIC_ACCOUNTS:                          # lista fechada, credencial própria
+    set_internal_mark(req, synthetic=true, run=identity.run_id)       # propagada só no perímetro
+# is_synthetic do pedido é gravado a partir da conta dona, não da marca
 
 # lógica da execução
 function run_journey(point):
@@ -158,27 +166,38 @@ function run_journey(point):
     record_metric("synthetic_journey_success", 0, labels={journey, point, step=f.step})
     attach_evidence(f.step, f.response_snippet, f.timings, trace_id)
   finally:
-    cancel_order_if_created()                                         # compensação, sem efeito externo
+    record_heartbeat("prober", point)                                 # primeiro: prova que a sonda rodou
     record_metric("synthetic_journey_duration", now() - start, labels={journey, point})
-    record_heartbeat("prober", point)                                 # prova que a sonda rodou
+    try: cancel_order_if_created()                                    # compensação, sem efeito externo
+    catch: record_metric("synthetic_residue_total", +1)               # a varredura recolhe
+
+# varredura periódica: remove pedidos e contas do prefixo reservado com mais de 1 h
+# (cobre cancelamento que falhou e sonda morta no meio)
 
 # alerta por consenso (pseudorregra)
 alert "jornada-criar-pedido-indisponivel":
-  condition: count(points where success == 0 for last 3m) >= 2 of 3
+  condition: count(points with result in last 3m where all results failed) >= 2
   severity: page                                                      # falha confirmada em jornada crítica
+alert "cobertura-externa-perdida":
+  condition: count(points in vantage_points with heartbeat in last 5m) < 2   # nenhum batimento conta 0
+  severity: page                                                      # consenso impossível: cego por fora
+  context: resultado do ponto que restou, se houver
 alert "sonda-parada":
   condition: no heartbeat from point P for 5m
   severity: ticket                                                    # falha da sonda, não do serviço
-alert "certificado-expira":
-  condition: days_until_cert_expiry < 21
+alert "certificado-expira":                                           # fração = restante / validade total
+  condition: fraction_left < 1/6 or no reading for 1 day              # a renovação já deveria ter ocorrido
   severity: ticket
+alert "certificado-expirando":
+  condition: fraction_left < 1/12                                     # inclui já expirado
+  severity: page
 
 # regra no consumo de dados de negócio
 function business_orders():
   return SELECT * FROM orders WHERE is_synthetic = false               # exclusão explícita
 ```
 
-Efeitos: falha de um único ponto não dispara página; falha da sonda gera ticket separado; pedidos sintéticos são cancelados por compensação e nunca entram na contagem de negócio.
+Efeitos: falha de um único ponto não dispara página; falha de uma sonda gera ticket separado e a perda de duas gera página; pedidos sintéticos são cancelados por compensação e nunca entram na contagem de negócio.
 
 ## Referências
 

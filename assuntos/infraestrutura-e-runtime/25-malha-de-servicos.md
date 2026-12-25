@@ -16,7 +16,7 @@ Dois planos:
 - **Plano de dados**: os proxies que efetivamente recebem, inspecionam e encaminham cada requisição ou conexão. Estão no caminho crítico de toda chamada. Aplicam roteamento, balanceamento, criptografia mútua, autorização local, limites, retentativas e emitem telemetria.
 - **Plano de controle**: serviços que **não** tocam o tráfego. Mantêm o modelo de serviços (descoberta), traduzem política e regras de roteamento de alto nível em configuração de proxy e a distribuem, e atuam como autoridade certificadora que emite e rotaciona certificados de identidade de carga de trabalho. Ele é um configurador, não um intermediário.
 
-Consequência central: o plano de dados deve continuar funcionando com a última configuração conhecida quando o plano de controle estiver indisponível. A indisponibilidade do plano de controle impede mudanças, emissão de novos certificados e registro de novas instâncias, mas não deve derrubar o tráfego em curso.
+Consequência central: o plano de dados deve continuar funcionando com a última configuração conhecida quando o plano de controle estiver indisponível. A indisponibilidade do plano de controle impede mudanças, emissão de novos certificados e registro de novas instâncias, mas não deve derrubar de imediato o tráfego em curso. Com criptografia mútua exigida, essa tolerância tem prazo: dura no máximo a validade restante dos certificados já emitidos e vale só para instâncias existentes, porque instância nova não recebe certificado.
 
 ### Origem do problema
 
@@ -76,9 +76,9 @@ Estender a malha por vários agrupamentos de orquestração, regiões ou nuvens 
 
 1. **DEVE** justificar a malha por problema concreto e mensurável (exigência de criptografia e identidade entre todas as cargas, política de comunicação por identidade, telemetria uniforme faltante, frota poliglota, gestão de tráfego sem mexer no código), antes de adotá-la. Porque: a malha troca complexidade da aplicação por complexidade de plataforma; sem problema que a pague, é só custo.
 2. **DEVE** tratar o plano de dados como parte do caminho crítico de todo pedido, dimensionar seu orçamento de latência e recursos e medi-los em carga realista antes de generalizar. Porque: cada chamada atravessa pelo menos dois proxies (origem e destino) no modelo acoplado, e o custo cresce com o número de instâncias.
-3. **DEVE** garantir que o plano de dados continue operando com a última configuração quando o plano de controle estiver fora, e testar isso (derrubar o plano de controle em ambiente de teste e verificar o tráfego). Porque: dependência síncrona do plano de controle por chamada transformaria um configurador em ponto único de falha.
+3. **DEVE** garantir que o plano de dados continue operando com a última configuração quando o plano de controle estiver fora, e testar isso em ambiente de teste, por tempo maior que o intervalo de rotação dos certificados e criando uma instância nova durante a queda. Registrar por quanto tempo a malha aguenta: a menor validade restante da frota. Porque: dependência síncrona do plano de controle por chamada transformaria um configurador em ponto único de falha.
 4. **DEVE** operar o plano de controle em alta disponibilidade (múltiplas réplicas, espalhadas por nós e zonas) e tratar o componente que injeta proxies nas cargas como crítico para agendamento. Porque: se a injeção falha com política de rejeição, nenhuma carga nova sobe; se a política for permissiva, cargas sobem sem proxy e sem proteção.
-5. **DEVE** planejar a validade e a rotação de certificados de identidade e a raiz de confiança (quem a guarda, como roda, alerta de expiração). Porque: expiração de certificado intermediário ou raiz derruba a comunicação criptografada de toda a malha de uma vez.
+5. **DEVE** planejar a validade e a rotação de certificados de identidade e a raiz de confiança (quem a guarda, como roda, alerta pelo menor tempo restante da frota). Renovar cedo o bastante para que a validade restante cubra o tempo de recuperar o plano de controle. Porque: expiração de certificado intermediário ou raiz derruba a comunicação criptografada de toda a malha de uma vez.
 6. **DEVE** adotar de forma incremental: instalar sem efeito, incluir cargas por escopo (um grupo de cargas por vez), começar em modo permissivo (aceita texto puro e criptografado), observar, e só então exigir criptografia e aplicar política restritiva. Porque: ativar tudo e de uma vez produz quebras de difícil diagnóstico.
 7. **DEVE** limitar o escopo de configuração enviada a cada proxy às dependências que ele realmente usa. Porque: por padrão cada proxy recebe configuração de todos os serviços da malha, e memória do proxy e carga do plano de controle crescem com esse volume.
 8. **DEVE** atualizar o plano de controle por versões paralelas (nova revisão ao lado da antiga), migrar cargas por escopo, validar e só então remover a antiga, com rollback ensaiado. Porque: atualização no lugar não oferece volta segura; proxies já injetados só mudam quando a carga é reciclada, então a malha convive com várias versões de proxy.
@@ -87,7 +87,7 @@ Estender a malha por vários agrupamentos de orquestração, regiões ou nuvens 
 11. **DEVERIA** começar pelas funções de menor risco e maior retorno (telemetria L4/L7 e criptografia mútua) e adiar roteamento sofisticado e injeção de falhas. Porque: cada função ativada amplia superfície de erro de configuração.
 12. **DEVERIA** versionar toda configuração da malha como código, revisar por pedido de mudança e validar antes da aplicação (verificação estática e simulação). Porque: erro de roteamento ou de política afeta a comunicação de todos os serviços que o regra alcança. Ver [Infraestrutura como código](./15-infraestrutura-como-codigo.md).
 13. **DEVERIA** preferir o modelo em camadas (L4 por nó, L7 só onde precisa) quando a necessidade dominante for criptografia e identidade, e o modelo acoplado quando houver necessidade L7 ampla e isolamento forte por carga. Porque: o custo de L7 em todo lugar é raramente necessário.
-14. **DEVERIA** exportar métricas do próprio plano de dados e de controle (latência de propagação de configuração, rejeições de configuração, erros de certificado, versões de proxy em uso) e alarmar sobre elas. Porque: a malha falha de modos próprios que a aplicação não vê.
+14. **DEVERIA** exportar métricas do próprio plano de dados e de controle (latência de propagação de configuração, rejeições de configuração, erros de certificado, menor validade restante entre os certificados em uso, versões de proxy em uso) e alarmar sobre elas. Porque: a malha falha de modos próprios que a aplicação não vê.
 15. **EVITAR** colocar lógica de negócio, transformação de payload complexa ou extensão pesada no proxy. Porque: acopla regra de negócio ao ciclo de vida da infraestrutura e consome CPU do caminho crítico.
 16. **EVITAR** malha em ambiente sem automação de implantação e atualização em massa de proxies. Porque: operar centenas ou milhares de proxies à mão é inviável; o retorno cai muito fora de plataformas de orquestração.
 17. **EVITAR** tratar a malha como substituta de segmentação de rede, de gateway de API ou de resiliência na aplicação. Porque: ela é uma camada complementar; ver [Segmentação de rede](./26-segmentacao-de-rede.md).
@@ -174,7 +174,7 @@ Pseudocódigo de uma adoção incremental com decisão por métrica, em dois pla
 # Plano de controle (configurador): mantém o modelo de serviços e distribui configuração
 controlPlane:
   replicas: 3, espalhadas por >= 3 nós e >= 2 zonas
-  ca: raiz offline; intermediária com validade 1 ano; certificado de carga com validade 24 h, rotação automática
+  ca: raiz offline; intermediária com validade 1 ano; certificado de carga com validade 24 h, rotação automática a cada 12 h
   injecao: ao agendar carga marcada, adiciona proxy à carga
            falha do injetor => agendamento rejeita (injetor em HA)
   versoes: revisao "r1" ativa; "r2" instalada ao lado; cargas escolhem pela marca do escopo
@@ -188,8 +188,10 @@ proxy.aoReceberChamadaDeSaida(chamada):
   registrarMetricas(origem, destino, status, latencia)
   devolver resposta
 
-# se o plano de controle cair: proxies seguem com a última tabela e certificados válidos
-# (mudanças e novos certificados ficam suspensos até o retorno)
+# se o plano de controle cair: proxies seguem com a última tabela enquanto o certificado valer
+# renovando a cada 12 h, a primeira instância expira de 12 a 24 h depois da queda
+# instância nova não recebe certificado e não entra na malha; endereço de destino fica desatualizado
+# teste: queda de mais de 12 h com criação de instância; alarme: menor validade restante < 12 h
 
 # Adoção por etapas
 etapa 0: instalar plano de controle; nenhuma carga incluída

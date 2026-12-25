@@ -184,9 +184,10 @@ ip_cliente := lista[indice] se indice >= 0 senão endereço_remoto_da_conexão
 
 # Alinhamento de tempos (de fora para dentro, tudo em segundos)
 cliente.total        = 60
-borda.total          = 55    ; borda.ociosidade_frontal = 120
-interno.total        = 50    ; interno.ociosidade_traseira = 30
-aplicação.keepalive  = 65    # > ociosidade_traseira de quem a chama
+cliente.ociosidade_pool = 60                                   # < borda.ociosidade_frontal
+borda.total          = 55    ; borda.ociosidade_frontal = 120  ; borda.ociosidade_traseira = 30
+interno.total        = 50    ; interno.ociosidade_frontal = 65 ; interno.ociosidade_traseira = 30
+aplicação.keepalive  = 65    # em cada salto: ociosidade de quem recebe > de quem abre
 aplicação.chamada_dependente = 45
 
 # Rota de fluxo contínuo

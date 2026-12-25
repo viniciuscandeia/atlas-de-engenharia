@@ -55,7 +55,7 @@ Cada elemento é hasheado; os primeiros b bits escolhem um registrador entre m =
 
 - Erro padrão relativo ≈ 1,04/√m. Com m = 16384 registradores (6 bits cada, ~12 KB), cerca de 0,8%, independente da cardinalidade (de dezenas a bilhões).
 - Cada bit de precisão a mais dobra m e reduz o erro por √2. Quadruplicar a memória divide o erro por 2.
-- Fusão: máximo registrador a registrador, que dá exatamente o sketch da união. É idempotente e comutativa, então reaplicar ou fundir em qualquer ordem é seguro.
+- Fusão: máximo registrador a registrador, que dá exatamente o sketch da união. É idempotente e comutativa, então reaplicar ou fundir em qualquer ordem é seguro (o OR do filtro de Bloom também). Fusão por soma ou por amostra (count-min, quantis, reservatório) não tem essa propriedade e exige deduplicar as partes.
 - Faixa pequena: com poucos elementos o estimador bruto é enviesado; implementações sérias usam contagem linear quando há registradores zerados, correção empírica de viés e representação esparsa que vira densa com o crescimento.
 - Hash de 64 bits elimina a correção de faixa grande necessária com 32 bits.
 - Não responde "o elemento x está no conjunto?" e não remove. Interseção por inclusão-exclusão (|A|+|B|−|A∪B|) amplifica o erro relativo e é imprecisa quando a interseção é pequena frente às uniões.
@@ -67,7 +67,7 @@ Matriz de d linhas por w colunas de contadores, uma função de hash por linha. 
 - Dimensões: w = ⌈e/ε⌉, d = ⌈ln(1/δ)⌉. Garantia: estimativa ≥ contagem real, e estimativa ≤ real + ε·N com probabilidade 1 − δ, onde N é o total de eventos (soma de pesos) já inseridos.
 - Viés: sempre para cima (colisões só somam). O erro é aditivo e proporcional a N, não à contagem do item: itens raros têm erro relativo enorme, itens frequentes têm erro relativo pequeno. Por isso serve para itens pesados e é ruim para cauda longa.
 - Atualização conservadora: só incrementar os contadores que estão no mínimo atual; reduz o erro na prática, mantém a garantia de nunca subestimar e a fusibilidade, mas perde a linearidade (a fusão deixa de ser exatamente a do fluxo concatenado).
-- Fusão: soma elementar de duas matrizes de mesmas dimensões e hashes. Sketch linear permite também subtração para janelas deslizantes por buckets.
+- Fusão: soma elementar de duas matrizes de mesmas dimensões e hashes. Soma **não** é idempotente: fundir duas vezes a mesma parte dobra as contagens. Sketch linear permite também subtração para janelas deslizantes por buckets.
 - Itens mais frequentes (heavy hitters): o sketch sozinho não lista itens, só responde por chave. Mantenha, ao lado dele, uma estrutura pequena com os K candidatos (heap mínimo ou mapa limitado); a cada evento, estime a contagem do item e o promova se ultrapassar o menor candidato. Existem algoritmos dedicados de itens frequentes (contadores com substituição) com garantias de erro e fusão próprias, que listam candidatos sem estrutura auxiliar.
 
 ### Sketches de quantis
@@ -89,9 +89,9 @@ Resumem a distribuição de um fluxo de valores e respondem a qualquer percentil
 
 1. **DEVE** definir por escrito, antes de escolher a estrutura, o erro aceitável e o lado do erro (falso positivo, superestimativa, erro relativo ou de posto) e quem consome a resposta. Porque: sem esse contrato, o sketch vira fonte de números que ninguém sabe interpretar; e há decisões (cobrança, segurança, conformidade) em que nenhuma aproximação serve.
 2. **DEVE** usar estrutura exata quando a resposta alimenta cobrança, autorização, contabilidade ou obrigação legal, e quando o conjunto cabe em memória a custo razoável. Porque: a economia do sketch não compensa um erro irreversível, e o exato pequeno é mais simples.
-3. **DEVE** tratar a resposta positiva de um filtro de pertinência como "talvez" e confirmar na fonte de verdade quando o custo do falso positivo importar. Porque: o filtro só garante a resposta negativa.
+3. **DEVE** tratar a resposta positiva de um filtro de pertinência como "talvez" e confirmar na fonte de verdade quando o custo do falso positivo importar. A resposta negativa só é definitiva se toda chave gravada na fonte já estiver no filtro consultado: inserir no filtro **antes** de confirmar a gravação; filtro local só para conjunto imutável ou distribuído junto com o dado; filtro vazio ou em carga responde "talvez". Porque: o filtro só garante a resposta negativa, e só sobre o que recebeu.
 4. **DEVE** dimensionar o filtro de Bloom pela taxa de falso positivo p e pelo número máximo esperado de itens n, usando m = −n·ln(p)/(ln 2)² e k = log2(1/p). Porque: subdimensionar por n faz o filtro saturar e a taxa real disparar.
-5. **DEVE** definir a política de crescimento ou reconstrução do filtro quando n real se aproxima do n projetado (reconstruir de uma fonte, rotacionar gerações ou usar filtro escalável em camadas). Porque: filtro padrão não cresce; passado o ponto de projeto, p sobe sem alarme.
+5. **DEVE** definir a política de crescimento ou reconstrução do filtro quando n real se aproxima do n projetado (reconstruir de uma fonte, rotacionar gerações ou usar filtro escalável em camadas). Durante a reconstrução, inserir as chaves novas nos dois filtros e só então trocar. Porque: filtro padrão não cresce; passado o ponto de projeto, p sobe sem alarme.
 6. **DEVE** fundir sketches para agregar entre nós, partições e janelas, nunca somar contagens de únicos nem fazer média de percentis. Porque: únicos não são aditivos e percentis não são lineares; ambos produzem resultado errado sem aparentar erro.
 7. **DEVE** garantir configuração idêntica (parâmetros de tamanho, função e semente de hash, versão do formato) em todos os sketches a fundir, e gravar esses metadados no cabeçalho da serialização. Porque: fundir sketches incompatíveis produz lixo silencioso.
 8. **DEVE** usar função de hash de qualidade, com saída larga (64 bits ou mais para contagem de únicos) e semente fixa e versionada. Porque: hash ruim ou curto enviesa estimativas e invalida a garantia de erro.
@@ -119,6 +119,7 @@ Resumem a distribuição de um fluxo de valores e respondem a qualquer percentil
 | Precisa de únicos por dia e por semana ou por dimensão arbitrária | Um sketch por (dimensão, dia) e fundir na consulta | Não some contagens exatas diárias |
 | Quer a frequência de cada chave | Count-min sketch com ε·N bem menor que o limiar de interesse | Contador exato por chave se o número de chaves é pequeno |
 | Quer a lista dos K itens mais frequentes | Algoritmo de itens frequentes, ou count-min com heap de candidatos | Contagem exata em lote offline |
+| Placar com ordem exata (premiação, desempate visível) | Estrutura ordenada exata por pontuação | Sketch com candidatos se a cardinalidade inviabilizar a exata e o erro perto do corte for aceitável |
 | Quer limitar taxa por chave de cardinalidade enorme | Count-min com janela e limiar conservador (aceitar leve superestimativa) | Contador exato por chave em armazenamento rápido se a cardinalidade permite |
 | Quer percentis de métrica em fluxo, entre nós | Sketch de quantis fusível (KLL) ou histograma fusível | Nunca média de percentis |
 | O foco é cauda extrema (p99,9 e acima) | t-digest ou sketch de erro relativo | KLL se prioriza garantia uniforme em posto |
@@ -196,9 +197,13 @@ ao_receber(evento):
     kll[b][evento.rota].update(evento.latencia_ms)   -- com teto de rotas por bucket
 
 -- Fechamento do bucket: serializar com cabeçalho e enviar ao agregador
-enviar(bucket, {tipo, versao, parametros, semente, bytes})
+enviar({no, bucket, tipo, versao, parametros, semente, bytes})   -- pode ser reenviado
 
--- Agregador: rejeita configuração diferente, funde
+-- Agregador: guarda uma parte por (nó, bucket); reenvio substitui, não soma; funde só na consulta
+ao_receber_parte(p):  partes[(p.no, p.bucket, p.tipo)] = p
+-- nó que reinicia no meio do bucket abre parte nova, com identificador de execução em `no`
+
+-- Fusão: rejeita configuração diferente
 funde(lista):
     exigir todos(s.parametros == lista[0].parametros e s.semente == lista[0].semente)
     HLL:  registrador[i] = max(a[i], b[i])
@@ -214,14 +219,17 @@ exibir "únicos: 1,20 M ± 0,8%"
 
 -- Filtro na frente do armazenamento
 ler(chave):
-    se nao bloom.contem(chave): retornar AUSENTE        -- definitivo
-    retornar armazenamento.ler(chave)                    -- "talvez": confirma na fonte
+    se bloom.pronto e nao bloom.contem(chave): retornar AUSENTE   -- definitivo: toda chave gravada já entrou
+    retornar armazenamento.ler(chave)                    -- "talvez", ou filtro em carga: confirma na fonte
+gravar(chave, valor):
+    bloom.inserir(chave); se reconstruindo: bloom_novo.inserir(chave)   -- antes da fonte
+    armazenamento.gravar(chave, valor)
 monitorar: fracao_bits_ligados(bloom) < 0,5; se >= 0,5, reconstruir com n maior
 
 -- Lixo evitado: p99 = media(p99_por_no); unicos_semana = soma(unicos_dia)
 ```
 
-Ao reiniciar um bucket, descarta-se o sketch antigo após a fusão no agregador. Janelas móveis usam a fusão dos buckets vigentes. Para o count-min, subtrair o bucket mais antigo só vale se as atualizações forem lineares (sem atualização conservadora).
+O nó só descarta o sketch de um bucket fechado depois da confirmação do agregador. Janelas móveis usam a fusão dos buckets vigentes. Para o count-min, subtrair o bucket mais antigo só vale se as atualizações forem lineares (sem atualização conservadora).
 
 ## Referências
 
@@ -233,7 +241,8 @@ Ao reiniciar um bucket, descarta-se o sketch antigo após a fusão no agregador.
 - Cormode, Karnin, Liberty, Thaler, Veselý, *Relative Error Streaming Quantiles* — https://arxiv.org/abs/2004.01668 — embasa: sketch de erro multiplicativo em posto para caudas, fusível e sem conhecer o tamanho do fluxo; contraste com erro aditivo do KLL.
 - Cormode & Muthukrishnan, *An Improved Data Stream Summary: The Count-Min Sketch* (2005), conforme descrito em https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch — embasa: dimensões w e d, garantia, viés para cima, linearidade e atualização conservadora (o artigo original não foi aberto; as fórmulas foram verificadas no resumo da enciclopédia).
 - Heule, Nunkesser, Hall, *HyperLogLog in Practice* (2013) — https://arxiv.org/pdf/1302.4254 — (aberto, mas o conteúdo veio como PDF binário ilegível; regras de hash de 64 bits, correção de viés e representação esparsa confirmadas em https://en.wikipedia.org/wiki/HyperLogLog) — embasa: melhorias do HyperLogLog++.
-- Flajolet et al., *HyperLogLog* (2007) e Bloom, *Space/Time Trade-offs in Hash Coding with Allowable Errors* (1970) — não abertos (acesso negado ou indisponível); fórmulas confirmadas em https://en.wikipedia.org/wiki/HyperLogLog e https://en.wikipedia.org/wiki/Bloom_filter.
+- Bloom, *Space/Time Trade-offs in Hash Coding with Allowable Errors* (1970) — não aberto (acesso negado ou indisponível); fórmulas confirmadas em https://en.wikipedia.org/wiki/HyperLogLog e https://en.wikipedia.org/wiki/Bloom_filter.
+- Philippe Flajolet, Éric Fusy, Olivier Gandouet, Frédéric Meunier, *HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm*, AofA 2007 — https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf — embasa: estimativa de cardinalidade em passagem única com memória fixa, erro padrão relativo de cerca de 1,04/√m, exemplo de cardinalidades acima de 10^9 com precisão típica de 2% em 1,5 kB, paralelização.
 
 **Blogs**
 - Google Cloud, *Using HLL to speed up count distinct on massive datasets* — https://cloud.google.com/blog/products/data-analytics/using-hll-speed-count-distinct-massive-datasets — embasa: contagens exatas de únicos não somam entre janelas; fusão de sketches para janelas móveis; tamanho constante dos sketches.
@@ -242,6 +251,7 @@ Ao reiniciar um bucket, descarta-se o sketch antigo após a fusão no agregador.
 - Apache DataSketches, KLL Sketch — https://datasketches.apache.org/docs/KLL/KLLSketch.html — embasa: parâmetro K como controle de acurácia e tamanho, erro de posto, operação de fusão.
 - Apache DataSketches, KLL vs t-digest — https://datasketches.apache.org/docs/QuantilesStudies/KllSketchVsTDigest.html — embasa: erro em posto (e não em valor) para ambos, diferença de garantias formais.
 - Apache DataSketches, Frequent Items — https://datasketches.apache.org/docs/Frequency/FrequencySketches.html — embasa: algoritmos de itens frequentes com atualização ponderada.
+- Redis, documentação de estruturas probabilísticas — https://redis.io/docs/latest/develop/data-types/probabilistic/ (página-índice) e subpáginas https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/, https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/, https://redis.io/docs/latest/develop/data-types/probabilistic/count-min-sketch/, https://redis.io/docs/latest/develop/data-types/probabilistic/top-k/ — embasa (guia de implementação; segunda fonte, não independente dos papers): ausência de falso negativo no filtro de Bloom, taxa de falsos positivos crescente acima da capacidade, ~9,6 bits por item a 1%; HyperLogLog em até 12 kB com erro padrão de 0,81% e união por mesclagem; sketch de frequência superestima por colisões, limiar de ruído e mesclagem; top-K com sketch e heap de K itens, dispensando conjunto ordenado separado quando K é pequeno.
 - Wikipedia, Bloom filter — https://en.wikipedia.org/wiki/Bloom_filter — embasa: fórmulas de taxa de falso positivo, k ótimo e tamanho, filtros contador, cuckoo e xor, união e interseção, saturação.
 - Wikipedia, HyperLogLog — https://en.wikipedia.org/wiki/HyperLogLog — embasa: erro 1,04/√m, fusão por máximo, correções de faixa, melhorias da versão ++.
 - Wikipedia, Count–min sketch — https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch — embasa: w = ⌈e/ε⌉, d = ⌈ln 1/δ⌉, viés, linearidade, atualização conservadora.

@@ -68,7 +68,7 @@ relacionados: [banco-de-dados/04-chaves-e-integridade-referencial, banco-de-dado
 23. **DEVE** entregar a migration de **expansão** (aditiva, retrocompatível) antes do código que a usa, e a de **contração** (destrutiva) só depois que nenhum cliente, job, relatório ou consumidor externo usa a estrutura velha. Porque: cada passo deve ser compatível com a versão de código imediatamente anterior e posterior (nunca mais de duas versões coexistem).
 24. **DEVERIA** comparar, em produção, o resultado lido da estrutura velha com o da nova e alertar em qualquer divergência antes de trocar as leituras. Porque: bugs de dual write só aparecem com tráfego real.
 25. **DEVERIA** tornar a estrutura velha ruidosa (falhar ou logar) antes de apagá-la. Porque: revela chamadores esquecidos enquanto ainda é reversível.
-26. **DEVE** iniciar o backfill só depois que todas as instâncias estiverem em dual write; se a ordem for inversa, rerodá-lo do início (checkpoint zerado) depois disso. Porque: linhas gravadas por instância sem dual write, atrás do ponto já percorrido, ficam sem a estrutura nova.
+26. **DEVE** iniciar o backfill só depois que todas as instâncias estiverem em dual write; se a ordem for inversa, rerodá-lo do início (checkpoint zerado) depois disso. Porque: linhas gravadas por instância sem dual write, atrás do ponto já percorrido, ficam sem a estrutura nova. O backfill não basta: linha que uma instância preencheu nas duas formas e outra, ainda sem dual write, alterou depois só na velha fica preenchida e vencida. Por isso, depois do backfill, **DEVE** rodar um **reparo** que regrava toda linha em que a forma nova difere da calculada a partir da velha, até zero divergências, e só então mover a leitura (ver [migrations coordenadas com a implantação](../entrega-continua/11-migrations-sem-downtime-coordenadas-com-a-implantacao.md)).
 27. **DEVE** expor estrutura antiga por visão ou trigger de compatibilidade durante o período de transição quando há consumidores que não controlamos, e removê-la com data. Porque: a transição sem prazo vira dívida permanente.
 
 ### Tabela sombra (online schema change externo)
@@ -248,7 +248,12 @@ loop:
     enquanto atraso_replica > 1s ou carga > limite: dormir()   -- throttle
     dormir(pausa_entre_lotes)
 
--- Verificação: contar linhas com primeiro_nome IS NULL = 0 e amostrar divergência
+-- Reparo (mesmos lotes por faixa de id): linha que instância sem dual write alterou depois de preenchida
+--   UPDATE cliente SET primeiro_nome = parte1(nome_completo), sobrenome = parte2(nome_completo)
+--    WHERE id na faixa AND nome_completo IS NOT NULL
+--      AND (primeiro_nome, sobrenome) IS DISTINCT FROM (parte1(nome_completo), parte2(nome_completo))
+--   desligar antes do Deploy C: dali em diante copiaria nome_completo vencido sobre o valor novo
+-- Verificação: linhas com primeiro_nome IS NULL = 0 e linhas divergentes (condição do reparo) = 0
 
 -- Migration 0102 (constraint em duas fases, sem varredura sob lock forte)
 ALTER TABLE cliente ADD CONSTRAINT nn_primeiro CHECK (primeiro_nome IS NOT NULL) NOT VALID

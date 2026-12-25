@@ -181,16 +181,22 @@ function somar_ruim(caminho):
 
 # Melhor: fluxo, buffer fixo, só os campos necessários
 function somar(fonte, limite_chaves):
-    buffer = novo_buffer(64 KiB)                 # alocado uma vez, posse exclusiva
-    totais = tabela_endereco_aberto(capacidade = limite_chaves)
-    enquanto fonte.ler(buffer) > 0:              # a leitura bloqueia: contrapressão natural
-        para registro em varrer(buffer):         # varredura sem criar objetos
+    buffer = novo_buffer(64 KiB)                 # alocado uma vez, posse exclusiva; > maior registro aceito
+    totais = tabela_endereco_aberto(capacidade = limite_chaves / FATOR_DE_CARGA)   # ex.: 0,7; sobra posição livre
+    resto = 0                                    # bytes do registro cortado na leitura anterior
+    repetir:
+        lidos = fonte.ler(buffer, a_partir_de = resto)     # a leitura bloqueia: contrapressão natural
+        fim   = lidos == 0
+        # varre registros terminados em "\n"; no fim da fonte, aceita o último sem terminador
+        para registro em varrer_completos(buffer[0 .. resto + lidos], ultimo = fim):   # sem criar objetos
             chave = registro.campo_visao(0)      # visão sobre o buffer, sem copiar
             valor = registro.campo_numero(2)     # converte direto do buffer
+            se nao totais.contem(chave) e totais.tamanho == limite_chaves:
+                falhar("cardinalidade acima do teto")   # teto explícito, antes de inserir; não OOM
             totais.somar(chave, valor)           # copia a chave só na 1ª inserção
-            se totais.tamanho > limite_chaves:
-                falhar("cardinalidade acima do teto")   # teto explícito, não OOM
-    retornar totais
+        se fim: retornar totais
+        resto = mover_para_o_inicio(buffer, bytes_apos_o_ultimo_registro_completo)
+        se resto == tamanho(buffer): falhar("registro maior que o buffer")
 
 # Medição antes de aceitar a mudança
 metrica_primaria = "pico de memória e CPU por GiB processado"

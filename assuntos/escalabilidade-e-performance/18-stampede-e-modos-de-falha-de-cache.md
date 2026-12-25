@@ -140,7 +140,8 @@ agora - delta * beta * ln(aleatorio_em_(0,1]) >= instante_de_expiracao
 - [ ] Alertas cobrem queda abrupta da taxa de acerto e salto de chamadas à origem?
 - [ ] A defesa contra chaves inexistentes (validação, cache negativo, filtro) está presente nos endpoints abertos?
 - [ ] A estratégia de retry tem recuo exponencial com variação aleatória e orçamento?
-- [ ] O aquecimento, quando existe, é limitado em taxa e tem critério de parada?
+- [ ] O aquecimento, quando existe, é limitado em taxa, tem critério de parada mensurável sem tráfego (cobertura) e recebe invalidações desde antes da primeira gravação?
+- [ ] Quem não obtém o lease espera ou falha rápido, em vez de ir à origem sem ele?
 - [ ] Não existe caminho em que todo o fallback do cache vá direto à origem sem limite?
 
 ## Antipadrões
@@ -156,7 +157,7 @@ agora - delta * beta * ln(aleatorio_em_(0,1]) >= instante_de_expiracao
 | Consultas repetidas por chaves que nunca existem | Cache negativo, validação, filtro de existência |
 | Um nó do cache em saturação enquanto os demais ociosos | Chave quente: cache local, réplicas, divisão de chave; checar item grande |
 | Após falha de um nó, os vizinhos também caem | Pool de reserva em vez de remapear; tratar chave quente antes |
-| Aquecimento do cache que derruba a origem | Limitar taxa, aquecer em ordem de popularidade, parar quando o acerto estabilizar |
+| Aquecimento do cache que derruba a origem | Limitar taxa, aquecer em ordem de popularidade, parar ao cobrir a parcela alvo das leituras |
 | Trava de recomputação que "trava" a chave após queda do detentor | TTL de trava curto, token do dono, servir obsoleto a quem espera |
 | Todos os clientes tentam de novo ao mesmo tempo após timeout | Recuo exponencial com variação aleatória e orçamento de retries |
 | Teste de carga passa, produção cai na primeira partida a frio | Testar com cache vazio e distribuição de chaves de cauda pesada |
@@ -173,70 +174,96 @@ const TTL_BASE        = 600 s
 const JITTER_MAX      = 60 s
 const GRACE_OBSOLETO  = 300 s        # quanto tempo pode-se servir obsoleto após o vencimento lógico
 const TTL_NEGATIVO    = 30 s
-const MAX_ESPERA_LEASE = 200 ms
+const TIMEOUT_ORIGEM  = 5 s          # >= p99 de delta das chaves cobertas
+const TTL_LEASE       = 10 s         # > TIMEOUT_ORIGEM: o lease não vence com o detentor saudável
 
 estrutura Entrada { valor, delta, expira_em, negativo }   # delta = duração da última recomputação
 
 função ler(chave):
     se não chave_valida(chave): retornar erro_entrada_invalida       # barra penetração barata
 
-    e = cache.obter(chave)                                           # falha do cache => e = nulo (com disjuntor)
+    r = cache.obter(chave)                                           # ENCONTRADO(e) | VAZIO | FALHA (ou disjuntor aberto)
+    e = r é ENCONTRADO ? r.e : nulo
 
     se e != nulo e não deve_renovar(e):
-        retornar e.negativo ? NAO_EXISTE : e.valor
+        retornar conteudo(e)
 
     # há que renovar, ou não há valor
     se e != nulo e dentro_da_graca(e):
-        disparar_renovacao_assincrona(chave)                         # no máximo uma por processo (voo único)
-        retornar e.negativo ? NAO_EXISTE : e.valor                   # serve obsoleto, não bloqueia
+        disparar_renovacao_assincrona(chave)                         # recomputar_unico em segundo plano, um por processo
+        retornar conteudo(e)                                         # serve obsoleto, não bloqueia
 
-    retornar recomputar_unico(chave, e)
+    # sem valor, ou valor além da graça: este nunca é servido
+    retornar recomputar_unico(chave, visto = e != nulo ? e.expira_em : 0, cache_fora = r é FALHA)
+
+função conteudo(e): retornar e.negativo ? NAO_EXISTE : e.valor
 
 função deve_renovar(e):
     # expiração antecipada probabilística (exponencial)
     retornar agora() - e.delta * BETA * ln(aleatorio_aberto_0_1()) >= e.expira_em
 
-função recomputar_unico(chave, antigo):
+função recomputar_unico(chave, visto, cache_fora):
     # coalescência em voo único: um por chave por processo; os demais aguardam e recebem o mesmo resultado
     retornar voo_unico.executar(chave, () => {
-        token = cache.pegar_lease(chave)                             # lease global: um por chave por intervalo
-        se token == nulo:                                            # outro processo detém o lease
-            esperar_ate(MAX_ESPERA_LEASE) pelo valor novo
-            se valor_novo apareceu: retornar valor_novo
-            se antigo != nulo: retornar antigo.valor                 # obsoleto em vez de falhar
-            # sem valor algum: recomputa mesmo assim, mas sob o limite de concorrência abaixo
+        token = nulo
+        se não cache_fora:                                           # cache fora: não há lease nem valor a esperar
+            limite = min(prazo_restante(), TTL_LEASE)
+            repetir:
+                r = cache.pegar_lease(chave, visto)                  # CONCEDIDO(token) | OCUPADO | RENOVADO(e) | FALHA
+                se r é CONCEDIDO: token = r.token; sair do laço      # inclusive quando o detentor anterior morreu
+                se r é RENOVADO:  retornar conteudo(r.e)             # outro processo já gravou valor fresco
+                se r é FALHA:     sair do laço
+                se tempo_esperado() >= limite: retornar erro_ocupado # não recomputa sem token: seria a manada
+                esperar(recuo com jitter)
 
         inicio = agora()
-        resultado = origem.buscar(chave) sob limite_de_concorrencia e timeout curto
+        resultado = origem.buscar(chave) sob limite_de_concorrencia_da_instancia e TIMEOUT_ORIGEM
         se resultado é erro_da_origem:
-            se antigo != nulo e antigo ainda dentro da graça rígida: retornar antigo.valor
-            retornar erro
+            se token != nulo: cache.devolver_lease(chave, token)     # outro tenta sem esperar o vencimento
+            retornar erro                                            # dentro da graça, ler() já serviu o obsoleto
         delta = agora() - inicio
 
-        se resultado == NAO_EXISTE:
-            cache.gravar(chave, Entrada{negativo=verdadeiro, delta, expira_em=agora()+TTL_NEGATIVO}, com token)
-            retornar NAO_EXISTE
-
-        ttl = TTL_BASE + aleatorio(0, JITTER_MAX)
-        cache.gravar(chave, Entrada{valor=resultado, delta, expira_em=agora()+ttl}, ttl_fisico=ttl+GRACE_OBSOLETO, com token)
-        retornar resultado
+        # O lease só evita trabalho repetido; o que protege o dado é a gravação ser condicional:
+        # rejeitada se o token venceu ou se a chave foi invalidada desde a concessão (ver 17, regra 5).
+        se token != nulo:                                            # sem token, não grava
+            se resultado == NAO_EXISTE:
+                cache.gravar_se_token(chave, Entrada{negativo=verdadeiro, delta, expira_em=inicio+TTL_NEGATIVO},
+                                      token, ttl_fisico=TTL_NEGATIVO)
+            senão:
+                ttl = TTL_BASE + aleatorio(0, JITTER_MAX)
+                cache.gravar_se_token(chave, Entrada{valor=resultado, delta, expira_em=inicio+ttl},
+                                      token, ttl_fisico=ttl+GRACE_OBSOLETO)
+        retornar resultado                                           # vale mesmo se a gravação foi rejeitada
     })
 
+# pegar_lease é atômico: RENOVADO se a entrada presente vence depois de `visto` (o vencimento da entrada que
+# motivou a renovação); senão, CONCEDIDO se não há lease vigente. Assim a renovação antecipada também passa por aqui.
 # Liberação de trava ou lease: sempre comparando o token do dono, nunca remoção incondicional.
+# Com o cache fora, a origem recebe até uma busca por chave por processo, contida pelo limite da instância:
+# dimensionar limite_por_instancia * instancias <= capacidade da origem sem cache.
 ```
 
 Aquecimento seguro antes de expor tráfego:
 
 ```
-função aquecer(cache_novo, fonte_quente, chaves_por_popularidade, taxa_maxima, limite_origem):
+função aquecer(cache_novo, fonte_quente, chaves_por_popularidade, taxa_maxima, limite_origem, cobertura_alvo):
+    # RETENCAO: por quanto tempo uma chave apagada recusa inserções; maior que o atraso das invalidações
+    assinar_invalidacoes(cache_novo, retencao = RETENCAO)             # ANTES da primeira gravação
     para cada chave em chaves_por_popularidade:
         esperar para respeitar taxa_maxima
         se carga_da_origem() > limite_origem: pausar com recuo
-        valor = fonte_quente.obter(chave) ou origem.buscar(chave)     # prefira uma réplica quente à origem
-        cache_novo.gravar(chave, valor, ttl_com_jitter)
-        se taxa_de_acerto_amostrada(cache_novo) >= alvo: parar
+        lido_em = agora()
+        item = fonte_quente.obter(chave)                              # prefira uma réplica quente à origem
+        ttl  = item existe ? item.ttl_restante : ttl_com_jitter       # não rejuvenescer o dado copiado
+        valor = item existe ? item.valor : origem.buscar(chave)
+        se agora() - lido_em < RETENCAO:                              # leitura lenta demais: descartar
+            cache_novo.gravar_se_ausente(chave, valor, ttl)           # recusada se apagada há menos de RETENCAO
+        se parcela_das_leituras(chaves já percorridas) >= cobertura_alvo: parar   # ex.: 80% das leituras medidas
+    # sem tráfego não existe taxa de acerto: ela só passa a valer aqui, ou com tráfego-sombra
     liberar_trafego_em_degraus(5%, 25%, 50%, 100%) com taxa_de_acerto e carga_da_origem como critérios de avanço
 ```
+
+O aquecimento é probabilístico: uma invalidação que chegue à fonte quente depois de `RETENCAO` ainda deixa valor antigo no cache novo, com o TTL restante como teto. Com versão por valor, troque a retenção pela gravação condicional por versão.
 
 Dimensionamento de checagem: `carga_origem_sem_cache = taxa_total_de_leitura * custo_por_leitura_na_origem`. Se esse valor exceder a capacidade da origem, o cache é de capacidade; a decisão de projeto é replicar o cache, aquecer antes de expor, limitar admissão ou ampliar a origem, e não ignorar o risco.
 

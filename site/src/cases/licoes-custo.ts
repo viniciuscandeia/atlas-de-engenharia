@@ -788,7 +788,7 @@ export const escalarSozinho = {
       title: 'O sinal, o teto e a descida',
       body: [
         'O número que a regra vigia importa. A CPU média por instância sobe com a carga e cai quando entra outra instância: a regra vê o efeito do que fez. O tempo de resposta, não: ele sobe também quando o banco fica lento, e mais instâncias só pioram.',
-        'A regra precisa de um piso e de um teto. O piso, 2, é a folga do dia comum. O teto vem do banco, pela conta das conexões do módulo 11: 24 instâncias × 40 = 960 conexões, e as 40 que sobram ficam para os outros programas que falam com o banco. Chegar ao teto é alerta para uma pessoa olhar.',
+        'A regra precisa de um piso e de um teto. O piso, 2, é a folga do dia comum. O teto vem do banco, pela conta das conexões do módulo 11: 24 instâncias × 40 = 960 conexões, e as 40 que sobram ficam para os outros programas que falam com o banco. Isso é o que cabe; quantas consultas ao mesmo tempo rendem depende dos núcleos do banco, e um teste de carga diz se o teto precisa ser menor. Chegar ao teto é alerta para uma pessoa olhar.',
         'E a descida é devagar: a regra sobe em segundos, mas só desce depois de 15 min estável, e cada instância sai do balanceador antes de desligar, como no desligamento gracioso do módulo 6. Descer rápido demais faz a regra subir e descer sem parar.',
       ],
       conceitos: [

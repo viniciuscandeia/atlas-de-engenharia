@@ -121,7 +121,7 @@ Regra de bolso: cachear o menor pedaço **reutilizado por muitas requisições**
 | Latência de rede ao cache remoto pesa na cauda, ou o remoto é frágil | Dois níveis: L1 pequeno e curto + L2 remoto | Só remoto, com limite de tempo agressivo e queda para a origem |
 | Resultado de consulta com muitos parâmetros e invalidação difícil | Cachear entidades e recompor; ou resultado com TTL curto e aceite de obsolescência | Resultado com TTL longo só se o dado quase não muda |
 | Resposta idêntica para muitos clientes e passível de cache HTTP/borda | Resposta completa em cache HTTP/borda ([21-cache-http](./21-cache-http.md), [22-cdn](./22-cdn.md)) | Fragmentos ou entidades no cache de aplicação |
-| Dado pessoal, de autorização ou financeiro | Não cachear em cache compartilhado, ou incluir contexto na chave com validade curta e cifragem | Ler sempre da origem |
+| Dado pessoal, de autorização ou financeiro | Contexto na chave, cifragem, validade igual ao prazo de revogação declarado e invalidação por evento; operação de alto risco lê a origem ([17](./17-invalidacao-e-consistencia-de-cache.md), regra 29) | Não cachear |
 | Função pura, cara e repetida | Memoização em processo com limite | Cache remoto se o resultado deve ser compartilhado |
 
 > Nota (posição minoritária): parte da literatura, e o texto do fornecedor do cache em memória que recomenda a combinação, apresenta write-through + carga sob demanda + TTL como "a estratégia certa" para cargas gerais. A posição dominante em operações de grande escala é cache-aside com invalidação na escrita, porque funciona sobre um armazenamento chave-valor simples, dispensa o cache de conhecer o modelo de dados e perde o cache sem perder a correção. Write-through ganha onde o cache em linha já existe e a leitura imediata após a escrita é requisito.
@@ -146,6 +146,7 @@ Regra de bolso: cachear o menor pedaço **reutilizado por muitas requisições**
 
 **Ao revisar**
 
+- [ ] O preenchimento é condicional (ficha ou versão), não uma gravação cega após o miss.
 - [ ] Escrita grava a origem antes de invalidar o cache e trata a falha da invalidação (retentativa ou TTL curto).
 - [ ] Toda entrada tem TTL; nenhuma memoização é ilimitada.
 - [ ] Não há dupla escrita sem tratamento do erro da segunda.
@@ -188,37 +189,42 @@ const TTL_NEGATIVO   = 30s      // chave inexistente
 
 funcao ler_cliente(id):
     chave = "cliente:v3:" + id                 // v3 = versão do formato do valor
-    entrada = cache.obter(chave)               // {valor, gravado_em} ou NULO
+    r = cache.obter(chave)                     // ACERTO(entrada) | FALTA(ficha) | FALHA do cache
 
-    se entrada != NULO:
-        se entrada.ausente:                    // marcador de cache negativo
+    se r é ACERTO:
+        se r.entrada.ausente:                  // marcador de cache negativo
             retorne NULO
-        se agora() - entrada.gravado_em < TTL_BRANDO:
-            retorne entrada.valor              // acerto fresco
-        // acerto velho: tenta renovar, tolera falha da origem
+        se agora() - r.entrada.lido_em < TTL_BRANDO:
+            retorne r.entrada.valor            // acerto fresco
+        // acerto velho: um só renova, os demais seguem com o antigo; tolera falha da origem
+        ficha = cache.pedir_ficha(chave)       // NULO se outro já renova
+        se ficha == NULO: retorne r.entrada.valor
         tente:
-            retorne carregar_e_gravar(chave, id)
+            retorne carregar_e_gravar(chave, id, ficha)
         capture ErroOrigem:
-            retorne entrada.valor              // serve o antigo até o limite duro
+            retorne r.entrada.valor            // serve o antigo até o limite duro
 
-    // miss
-    retorne carregar_e_gravar(chave, id)       // coalescer cargas concorrentes aqui
+    // miss, ou cache fora (sem ficha: não grava). Coalescer e limitar a concorrência na origem aqui
+    retorne carregar_e_gravar(chave, id, r é FALTA ? r.ficha : NULO)
 
-funcao carregar_e_gravar(chave, id):
+funcao carregar_e_gravar(chave, id, ficha):
+    lido_em = agora()                          // antes da leitura: carga lenta não rejuvenesce o dado
     valor = origem.buscar_cliente(id)          // pode lançar ErroOrigem
-    se valor == NULO:
-        cache.gravar(chave, {ausente: verdadeiro}, validade = TTL_NEGATIVO)
-        retorne NULO
-    cache.gravar(chave, {valor: valor, gravado_em: agora()}, validade = TTL_POSITIVO)
+    se ficha != NULO:                          // preenchimento condicional: ver 17, regra 5
+        // o cache rejeita se a chave foi invalidada depois de emitida a ficha; falha ao gravar é ignorada
+        se valor == NULO: cache.gravar_com_ficha(chave, {ausente: verdadeiro}, ficha, validade = TTL_NEGATIVO)
+        senao: cache.gravar_com_ficha(chave, {valor: valor, lido_em: lido_em}, ficha, validade = TTL_POSITIVO)
     retorne valor
 
 funcao atualizar_cliente(id, dados):
     origem.atualizar_cliente(id, dados)        // 1) origem primeiro
     tente:
-        cache.apagar("cliente:v3:" + id)       // 2) invalida depois (idempotente)
+        cache.apagar("cliente:v3:" + id)       // 2) invalida depois (idempotente) e anula as fichas da chave
     capture ErroCache:
         registrar_e_reenfileirar_invalidacao(id)   // TTL limita o dano se a retentativa falhar
 ```
+
+A ficha garante que uma carga iniciada antes da invalidação não sobrescreve o estado novo. Não garante leitura do valor novo entre as etapas 1 e 2, nem cobre invalidação perdida (teto: `TTL_POSITIVO`) ou carga feita de réplica atrasada, que exige versão ([17](./17-invalidacao-e-consistencia-de-cache.md)).
 
 Variante em linha (write-through com carregador), onde a aplicação só fala com o cache:
 
@@ -250,13 +256,16 @@ Cache em dois níveis (leitura):
 funcao ler(chave):
     v = L1.obter(chave)                        // em processo, validade curta (ex.: 5s)
     se v != NULO: retorne v
-    v = L2.obter(chave)                        // remoto, validade longa (ex.: 300s)
-    se v == NULO:
-        v = origem.buscar(chave)
-        L2.gravar(chave, v, validade = 300s)
-    L1.gravar(chave, v, validade = 5s)
+    r = L2.obter(chave)                        // remoto, validade longa (ex.: 300s)
+    se r é ACERTO: v = r.valor
+    senao:
+        v = origem.buscar(chave)               // sob limite de concorrência
+        se r é FALTA: L2.gravar_com_ficha(chave, v, r.ficha, validade = 300s)   // ver 17, regra 5
+    L1.gravar(chave, v, validade = 5s)         // sem ficha: pode repor valor antigo por até 5s
     retorne v
 ```
+
+Obsolescência máxima: a do L2 mais 5 s. Se 5 s for demais, difunda a invalidação e use marcador de preenchimento no L1.
 
 ## Referências
 

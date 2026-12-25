@@ -222,8 +222,12 @@ para alt em {A, B}:
 diff = IC_diferenca(resultados[A], resultados[B], nivel=0.95)   # t de Student se n < 30
 razao = IC_razao(resultados[B], resultados[A], nivel=0.95)
 
-se 0 em diff:   "sem diferença detectável"
-senao:          reportar(razao, diff, limitacoes, ambiente, dados_brutos)
+reducao = 1 - razao                      # intervalo; o critério é o registrado antes, não "difere de zero"
+se limite_inferior(reducao) >= 0.05:  "adotar B"
+senao se 0 em diff:                   "sem diferença detectável"
+senao se limite_superior(reducao) < 0.05:  "diferença menor que o critério (ou piora)"
+senao:                                "inconclusivo para o critério: planejar novo experimento com K maior"
+sempre: reportar(razao, diff, limitacoes, ambiente, dados_brutos)
 ```
 
 **2) Gerador aberto com latência medida do instante previsto**
@@ -258,7 +262,7 @@ repetir execucoes em processos separados:
     para lote em lotes(entradas, tamanho_lote):      # lote grande o bastante frente à resolução do relógio
         sumidouro.consumir( operacao(lote) )         # resultado usado: impede eliminação
     t1 = relogio_monotonico()
-    registrar((t1 - t0) / itens_do_lote)
+    registrar((t1 - t0) / tamanho(entradas))         # t0..t1 cobre todos os lotes
 # Reportar distribuição por execução, IC e, se aplicável, o mínimo como estimador de melhor caso.
 ```
 

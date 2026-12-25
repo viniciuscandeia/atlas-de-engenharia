@@ -118,7 +118,7 @@ Complementos: manter proxificados os registros DNS que apontam para a borda; rev
 - [ ] Nenhum registro de nome público revela o endereço real da origem.
 - [ ] Todo serviço exposto tem dono, domínio e limites explícitos; nada exposto "por acaso" por porta de nó aberta.
 - [ ] Nenhum balanceador por serviço sem justificativa.
-- [ ] Verificações de saúde da borda refletem prontidão real das réplicas; o desligamento drena conexões.
+- [ ] Verificações de saúde da borda refletem a prontidão das réplicas, sem dependência compartilhada por elas; o desligamento drena conexões.
 - [ ] Cabeçalho de endereço do cliente é sobrescrito na primeira entrada.
 - [ ] Regras de roteamento não dependem de comportamento específico de implementação.
 - [ ] Há teste de falha: perder uma réplica ou domínio de falha da borda não derruba o serviço.

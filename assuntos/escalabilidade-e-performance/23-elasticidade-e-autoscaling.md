@@ -18,7 +18,7 @@ A escala horizontal e vertical em si (o que significa clonar, dividir, esticar) 
 | Estratégia | Como decide | Antecipa? | Ponto forte | Ponto fraco |
 |---|---|---|---|---|
 | Por limiar (regras/passos) | Se o sinal passa de X por Y segundos, soma ou subtrai uma quantidade fixa; depois fica inerte por um período | Não (reativa) | Simples e previsível | Limiares são por aplicação e exigem ajuste fino; mal ajustados, oscilam |
-| Por rastreamento de alvo | Mantém o sinal perto de um valor-alvo, com tamanho proporcional: `desejado = ceil(atual × sinal_atual / sinal_alvo)` | Não (reativa) | Proporcional ao desvio, poucos parâmetros, comportamento de termostato | Só funciona com sinal que varia inversamente à capacidade |
+| Por rastreamento de alvo | Mantém o sinal perto de um valor-alvo, com tamanho proporcional: `desejado = ceil(prontas × sinal_das_prontas / sinal_alvo)` | Não (reativa) | Proporcional ao desvio, poucos parâmetros, comportamento de termostato | Só funciona com sinal que varia inversamente à capacidade |
 | Agendada | Muda mínimo/máximo/tamanho em horários fixos | Sim (por calendário humano) | Cobre eventos conhecidos e ramp-ups previsíveis | Exige que alguém conheça o padrão; quebra quando o padrão muda |
 | Preditiva | Prevê a carga a partir do histórico (padrões diários e semanais) e sobe antes dela | Sim (por padrão aprendido) | Esconde o tempo de inicialização longo | Não vê o que nunca aconteceu; precisa de histórico e de carga cíclica |
 | Por evento/fila | Dimensiona pelo trabalho pendente (atraso de fila, itens por consumidor) | Parcial (a fila é carga já aceita) | Sinal direto para trabalho assíncrono | Tamanho absoluto da fila não é proporcional à frota (ver Regras) |
@@ -49,11 +49,11 @@ Essa soma, não o tempo de "criar uma instância", é o que se compara à rampa 
 
 **Sinal e alvo**
 
-1. **DEVE** dirigir a escala por um sinal que reflita **saturação** da capacidade e varie **inversamente e de forma aproximadamente proporcional** ao número de unidades quando a carga se distribui entre elas (utilização do recurso gargalo, requisições em voo por unidade, requisições por segundo por unidade, atraso ou backlog de fila por consumidor). Porque: o rastreamento de alvo calcula o novo tamanho por proporção; um sinal que não cai quando a frota cresce faz o laço crescer até o teto ou ficar parado.
+1. **DEVE** dirigir a escala por um sinal que reflita **saturação** da capacidade e varie **inversamente e de forma aproximadamente proporcional** ao número de unidades quando a carga se distribui entre elas (utilização do recurso gargalo, requisições por segundo por unidade, atraso ou backlog de fila por consumidor; requisições em voo por unidade só quando o tempo de serviço é dominado pelo recurso da própria unidade, ver regra 19). Porque: o rastreamento de alvo calcula o novo tamanho por proporção; um sinal que não cai quando a frota cresce faz o laço crescer até o teto ou ficar parado.
 2. **EVITAR** como sinal de escala: contagem total de requisições recebidas pelo balanceador (não depende da frota), latência (sobe com a carga, mas não de forma proporcional e é dominada por causas que capacidade não resolve, como dependência lenta) e tamanho absoluto de fila (não considera quantos consumidores existem, e escala demais enquanto a fila drena). Porque: esses sinais enganam o laço de controle. Normalizar por unidade (backlog por instância em serviço, requisições por instância) conserta o caso da fila e do volume.
 3. **DEVERIA** medir capacidade em recursos (CPU, memória, concorrência) e não em requisições por segundo fixas. Porque: o custo por requisição muda com o tempo, com o cliente e com a versão; uma constante de QPS por instância envelhece. Quando o recurso gargalo não é CPU (conexões, descritores, threads, banda), usar esse recurso como sinal, ou o sinal de CPU ficará baixo enquanto o sistema satura.
 4. **DEVE** escolher o alvo a partir de um teste de carga que revele o ponto onde a latência degrada (o "joelho"), e fixar a utilização-alvo **abaixo** dele pela folga exigida pela rampa (ver Decisões). Porque: o alvo é a decisão de folga; chutar 70% ou 50% sem medir é decidir a disponibilidade no escuro. Ver [Latência](./02-latencia-percentis-e-cauda.md) e [Leis de escalabilidade e filas](./03-leis-de-escalabilidade-e-teoria-de-filas.md).
-5. **DEVE** excluir do cálculo do sinal as unidades que ainda não estão prontas e as que estão doentes ou travadas, ou então tratá-las de forma conservadora (na subida, supor consumo zero das unidades novas; na descida, supor consumo cheio das que faltam). Porque: unidade sem pronta puxa a média para baixo e faz o laço achar que há folga; unidade travada conta como capacidade que não existe.
+5. **DEVE** excluir do cálculo do sinal as unidades que ainda não estão prontas e as que estão doentes ou travadas, ou então tratá-las de forma conservadora (na subida, supor consumo zero das unidades novas; na descida, supor consumo cheio das que faltam). O multiplicador tem de contar o mesmo conjunto do sinal: média só das prontas vezes a frota inteira repete a subida a cada ciclo até o máximo. Porque: unidade sem pronta puxa a média para baixo e faz o laço achar que há folga; unidade travada conta como capacidade que não existe.
 6. **DEVE** tratar **ausência de métrica** como condição de alerta e ter política explícita (não escalar para baixo sem dados; manter ou subir). Porque: sem pontos de dados o laço fica cego e deixa de agir justamente quando algo quebrou no monitoramento. Ver [Observabilidade e operação](../observabilidade-e-operacao/).
 
 **Atraso, estabilização e oscilação**
@@ -71,12 +71,12 @@ Essa soma, não o tempo de "criar uma instância", é o que se compara à rampa 
 14. **DEVE** definir mínimo e máximo explícitos, com o máximo respaldado por cota (de conta, de rede, de dependências) e por orçamento, e **alertar quando a frota chega ao máximo**. Porque: o máximo é a proteção contra descontrole (laço defeituoso, vazamento que consome CPU sem trabalho útil), mas se for atingido em silêncio o sistema volta a ser estático sem ninguém perceber.
 15. **DEVE** prover um **interruptor** (kill switch) para desligar o autoscaling e fixar o tamanho manualmente, simples, rápido e documentado. Porque: quando o laço amplifica uma falha (descontrole, dependência travada), a primeira ação do operador é congelá-lo.
 16. **DEVE** distribuir a capacidade entre domínios de falha e rebalanceá-la, com mínimo por domínio. Porque: sem rebalanceamento, uma zona cresce muito mais que as outras e o isolamento de falhas se perde.
-17. **DEVE** coordenar escala e descarte seletivo de carga (load shedding): o limiar de descarte deve ficar **acima** do de escala, e o sinal de escala não pode ser suprimido pelo próprio descarte. Porque: se o descarte mantém a CPU baixa, o sinal que dirige a escala nunca dispara; e a CPU deixa de indicar a distância até o limite de capacidade. Usar um sinal de carga **oferecida** (requisições chegando, incluindo as rejeitadas) ou concorrência para a escala. Descarte e proteção em si: [Resiliência](../resiliencia-e-tolerancia-a-falhas/).
+17. **DEVE** coordenar escala e descarte seletivo de carga (load shedding): o limiar de descarte deve ficar **acima** do de escala, e o sinal de escala não pode ser suprimido pelo próprio descarte. Porque: se o descarte mantém a CPU baixa, o sinal que dirige a escala nunca dispara; e a CPU deixa de indicar a distância até o limite de capacidade. Se o limiar não puder ficar acima, usar como sinal a taxa **oferecida** por unidade pronta (aceitas mais rejeitadas) dividida pela capacidade medida por unidade. Descarte e proteção em si: [Resiliência](../resiliencia-e-tolerancia-a-falhas/).
 
 **Dependências e interações**
 
-18. **DEVE** calcular antes de ligar o autoscaling o que a dependência suporta no **máximo** da frota: `máx_instâncias × conexões_por_instância ≤ limite_da_dependência` (com folga), e o mesmo para taxa de chamadas, cota de terceiros e concorrência. Limitar o máximo da camada elástica ao que a dependência absorve, ou escalar a dependência junto, ou protegê-la com filas e limites. Porque: a dependência é o que satura primeiro; escalar a frente sem coordenar só aumenta a carga sobre o ponto mais frágil. Ver [Escala vertical e horizontal](./11-escala-vertical-e-horizontal.md) e [Replicação e réplicas de leitura](../banco-de-dados/17-replicacao-e-replicas-de-leitura.md).
-19. **DEVE** garantir que, quando a dependência trava, o laço não responda criando mais unidades presas esperando-a (escalar pelo sinal de carga **útil**, e com prazo máximo em toda chamada para que a unidade não segure recursos para requisição abandonada). Porque: escalar em cima de dependência travada adiciona requisições presas e impede a dependência de se recuperar.
+18. **DEVE** calcular antes de ligar o autoscaling o que a dependência suporta no **máximo** da frota: `máx_instâncias × conexões_por_instância ≤ min(pool útil da dependência, limite de conexões com folga)`, em que o pool útil vem do hardware dela ([acesso a dados](../banco-de-dados/11-acesso-a-dados-pela-aplicacao.md), regra 16), e o mesmo para taxa de chamadas, cota de terceiros e concorrência. Limitar o máximo da camada elástica ao que a dependência absorve, ou escalar a dependência junto, ou protegê-la com filas e limites. Porque: a dependência é o que satura primeiro; escalar a frente sem coordenar só aumenta a carga sobre o ponto mais frágil. Ver [Escala vertical e horizontal](./11-escala-vertical-e-horizontal.md) e [Replicação e réplicas de leitura](../banco-de-dados/17-replicacao-e-replicas-de-leitura.md).
+19. **DEVE** garantir que, quando a dependência trava, o laço não responda criando mais unidades presas esperando-a: bloquear a **subida** (manter o tamanho e alertar) quando a fração de erros ou de prazos vencidos da dependência passar de um limiar; não usar concorrência como sinal em serviço que passa a maior parte do tempo esperando dependência, porque ela sobe justamente nesse estado; e ter prazo máximo em toda chamada, para que a unidade não segure recursos para requisição abandonada. Porque: com a dependência saturada, mais unidades não aumentam a vazão, só adicionam requisições presas e impedem a recuperação.
 20. **DEVERIA** contar com o efeito de **cache frio** nas unidades novas: elas chegam sem cache e geram rajada de leituras ao armazenamento de origem. Aquecer antes de receber tráfego, entrar no balanceador de forma gradual (partida lenta) ou usar cache compartilhado. Porque: a subida de capacidade pode derrubar o backend por miss em massa ([Cache: modos de falha](./18-stampede-e-modos-de-falha-de-cache.md)). Sobre balanceamento de unidade nova, ver [Balanceamento de carga](./13-balanceamento-de-carga.md).
 21. **DEVE** drenar na descida: tirar a unidade do balanceador, esperar as requisições em voo terminarem e só então encerrá-la; para consumidores de fila, proteger itens em processamento contra remoção ou devolvê-los à fila. Porque: remover unidade com trabalho em andamento gera erro visível ao usuário e trabalho duplicado. O detalhe do desligamento gracioso está em [Infraestrutura e runtime](../infraestrutura-e-runtime/); o dimensionamento de consumidores e a contrapressão em [Mensageria e processamento assíncrono](../mensageria-e-processamento-assincrono/).
 
@@ -97,7 +97,7 @@ Essa soma, não o tempo de "criar uma instância", é o que se compara à rampa 
 | Se | Faça | Senão |
 |---|---|---|
 | A carga cresce devagar em relação a `T_reação`, e a folga fixa cobre o crescimento nesse intervalo | Escala reativa por rastreamento de alvo | Acrescentar folga fixa, agenda ou predição (abaixo) |
-| O sinal cai quando se adicionam unidades (utilização, concorrência por unidade, requisições por unidade, atraso por consumidor) | Rastreamento de alvo sobre esse sinal | Normalizar por unidade, ou compor um sinal; se não der, regras por limiar com passos |
+| O sinal cai quando se adicionam unidades (utilização, requisições por unidade, atraso por consumidor; concorrência por unidade só sem espera por dependência) | Rastreamento de alvo sobre esse sinal | Normalizar por unidade, ou compor um sinal; se não der, regras por limiar com passos |
 | Trabalho assíncrono por fila | Escalar por backlog por consumidor, com alvo = latência aceitável ÷ tempo médio de processamento por item | Escalar pela idade do item mais antigo, com limite máximo de consumidores |
 | Pico conhecido (data, horário, campanha) | Agenda que define o **mínimo**, com a reativa acima | Folga fixa maior e teste de carga antes do evento |
 | Carga cíclica diária/semanal e inicialização longa | Preditiva (primeiro só-previsão) com reativa como piso | Agendada, ou reduzir `T_inicialização` |
@@ -107,7 +107,8 @@ Essa soma, não o tempo de "criar uma instância", é o que se compara à rampa 
 | Uso intermitente, tolera segundos de espera, custo sensível | Escala a zero | Mínimo de uma unidade |
 | Recurso gargalo é memória/estado e o horizontal não é viável | Ajuste vertical automático com margem contra estouro | Dividir o estado ([escala horizontal](./11-escala-vertical-e-horizontal.md)) |
 | Frota muito pequena (2 a 4 unidades) | Banda de tolerância, mínimo por domínio de falha, passos de 1 unidade | Evitar proporcionalidade fina; fixar o tamanho |
-| Descarte seletivo ativo | Limiar de descarte acima do de escala; sinal de carga oferecida | Reconsiderar, pois a escala nunca verá a carga |
+| Descarte seletivo ativo | Limiar de descarte acima do de escala | Sinal de taxa oferecida por unidade pronta; sem nenhum dos dois, a escala nunca verá a carga |
+| Dependência a jusante lenta ou com erros acima do limiar | Bloquear a subida, manter o tamanho e alertar | Subir só se a saturação medida é da própria unidade |
 
 **Regra derivada para a folga** (dedução a partir das fontes, não fórmula de nenhuma delas):
 
@@ -164,8 +165,9 @@ Exemplo numérico: joelho em 80%, rampa de 5% por minuto, `T` = 8 min: `U_alvo �
 | Escala "por tamanho da fila" cria excesso de consumidores enquanto a fila drena | Normalizar por consumidor: backlog por instância ÷ backlog aceitável |
 | Média de utilização baixa, mas o sistema lento (unidades novas frias ou doentes na média) | Excluir não prontas e travadas do sinal; verificação de prontidão |
 | Dependência a jusante cai quando a camada escala | Teto pela dependência; escalar a dependência; fila ou limite de taxa |
-| Dependência travada e a frota cresce com requisições presas | Prazo em toda chamada; sinal de carga útil; interruptor; máximo baixo |
-| Descarte seletivo mantém CPU baixa e a escala nunca dispara | Sinal de carga oferecida; limiar de descarte acima do de escala |
+| Dependência travada e a frota cresce com requisições presas | Prazo em toda chamada; bloqueio da subida por erro da dependência; não usar concorrência como sinal; interruptor |
+| Descarte seletivo mantém CPU baixa e a escala nunca dispara | Limiar de descarte acima do de escala, ou sinal de taxa oferecida por unidade pronta |
+| Um pico leva a frota ao máximo em poucos ciclos, embora metade bastasse | Multiplicador conta só as prontas; enquanto há unidade aquecendo, não pedir mais que o já pedido |
 | Redução agressiva depois do pico e falta de capacidade no pico seguinte | Janela de descida pelo ciclo da carga; mínimo agendado antes do próximo pico |
 | Primeiro usuário após período ocioso espera segundos (partida a frio) | Manter unidade quente; reduzir inicialização; reter requisição na partida |
 | Tudo escala ao mesmo tempo no começo do dia e o cache de origem derrete | Aquecimento, entrada gradual, escala agendada escalonada |
@@ -177,12 +179,14 @@ Exemplo numérico: joelho em 80%, rampa de 5% por minuto, `T` = 8 min: `U_alvo �
 
 ## Exemplo agnóstico
 
-Camada de aplicação sem estado, em três domínios de falha, atrás de um balanceador, com banco que aceita no máximo 600 conexões. Pior rampa observada: 5% por minuto; `T_reação` medido: 8 min (2 de medição e decisão, 1 de provisionamento, 4 de inicialização e aquecimento, 1 de registro). Joelho de utilização medido: 80%.
+Camada de aplicação sem estado, em três domínios de falha, atrás de um balanceador, com banco de 48 núcleos que aceita no máximo 600 conexões. Pior rampa observada: 5% por minuto; `T_reação` medido: 8 min (2 de medição e decisão, 1 de provisionamento, 4 de inicialização e aquecimento, 1 de registro). Joelho de utilização medido: 80%.
 
 ```
 # 1. Orçamento de conexões da dependência (regra 18)
-conexões_por_instância = 20
-máx_instâncias ≤ 600 × 0,8 / 20 = 24            # 20% de folga para outros clientes do banco
+pool_útil  = 48 × 2 = 96                        # ponto de partida pelo hardware; validar por teste (banco-de-dados/11, regra 16)
+pool_total = min(96, 600 × 0,8) = 96            # o limite configurado é teto, não alvo
+conexões_por_instância = 4
+máx_instâncias ≤ 96 / 4 = 24                    # para crescer além disso: intermediário de conexões
 
 # 2. Alvo pela regra derivada
 U_alvo = 0,80 / (1 + 0,05 × 8) × (3 - 1) / 3 ≈ 0,38
@@ -194,8 +198,10 @@ política "rastreamento de alvo":
   sinal         = utilização média de CPU das instâncias PRONTAS     # excluir não prontas
   alvo          = 0,45
   tolerância    = ±10% do alvo                                       # banda
-  aquecimento   = 4 min       # instância nova não conta no sinal e bloqueia descida
-  subida        = sem espera, passo máximo +100% por ciclo de 1 min
+  aquecimento   = 4 min       # instância nova não conta no sinal nem no multiplicador, e bloqueia descida
+  subida        = sem espera, no máximo o dobro do tamanho que a frota tinha no início do minuto
+  descarte      = a partir de 0,70 de CPU     # acima do alvo (0,45), abaixo do joelho (0,80): a escala vê a carga antes
+  bloqueio      = sem subida se > 10% das chamadas ao banco falham ou vencem o prazo
   descida       = estabilização 30 min (maior recomendação da janela),
                   máx. 20% da frota por 5 min,
                   drenagem do balanceador 60 s antes de encerrar
@@ -220,14 +226,28 @@ mínimo 2, máximo limitado pela dependência a jusante
 
 # 5. Laço (pseudocódigo)
 a cada 15 s:
-  sinal = média(utilização das instâncias prontas, janela 1 min)
-  se sinal ausente por > 2 ciclos: alertar; não reduzir
-  desejado = ceil(atual × sinal / alvo)
-  se |sinal/alvo - 1| ≤ tolerância: desejado = atual
-  registrar recomendação
-  subir = desejado (imediato, limitado pelo máximo)
-  descer = max(recomendações dos últimos 30 min), limitado por taxa
-  tamanho_novo = clamp(mínimo, máximo, subir ou descer conforme direção)
+  # doentes não entram em nenhuma das duas contagens: são substituídas, não escaladas
+  prontas = instâncias prontas; aquecendo = instâncias subindo dentro do prazo de aquecimento
+  úteis   = prontas + aquecendo
+  se úteis < mínimo: subir ao mínimo                             # vale mesmo sem sinal ou com subida bloqueada
+  se prontas == 0: manter tamanho; alertar; próximo ciclo        # sem média possível; não é "carga zero"
+  sinal = média(utilização das prontas, janela 1 min)
+  # pronta sem métrica: conta como 0 se o resultado for subir, como 100% do alvo se for descer
+  se sinal ausente: manter tamanho; alertar se > 2 ciclos; próximo ciclo
+  # tráfego zero é sinal = 0, medido e válido: leva ao mínimo pela descida normal
+
+  desejado = ceil(prontas × sinal / alvo)                        # NÃO úteis × sinal: contaria a mesma falta de novo
+  se |sinal/alvo - 1| ≤ tolerância: desejado = úteis
+  se aquecendo > 0: desejado = max(desejado, úteis)              # espera o que já pediu; sobe mais só se faltar
+  desejado = clamp(mínimo, máximo, desejado)
+  registrar recomendação                                         # já dentro dos limites
+  se desejado > úteis:
+      se dependência acima do limiar de falha: manter; alertar
+      senão: tamanho_novo = min(desejado, 2 × tamanho_no_início_do_minuto, máximo)
+  senão:                                                         # descida nunca aumenta a frota
+      tamanho_novo = max(min(úteis, maior recomendação dos últimos 30 min), limite de 20% por 5 min, mínimo)
+
+# 10 prontas a 90%: desejado 20. Durante os 4 min de aquecimento, as mesmas 10 a 90% continuam dando 20.
 ```
 
 Teste obrigatório antes de produção: degrau de 5% por minuto por 20 min (frota cresce sem erro?), degrau instantâneo de +30% (quem absorve: folga, fila ou descarte?), pico-recuo-pico em 40 min (sem oscilação nem remoção precoce), dependência lenta (frota não cresce em torno dela).

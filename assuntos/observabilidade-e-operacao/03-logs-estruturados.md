@@ -21,7 +21,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 **Nível (severidade).** Rótulo ordenado que declara a urgência e a ação esperada. Só é útil se cada nível implicar uma resposta diferente de quem lê ou de quem é notificado.
 
-**Log como fluxo.** O processo escreve seu fluxo de eventos, sem buffer, na saída padrão; o ambiente de execução captura, roteia e armazena. A aplicação não conhece destino, rotação nem retenção. Isso separa a emissão (responsabilidade da aplicação) do transporte e armazenamento (ver [pipeline de telemetria](./09-pipeline-de-telemetria.md)).
+**Log como fluxo.** O processo escreve seu fluxo de eventos na saída padrão, sem reter eventos além de frações de segundo; o ambiente de execução captura, roteia e armazena. A aplicação não conhece destino, rotação nem retenção. Isso separa a emissão (responsabilidade da aplicação) do transporte e armazenamento (ver [pipeline de telemetria](./09-pipeline-de-telemetria.md)).
 
 **Log de diagnóstico × log de auditoria operacional.** Diagnóstico responde "por que o sistema se comportou assim?" e pode ser descartado, amostrado e rotacionado. Auditoria operacional responde "quem fez o quê, quando e com que resultado" para ações de operadores e mudanças de configuração; exige completude, integridade e retenção definida, e não pode sofrer amostragem. A trilha de auditoria de segurança em si é outro tópico (ver [segurança por design](../seguranca-por-design/)); aqui só se separa o fluxo para que as duas políticas não se contaminem.
 
@@ -42,7 +42,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 ### Campos obrigatórios
 
 8. **DEVE** incluir em todo evento: instante de ocorrência em formato internacional não ambíguo com fuso (UTC), nível, mensagem/tipo, nome e versão do serviço, instância ou réplica de origem, ambiente. Porque: sem isso não há ordenação, filtro por componente nem associação com um release.
-9. **DEVE** incluir identificadores de correlação em todo evento emitido durante uma unidade de trabalho: identificador de requisição ou de trabalho e, quando houver rastro distribuído, identificador de rastro e de trecho. Porque: reunir os eventos de uma mesma falha é a operação mais frequente em investigação (ver [propagação de contexto e correlação](./07-propagacao-de-contexto-e-correlacao-de-sinais.md)).
+9. **DEVE** incluir identificadores de correlação em todo evento emitido durante uma unidade de trabalho: um por unidade de trabalho. Havendo rastro distribuído, ele é o identificador de rastro (mais o de trecho); identificador de requisição separado só em sistema sem rastro. Identificador enviado pelo cliente entra, validado, em campo à parte, nunca como chave. Porque: reunir os eventos de uma mesma falha é a operação mais frequente em investigação, e dois identificadores em paralelo duplicam a propagação (ver [propagação de contexto e correlação](./07-propagacao-de-contexto-e-correlacao-de-sinais.md)).
 10. **DEVE** distinguir o instante em que o evento ocorreu do instante em que foi observado/coletado quando o sistema de coleta os atribui separadamente. Porque: atraso de transporte distorce a linha do tempo de um incidente.
 11. **DEVERIA** incluir, quando aplicável: identificador do ator (usuário, cliente, locatário) em forma já protegida contra exposição, operação ou rota, resultado (sucesso/falha) e código de motivo, duração. Porque: são as dimensões pelas quais se fatia um problema.
 12. **DEVERIA** incluir identificador do release/revisão do código. Porque: correlaciona regressão com implantação.
@@ -68,7 +68,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 24. **DEVE** registrar em erro: tipo do erro, mensagem da causa, o que a operação tentava fazer, identificadores da entrada (já protegidos), nome da dependência envolvida, tentativa atual e limite, e o resultado da decisão (repetir, desistir, degradar). Porque: o log precisa permitir entender e reproduzir a falha sem acesso ao processo.
 25. **DEVE** registrar a pilha de chamadas **uma única vez**, no ponto onde o erro é tratado de fato, e propagar a causa encadeada pelo caminho sem logar de novo. Porque: log-e-relança em cada camada multiplica linhas, dobra contagens de erro e esconde a ocorrência original.
-26. **DEVE** preservar a causa original ao envolver o erro em outro (encadeamento), nunca substituí-la por mensagem genérica. Porque: perder a causa raiz custa horas de investigação.
+26. **DEVE** preservar a causa original ao envolver o erro em outro (encadeamento), nunca substituí-la por mensagem genérica. Porque: perder a causa original custa horas de investigação.
 27. **DEVERIA** registrar também os eventos de entrada que antecederam o erro quando forem poucos e determinantes. Porque: erro sem a entrada que o provocou raramente é reproduzível.
 28. **EVITAR** logar e depois propagar o mesmo erro. Porque: um problema aparece como N eventos em N camadas.
 29. **EVITAR** capturar erro e engoli-lo sem nenhum registro. Porque: tratamento vazio ou apenas "ignorado" está entre as causas recorrentes de falhas graves em produção.
@@ -76,11 +76,11 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 ### Dados sensíveis
 
 30. **DEVE** definir uma lista de dados proibidos em logs: credenciais, segredos, chaves de criptografia, tokens de acesso e identificadores de sessão, dados de pagamento completos, cadeias de conexão, documentos de identificação e dados pessoais não necessários ao diagnóstico. Porque: log é copiado para muitos sistemas, retido por muito tempo e lido por mais gente do que o dado original.
-31. **DEVE** aplicar proteção no ponto de emissão (antes de sair do processo), combinando: não coletar o campo, omitir, mascarar parcialmente, substituir por *hash* com sal ou por pseudônimo estável. Porque: depender só de limpeza posterior deixa o dado exposto durante o trânsito e no armazenamento intermediário.
+31. **DEVE** aplicar proteção no ponto de emissão (antes de sair do processo), combinando: não coletar o campo, omitir, mascarar parcialmente, substituir por identificador interno opaco (preferido) ou por *hash* **com chave** mantida em cofre fora do pipeline de telemetria. Nunca usar *hash* simples nem com sal fixo: documento e telefone são reversíveis por enumeração. Porque: depender só de limpeza posterior deixa o dado exposto durante o trânsito e no armazenamento intermediário.
 32. **DEVE** tornar campos sensíveis não registráveis por construção: tipos de dado com representação textual redigida por padrão, em vez de lembrar cada desenvolvedor de filtrar. Porque: redação manual falha com o tempo.
 33. **DEVE** tratar o objeto inteiro como suspeito: nunca registrar requisição, resposta, cabeçalhos ou objeto de domínio completos; escolher campos permitidos (lista de permissão). Porque: lista de bloqueio esquece o campo novo; lista de permissão falha seguro.
 34. **DEVE** neutralizar quebras de linha e caracteres de controle em valores vindos de fora antes de gravar, preferindo serialização estruturada que escape o conteúdo. Porque: valor externo com quebra de linha forja entradas falsas de log.
-35. **DEVERIA** usar identificador interno opaco em vez de dado pessoal para correlacionar um titular entre eventos. Porque: permite investigar sem expor a pessoa.
+35. **DEVERIA** usar identificador interno opaco em vez de dado pessoal para correlacionar um titular entre eventos. Ele continua sendo dado pessoal enquanto existir a tabela de correspondência ou a chave, com a retenção e a eliminação de [ciclo-de-vida-dos-dados](../ciclo-de-vida-dos-dados/07-propagacao-da-exclusao-e-eliminacao-definitiva.md). Porque: permite investigar sem expor a pessoa.
 36. **DEVERIA** ter teste automatizado que alimenta valores sentinela sensíveis pelo sistema e falha se qualquer um aparecer na saída de log. Porque: converte a política em verificação contínua.
 37. **DEVERIA** classificar campos (público, interno, sensível) no esquema e deixar o pipeline descartar ou redigir por classe. Porque: segunda barreira independente da aplicação (ver [pipeline de telemetria](./09-pipeline-de-telemetria.md)). Retenção legal e direitos do titular estão em [ciclo de vida dos dados](../ciclo-de-vida-dos-dados/).
 
@@ -88,14 +88,14 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 38. **DEVE** tratar volume de log como orçamento, com dono e meta por serviço. Porque: custo de armazenamento cresce linearmente com requisições; em 1.000 requisições/s, uma linha extra de 200 bytes por requisição soma cerca de 15 a 20 GB por dia.
 39. **DEVE** aplicar limitação de taxa a eventos repetitivos idênticos (por tipo de evento e chave): emitir os primeiros, depois um contador de suprimidos por janela. Porque: laço de erro em dependência fora do ar gera milhões de linhas iguais e esconde o resto.
-40. **DEVERIA** amostrar eventos de sucesso rotineiro e reter 100% de erros, de requisições lentas e de unidades de trabalho marcadas para depuração. Porque: o que importa no diagnóstico é a cauda de falhas e lentidão, não a média saudável. Registrar a taxa de amostragem em cada evento que a sofreu, para que contagens possam ser reconstruídas (ver [amostragem e controle de volume](./08-amostragem-e-controle-de-volume-de-telemetria.md)).
+40. **DEVERIA** amostrar eventos de sucesso rotineiro e reter erros, requisições lentas e unidades de trabalho marcadas para depuração até um teto por tipo; acima dele, amostrar com a taxa gravada e manter a contagem exata em métrica. Porque: o que importa no diagnóstico é a cauda de falhas e lentidão, não a média saudável. Registrar a taxa de amostragem em cada evento que a sofreu, para que contagens possam ser reconstruídas (ver [amostragem e controle de volume](./08-amostragem-e-controle-de-volume-de-telemetria.md)).
 41. **DEVERIA** decidir a amostragem **ao final** da unidade de trabalho (com o resultado conhecido), não no início. Porque: só ao final se sabe se a unidade foi lenta ou falhou.
 42. **EVITAR** reduzir volume apagando campos de correlação ou de resultado. Porque: sem eles o evento restante não responde nada.
 43. **EVITAR** logar dentro de laços quentes, por item de lote ou por tentativa de baixo nível. Porque: volume proporcional a itens, não a unidades de trabalho; agregue em contadores e emita um resumo.
 
 ### Fluxo e infraestrutura
 
-44. **DEVE** escrever logs no fluxo de saída do processo, sem buffer excessivo, e deixar roteamento, rotação e retenção ao ambiente. Porque: a aplicação não conhece destinos e arquivo local some com o contêiner.
+44. **DEVE** escrever logs no fluxo de saída do processo, sem buffer que retenha eventos além de frações de segundo (a fila limitada da regra 45 fica entre a unidade de trabalho e a escrita), e deixar roteamento, rotação e retenção ao ambiente. Porque: a aplicação não conhece destinos e arquivo local some com o contêiner.
 45. **DEVE** garantir que log não bloqueie a unidade de trabalho: se o consumidor do fluxo estiver lento ou cheio, descartar ou usar fila limitada com política declarada. Porque: observabilidade não pode causar indisponibilidade.
 46. **DEVERIA** gerar a saída legível por humanos apenas em desenvolvimento local, com o mesmo esquema por baixo. Porque: formato distinto por ambiente esconde erros de esquema.
 
@@ -115,8 +115,8 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 | Falha foi causada por entrada do cliente | Nível informativo ou de aviso, com código de motivo | Falha do próprio sistema ou de dependência: erro |
 | Operação foi repetida e teve sucesso | Registre a tentativa como aviso com contagem, ou só no evento largo (número de tentativas) | Esgotou tentativas: erro, uma vez |
 | Precisa de mais detalhe para um caso específico | Eleve o nível para o escopo estreito (usuário, rota, requisição marcada), com expiração | Não eleve globalmente em produção |
-| Volume ameaça o orçamento | Limite taxa de repetições, amostre sucessos, remova campos de baixo valor | Nunca amostre auditoria operacional nem erros |
-| Campo contém ou pode conter dado sensível | Omita, ou substitua por pseudônimo ou hash com sal | Se há dúvida, não registre |
+| Volume ameaça o orçamento | Limite taxa de repetições, amostre sucessos, remova campos de baixo valor | Nunca amostre auditoria operacional; erros, só acima do teto por tipo, com contagem exata |
+| Campo contém ou pode conter dado sensível | Omita, ou substitua por identificador opaco ou hash com chave | Se há dúvida, não registre |
 | Precisa correlacionar um titular entre eventos | Use identificador interno opaco | Evite dado pessoal direto |
 | O mesmo erro passa por várias camadas | Encadeie a causa e registre uma vez no ponto de tratamento | Camadas intermediárias só acrescentam contexto ao erro |
 
@@ -162,7 +162,7 @@ Regra prática: se ninguém faria nada de diferente ao ver a linha, ela está no
 - [ ] Valores externos escapados; sem quebra de linha crua.
 - [ ] Nenhuma linha em laço quente ou por item de lote.
 - [ ] Níveis coerentes: erro só para falha do sistema; entrada inválida do cliente fora do nível de erro.
-- [ ] Taxa de amostragem registrada nos eventos amostrados; erros e lentidão retidos integralmente.
+- [ ] Taxa de amostragem registrada nos eventos amostrados; erros e lentidão retidos até o teto por tipo, com contagem exata em métrica.
 - [ ] Nenhum tratamento de exceção vazio ou que engole falha sem registro.
 - [ ] Evento largo emitido também no caminho de falha.
 
@@ -205,8 +205,8 @@ func tratar_requisicao(req):
     ev.versao      = CONFIG.revisao_codigo
     ev.instancia   = CONFIG.instancia
     ev.ambiente    = CONFIG.ambiente
-    ev.id_req      = req.id_correlacao ou gerar_id()
-    ev.id_rastro   = contexto_rastro.id     # se houver
+    ev.id_rastro   = contexto_rastro.id     # gerado na borda; é o identificador de correlação
+    ev.id_externo  = validar_formato_e_tamanho(req.id_correlacao)   # do cliente: só consulta, nunca chave
     ev.rota        = req.rota_normalizada   # nunca o caminho cru com identificadores
     ev.metodo      = req.metodo
     ev.ator_opaco  = pseudonimo(req.ator)   # nunca dado pessoal direto
@@ -221,7 +221,7 @@ func tratar_requisicao(req):
         ev.resultado    = "falha"
         ev.nivel        = nivel_do_erro(e)  # entrada invalida -> info/aviso; sistema -> erro
         ev.erro_tipo    = e.tipo
-        ev.erro_causa   = causa_raiz(e).mensagem_redigida
+        ev.erro_causa   = causa_original(e).mensagem_redigida
         ev.erro_pilha   = e.pilha           # unica vez, aqui, onde o erro e tratado
         ev.operacao     = "criar_pedido"
         ev.tentativa    = e.tentativa
@@ -229,20 +229,31 @@ func tratar_requisicao(req):
         resp = resposta_de_erro(e)
     finalmente:                              # emitido mesmo em falha
         ev.duracao_ms = (relogio_monotonico() - inicio) em ms
-        taxa = politica_amostragem(ev)       # 1.0 para erro ou duracao_ms > limite ou requisicao marcada
+        contar_metrica(ev.rota, ev.resultado, ev.erro_tipo)   # contagem exata, antes de amostrar
+        taxa = politica_amostragem(ev)       # 1.0 para erro, lento ou marcado, ate o teto por tipo
         se decide_reter(taxa):
             ev.taxa_amostragem = taxa
-            emitir_sem_bloquear(ev)          # fila limitada; falha aqui nunca propaga
+            emitir_sem_bloquear(ev)          # so enfileira; falha aqui nunca propaga
     retorne resp
 
 func emitir_sem_bloquear(ev):
     ev = redigir(ev, lista_de_permissao_de_campos)   # remove/mascara sensiveis
     ev = escapar_valores_externos(ev)
     ev = truncar_valores(ev, LIMITE_TAMANHO)
-    saida_padrao.escrever_linha(serializar(ev))      # tente/ignore: log nunca derruba o trabalho
+    se nao fila_de_log.tentar_enfileirar(ev):        # fila limitada; retorna na hora se cheia
+        contador_logs_descartados.incrementar()
+
+tarefa emissora:                                     # unica que escreve na saida padrao
+    para cada ev em fila_de_log:
+        saida_padrao.escrever_linha(serializar(ev))  # pode bloquear se o leitor atrasar: so ela espera
+    # no desligamento, esvaziar a fila com prazo; morte abrupta perde a fila e o contador
+    # (a perda aparece na reconciliacao de contagens do pipeline, topico 09)
 
 func politica_amostragem(ev):
-    se ev.resultado == "falha" ou ev.duracao_ms > LIMITE_LENTO ou ev.marcado_depuracao: retorne 1.0
+    se ev.marcado_depuracao: retorne 1.0
+    se ev.resultado == "falha" ou ev.duracao_ms > LIMITE_LENTO:
+        se teto_por_tipo.permite(ev.erro_tipo ou "lento"): retorne 1.0
+        retorne TAXA_ACIMA_DO_TETO                   # ex.: 0.01
     retorne TAXA_SUCESSO_ROTINEIRO                   # ex.: 0.1
 ```
 
@@ -250,7 +261,7 @@ Esquema mínimo de campos (nomes ilustrativos):
 
 ```text
 timestamp (UTC)  nivel  tipo  mensagem  servico  versao  instancia  ambiente
-id_req  id_rastro  id_trecho  rota  metodo  status  resultado  duracao_ms
+id_rastro  id_trecho  id_externo  rota  metodo  status  resultado  duracao_ms
 ator_opaco  erro_tipo  erro_causa  erro_pilha  operacao  dependencia  tentativa
 taxa_amostragem
 ```

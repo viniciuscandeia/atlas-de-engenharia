@@ -82,7 +82,7 @@ Existe um ciclo de medo: integração rara gera merges grandes, que geram medo, 
 12. **DEVE** decidir como o merge será feito antes de criar qualquer ramo que viva além de um dia. Porque: ramificar é fácil, mesclar é o custo.
 13. **DEVERIA** usar branch by abstraction ou mudanças incrementais para trocas estruturais grandes, em vez de ramo longo. Porque: mantém o sistema liberável durante semanas de trabalho.
 14. **DEVERIA** fazer revisão síncrona e priorizada (revisão em dupla, ou revisão que interrompe o que o revisor está fazendo). Porque: revisão assíncrona e lenta é a principal causa de ramos que envelhecem.
-15. **DEVERIA** liberar diretamente da linha principal (com marcador de versão) e corrigir adiante (fix forward) quando houver uma só versão em produção e implantação contínua. Porque: elimina ramo de release e o pipeline duplicado dele.
+15. **DEVERIA** liberar diretamente da linha principal (com marcador de versão) e fazer nela a correção definitiva quando houver uma só versão em produção e implantação contínua. Porque: elimina ramo de release e o pipeline duplicado dele. Em incidente, a mitigação vem antes da correção: desligar a flag ou reverter o artefato (ver [12](./12-rollback-e-roll-forward.md)).
 16. **DEVERIA** criar o ramo de release no último momento útil, a partir de um commit conhecido e bom (não necessariamente a ponta), ou retroativamente a partir do marcador da versão liberada. Porque: ramo criado cedo acumula divergência sem ganho.
 17. **DEVERIA** designar uma pessoa (ou dupla, em rodízio) responsável por portar correções aos ramos de release e registrar o que chegou a cada ramo. Porque: portabilidade seletiva sem dono é esquecida; trilha de auditoria evita regressão.
 18. **DEVERIA** limitar a quantidade de ramos de manutenção suportados e adotar "não" como resposta padrão a portabilidades, com exceção de correções de segurança. Porque: cada ramo suportado multiplica o custo de teste e de pipeline.
@@ -99,7 +99,7 @@ Existe um ciclo de medo: integração rara gera merges grandes, que geram medo, 
 |---|---|---|
 | Time muito pequeno (poucos desenvolvedores), alta confiança, testes rápidos | Commit direto na linha principal com verificação local completa | Ramos de curta duração com verificação automática por pedido de integração |
 | Time médio ou grande, muitas pessoas integrando por dia | Ramos curtos (até ~2 dias) + verificação e revisão por pedido de integração; considerar fila de integração em escala muito grande | Commit direto, se o ritmo de commits ainda não gera colisões |
-| Uma só versão em produção, implantação contínua | Liberar da linha principal; corrigir adiante | Ramo de release criado no último momento útil |
+| Uma só versão em produção, implantação contínua | Liberar da linha principal; em defeito, mitigar primeiro ([12](./12-rollback-e-roll-forward.md)) e corrigir nela | Ramo de release criado no último momento útil |
 | Cadência fixa de release com estabilização necessária | Ramo de release curto, a partir da linha principal; correções vão para a linha principal e são portadas | Voltar a investir em testes e flags até a linha principal ficar liberável |
 | Várias versões suportadas por clientes (produto instalado, firmware, API com contrato por versão) | Um ramo de manutenção por versão suportada, só com correções portadas da linha principal | Se só uma versão está viva, um único ramo de release reutilizável ou nenhum |
 | Mudança estrutural grande (trocar componente com muitos clientes) | Branch by abstraction com abstração, migração de clientes, novo fornecedor e remoção do antigo | Se os clientes não podem migrar um a um, trocar tudo de uma vez, mas em passos pequenos sob flag; dividir o fornecedor em subcomponentes |
@@ -190,7 +190,7 @@ integrar:
     sincronizar(linha_principal); compilar_do_zero(); testar()
     pedido_de_integracao -> verificação automática -> revisão síncrona -> integrar -> apagar ramo
 liberar: marcador_de_versao(commit_da_linha_principal) -> pipeline de implantação
-defeito em produção: reproduzir na linha principal -> corrigir com teste -> liberar de novo (fix forward)
+defeito em produção: mitigar (desligar flag ou reverter o artefato) -> reproduzir na linha principal -> corrigir com teste -> liberar de novo
 ```
 
 Política para produto com duas versões suportadas:

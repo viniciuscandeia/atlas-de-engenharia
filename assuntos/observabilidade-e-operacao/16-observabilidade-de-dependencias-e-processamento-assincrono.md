@@ -70,8 +70,8 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 **Filas e streams**
 
-15. **DEVE** gravar o instante de enfileiramento em toda mensagem (ou usar o carimbo que o broker já provê) e calcular, no consumidor, a idade de cada mensagem ao ser retirada. Porque: é a única forma de ter latência fim a fim do trecho assíncrono por mensagem.
-16. **DEVE** expor **idade do item mais antigo** como sinal primário de cada fila, com alerta sobre ela. Porque: tem a unidade da promessa de negócio e sobe mesmo quando o consumidor travou sem gerar erro.
+15. **DEVE** gravar o instante de enfileiramento em toda mensagem (de preferência o carimbo que o broker já provê) e calcular, no consumidor, a idade de cada mensagem ao ser retirada. Com carimbo do produtor, truncar idade negativa em zero contando a ocorrência, e não definir limite menor que o erro de sincronização esperado entre relógios. Porque: é a única forma de ter latência fim a fim do trecho assíncrono por mensagem, e ela subtrai relógios de máquinas diferentes.
+16. **DEVE** expor **idade do item mais antigo** como sinal primário de cada fila, medida **fora do consumidor** (métrica do broker ou observador que espia a cabeça da fila), com alerta sobre ela e sobre a ausência da série. A idade na retirada (regra 15) é SLI, não alarme de travamento. Porque: tem a unidade da promessa de negócio e sobe mesmo quando o consumidor travou sem gerar erro; medida pelo consumidor, ela some ou congela junto com ele.
 17. **DEVE** expor, por fila e por consumidor: taxa de entrada, taxa de saída, itens em voo (retirados e ainda não confirmados), profundidade e taxa de reentrega. Porque: a relação entrada/saída diz se o atraso está crescendo, estável ou se recuperando; itens em voo crescente indicam consumidor que retira e não confirma.
 18. **DEVE** alertar sobre qualquer item entrando na fila de mensagens mortas, para filas onde isso indica defeito, e expor a idade do mais antigo na própria fila de mortas. Porque: mensagem morta é falha de processamento parada; sozinha ela chega tarde, por isso não substitui o alerta de idade (mecanismo em [mensageria](../mensageria-e-processamento-assincrono/)).
 19. **DEVE** medir a idade na primeira tentativa separadamente da idade total. Porque: a primeira tentativa é estável e acusa problema sistêmico cedo; a idade total é inflada por retentativas legítimas.
@@ -84,7 +84,7 @@ relacionados: [observabilidade-e-operacao/01-fundamentos-de-observabilidade-e-op
 
 **Jobs agendados e em lote**
 
-26. **DEVE** exportar, por job, o **instante do último sucesso** como carimbo de tempo absoluto (não "segundos desde"), e alertar quando `agora − último_sucesso > intervalo_esperado + tolerância`. Porque: detecta lançamento perdido, travamento e falha repetida com uma única regra, sem depender de o job se reportar.
+26. **DEVE** exportar, por job, o **instante do último sucesso** como carimbo de tempo absoluto (não "segundos desde"), e alertar quando `agora − último_sucesso > intervalo_esperado + tolerância`, percorrendo a lista de jobs esperados (inventário), com o instante de criação do job no lugar da série que não existe. Porque: detecta lançamento perdido, travamento e falha repetida com uma única regra; iterar só sobre as séries existentes deixa passar o job que nunca rodou.
 27. **DEVE** exportar também o instante da última conclusão (sucesso ou falha), duração da última execução, número de execuções por resultado e total de registros processados. Porque: separa "não rodou" de "rodou e falhou" e permite ver tendência de duração e volume.
 28. **DEVE** gerar o sinal de batimento no fim do job, depois de o efeito persistir, e **somente** em sucesso real. Porque: batimento no início ou em falha cria falso verde.
 29. **DEVE** avaliar o valor entregue, não só a saída do processo: registros lidos, gravados, rejeitados e descartados, e checagem de plausibilidade (volume dentro de faixa histórica; zero registros é suspeito). Porque: job que sai com código zero processando 0 linhas é a falha silenciosa mais comum.
@@ -218,7 +218,8 @@ dep.pool_in_use{dep}, dep.pool_capacity{dep}
   records_read, records_written, records_rejected, duration_ms, outcome }
 
 # Fila
-queue.oldest_age_seconds{queue}               # idade do item mais antigo
+queue.oldest_age_seconds{queue}               # idade do item mais antigo, medida no broker ou por observador
+                                              # independente; fila vazia exporta 0, nunca série ausente
 queue.first_attempt_age_seconds{queue}        # histograma, só na primeira entrega
 queue.enqueued_total{queue}, queue.completed_total{queue}
 queue.in_flight{queue}, queue.redelivered_total{queue}
@@ -229,22 +230,29 @@ job.last_success_timestamp{job}               # carimbo absoluto
 job.last_completion_timestamp{job}            # sucesso ou falha
 job.run_duration_seconds{job}
 job.records_processed_total{job}
+job.last_run_records{job}                     # medidor: registros da última execução
 job.runs_total{job, result}
 job.running_since_timestamp{job}              # 0 se não está executando
 
-# Alertas
-ALERT job_missed:
-  now() - job.last_success_timestamp{job} > expected_interval(job) + grace(job)
+# Alertas: iteram sobre catálogos declarados (jobs, filas, dependências), não sobre as séries que existem
+ALERT job_missed, para cada job em catalogo_de_jobs:
+  last = job.last_success_timestamp{job} se existir, senão catalogo[job].criado_em
+  now() - last > expected_interval(job) + grace(job)
+  # nunca rodou: dispara após o primeiro prazo; intermediário reiniciou e perdeu o valor: dispara (falha fechada)
 
 ALERT job_stuck:
   job.running_since_timestamp{job} > 0
   AND now() - job.running_since_timestamp{job} > max_duration(job)   # p99 histórico + folga
 
 ALERT job_implausible:
-  job.records_processed_in_last_run{job} < lower_bound(job)          # zero é suspeito
+  job.last_run_records{job} < lower_bound(job)                       # zero é suspeito
+  OR (ausente(job.last_run_records{job}) AND job.last_success_timestamp{job} existe)   # sucesso sem contagem
 
 ALERT queue_late:
   queue.oldest_age_seconds{queue} > promised_latency(queue)          # sustentado por janela curta
+
+ALERT queue_metric_absent, para cada fila em catalogo_de_filas (inclusive as de mortas):
+  ausente(queue.oldest_age_seconds{queue}, 5m)                       # sem ela, os alertas de fila calam
 
 ALERT queue_not_draining:
   rate(queue.enqueued_total) > rate(queue.completed_total)
@@ -254,8 +262,11 @@ ALERT dead_letter_nonempty:
   queue.dead_letter_oldest_age_seconds{queue} > 0                    # só filas onde isso significa defeito
 
 ALERT dependency_failing (dependência dura):
-  rate(dep.calls_total{result in (server_error, timeout_response, conn_failed)})
-    / rate(dep.calls_total) > budget(dep)
+  se chamadas(dep, janela) >= MIN_CHAMADAS:
+    rate(dep.calls_total{result in (server_error, timeout_response, conn_failed)})
+      / rate(dep.calls_total) > budget(dep)
+  senão (pouco tráfego, nenhum ou série ausente: razão ruidosa ou 0/0):
+    sonda(dep) falhou em N execuções seguidas OU ausente(sonda(dep))  # regra 10
   # não inclui caller_error nem falha esperada de negócio
 
 # SLI de frescor, de ponta a ponta

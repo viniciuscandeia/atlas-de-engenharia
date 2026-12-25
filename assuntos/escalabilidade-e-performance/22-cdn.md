@@ -45,7 +45,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 
 **Aceleração de conteúdo dinâmico.** Mesmo quando não cacheável, a resposta tende a chegar mais rápido por uma CDN porque: (a) a conexão com o usuário termina perto dele; (b) o trecho entre PoP e origem usa **conexões persistentes pré-aquecidas** (sem handshake de transporte e criptografia por requisição) e janelas de transporte já ajustadas; (c) a CDN pode escolher rotas alternativas melhores que o roteamento padrão entre redes; (d) a compressão e a pré-busca de recursos embutidos reduzem viagens. Relatos de operadoras indicam ganhos de 30% a 50% para transações pequenas via sobreposição de rotas. O ganho é maior quanto mais distante o usuário da origem e menor o corpo da resposta.
 
-**Computação na borda.** Código executado no PoP, em ambiente isolado e leve, no caminho da requisição: reescrita de URL, roteamento, testes A/B, verificação de token, normalização de chave, montagem de página a partir de fragmentos, respostas sintéticas. Os limites são estruturais: pouco tempo de CPU por requisição (de milissegundos a segundos, conforme plano), memória por isolado na casa de ~128 MB, número limitado de subrequisições, startup curto, sem estado local confiável entre requisições e dados que precisam ser lidos de um armazenamento distante da borda. Faz sentido para lógica **curta, sem estado e sem dependência de dado quente centralizado**.
+**Computação na borda.** Código executado no PoP, em ambiente isolado e leve, no caminho da requisição: reescrita de URL, roteamento, testes A/B, verificação de token, normalização de chave, montagem de página a partir de fragmentos, respostas sintéticas. Tempo de CPU e número de subrequisições são limites **de plano**, que mudam: em uma plataforma de referência, em dezembro de 2026, 10 ms de CPU por requisição no nível gratuito e até 5 minutos no pago; confira o limite vigente. Os limites **estruturais** são outros: memória por isolado na casa de 128 MB, ausência de estado local confiável entre requisições e distância até os dados. Faz sentido para lógica **curta, sem estado e sem dependência de dado quente centralizado**.
 
 ## Regras
 
@@ -76,6 +76,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 25. **DEVERIA** observar, por classe de conteúdo: taxa de acerto de requisições e de bytes, offload da origem, latência p50/p95/p99 por região, proporção de resposta obsoleta, tempo de propagação de purga, taxa de erro 5xx da borda e da origem, e razão de miss no escudo. Porque: a média global esconde classes inteiras com acerto zero. Ver [Observabilidade e operação](../observabilidade-e-operacao/).
 26. **EVITAR** que a CDN seja o único lugar em que uma regra de negócio ou de segurança é aplicada. Porque: o caminho direto à origem, o cache antigo e o PoP em falha ignoram a regra.
 27. **DEVERIA** considerar múltiplos provedores de CDN apenas quando a disponibilidade exigida superar a de um provedor, a demanda de capacidade exigir, ou houver restrição regional; senão manter um e investir em contingência de origem. Porque: múltiplos provedores multiplicam configuração, purga, semântica divergente e custo.
+28. **DEVE**, quando a atualidade depende de purga por evento, (a) escolher o TTL de borda como a maior defasagem tolerada se a purga se perder, e não como "longo"; (b) registrar o pedido de purga na mesma transação da escrita (tabela de saída) e reenviar até confirmar; (c) purgar depois que a escrita estiver visível para a leitura que a origem usa ao revalidar, ou repetir a purga após o atraso de replicação; (d) purgar todos os níveis. Porque: queda entre gravar e purgar, réplica atrasada ou um nível esquecido repõem a cópia antiga como fresca pelo TTL inteiro. Ver [invalidação](./17-invalidacao-e-consistencia-de-cache.md), regras 5 e 10.
 
 ## Decisões
 
@@ -83,7 +84,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 |---|---|---|
 | Recurso estático que muda com o release | Hash no nome, TTL de ano, imutável, sem purga | Se a URL não pode mudar, TTL moderado + purga por etiqueta |
 | Conteúdo público dinâmico e popular | TTL curto (1 a 30 s) + servir obsoleto enquanto revalida + colapso | Se frescor é crítico, TTL maior com purga por etiqueta disparada pela escrita |
-| Conteúdo muda por evento da aplicação | "Guardar até avisarem": TTL longo + purga por etiqueta na escrita | Se a CDN não garante purga rápida, TTL curto |
+| Conteúdo muda por evento da aplicação | "Guardar até avisarem": purga por etiqueta registrada na transação da escrita, com TTL igual à maior defasagem tolerada se a purga se perder (regra 28) | Se a CDN não garante purga rápida, TTL curto |
 | Resposta depende do usuário | Não cachear na borda; usar a CDN só como proxy acelerado | Se só uma classe de acesso (ex.: país, plano) varia, incluir essa classe normalizada na chave |
 | Página com esqueleto comum e bloco por usuário | Cachear o esqueleto e carregar o bloco por requisição separada (cliente ou borda) | Se o bloco é pequeno e barato, montar na borda a partir de fragmentos |
 | Resposta varia por idioma, dispositivo ou codificação | Normalizar para poucos valores e incluí-los na chave | Se a variação não muda o corpo, não variar |
@@ -91,6 +92,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 | Origem em várias regiões | Escudo por origem, perto de cada uma | Para uma origem só, um escudo único |
 | Conteúdo quente previsível | Pré-aquecer níveis superiores antes do evento | Se imprevisível, confiar em colapso + obsoleto-enquanto-revalida |
 | Entrega de vídeo ou arquivo grande | Segmentos, faixa de bytes, manifestos curtos e segmentos longos | Para arquivos pequenos, objeto inteiro |
+| Falha total da CDN | Segundo provedor ou camada de contingência própria, autorizados na origem pelo mecanismo da regra 19 | Sem segundo caminho autorizado, é indisponibilidade aceita e documentada |
 | Lógica na borda | Só se for curta, sem estado e com contingência | Senão, na origem ou em serviço regional |
 | Disponibilidade exigida > a de um provedor | Dois provedores com DNS ponderado e configuração gerada de fonte única | Um provedor + origem capaz de absorver parte do tráfego |
 | Purga precisa ter efeito garantido em prazo | Medir propagação, usar versionamento de URL e mecanismo de bloqueio na origem | Aceitar atraso e documentá-lo |
@@ -123,9 +125,9 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 - [ ] Toda entrada que altera o corpo está na chave ou a resposta é privada.
 - [ ] Parâmetros irrelevantes ignorados; ordem dos parâmetros normalizada; cabeçalhos variantes com poucos valores.
 - [ ] Estáticos têm hash no nome, TTL longo e diretiva de imutabilidade.
-- [ ] Respostas de erro (404, 5xx) têm TTL curto e não substituem respostas boas em cache.
+- [ ] Respostas de erro (404, 5xx) têm TTL curto e explícito na borda, `no-store` no navegador para 5xx, e não substituem respostas boas em cache.
 - [ ] Colapso de requisições e servir obsoleto estão ativos e testados.
-- [ ] A purga por etiqueta funciona ponta a ponta e o tempo de propagação foi medido.
+- [ ] A purga por etiqueta funciona ponta a ponta, sobrevive à queda do processo que escreveu, e o tempo de propagação foi medido.
 - [ ] A origem rejeita tráfego que não venha da CDN.
 - [ ] Simulação de falha da origem mostra resposta obsoleta dentro da janela e erro explícito fora dela.
 - [ ] Simulação de partida a frio (cache vazio) não derruba a origem.
@@ -141,7 +143,7 @@ Estudo de uma pilha real de entrega de fotos mostrou a divisão do tráfego por 
 | Usuário vê dado de outro usuário | Resposta personalizada cacheada; marcar como privada, purgar, revisar regras por caminho e extensão (também verificar caminhos que terminam em extensão estática) |
 | Resposta errada para um idioma ou dispositivo | Entrada que muda a resposta fora da chave; incluir valor normalizado ou desligar a variação |
 | Conteúdo novo não aparece após deploy | HTML com TTL longo sem purga, ou estático sem hash no nome; versionar URL e purgar por etiqueta |
-| Conteúdo antigo reaparece depois da purga | Purga em um nível só (borda sem escudo), navegador com TTL longo ou proxy intermediário; purgar todos os níveis, reduzir TTL de navegador |
+| Conteúdo antigo reaparece depois da purga | Purga em um nível só (borda sem escudo), navegador com TTL longo ou proxy intermediário; purgar todos os níveis, reduzir TTL de navegador. Se a origem revalidou por réplica atrasada, purgar de novo após o atraso |
 | Picos de carga na origem logo após purga ou deploy | Purga dura em conteúdo popular; usar purga suave, colapso, escudo, escalonamento |
 | Origem cai quando a borda é reiniciada ou o cache esfria | Origem dimensionada só para acerto alto; dimensionar para partida a frio e ativar escudo |
 | Origem acessível diretamente pela internet | Restringir a origem à CDN; trocar credenciais ou endereço se já exposto |
@@ -194,9 +196,18 @@ funcao construir_chave(req, classe):
 **3. Invalidação por etiqueta quando uma entidade muda.**
 ```
 funcao ao_atualizar_produto(id):
-    gravar_no_banco(id)
-    # a purga é assíncrona; a escrita não espera por ela
-    enfileirar(purgar_suave(etiquetas=["produto:" + id]))
+    na mesma transacao:                      # ou os dois, ou nenhum: a purga não se perde na queda do processo
+        gravar_no_banco(id)
+        saida.inserir(purga(etiquetas=["produto:" + id]))
+    # a escrita não espera pela purga
+
+publicador (em laço):
+    para cada p em saida.pendentes():
+        purgar_suave(p.etiquetas, niveis=[escudo, borda])       # escudo primeiro; falha: tentar de novo, alertar pela idade
+        se a revalidacao pode ler replica: agendar a mesma purga para agora + atraso_maximo_da_replica
+        saida.concluir(p)                    # só depois de confirmada; repetir purga é inofensivo
+    # garante purga pedida ao menos uma vez; não garante instante. Busca iniciada antes da escrita e concluída
+    # depois da purga ainda regrava o antigo: a segunda purga reduz o risco, o TTL de borda é o teto
     # se o produto aparece na listagem da categoria, ela também leva a etiqueta "produto:<id>"
     # na resposta de origem, então não é preciso listar caminhos
 ```
@@ -219,8 +230,11 @@ miss na borda:
         se existe copia_obsoleta e idade <= obsoleto_em_erro: servir(copia_obsoleta)
         senão: servir(pagina_de_erro_com_ttl_curto)    # TTL curto: não guardar erro por muito tempo
 se PoP ou CDN indisponível:
-    DNS/roteamento do cliente desvia para: outro PoP -> segundo provedor -> origem direta com limitador
-    # a origem direta só é viável se dimensionada ou protegida por limitador e degradação
+    DNS/roteamento do cliente desvia para: outro PoP -> segundo provedor ou contingência própria
+    # contingência própria = proxy com cache, limitador e página estática de degradação, autorizada na origem
+    # pelo mesmo mecanismo da regra 19. O endereço da origem nunca entra em DNS público.
+    # o cache dela começa vazio: o limitador segura a origem, dimensionada para 0.03 * R, e o excedente degrada
+    # sem segundo caminho autorizado: indisponibilidade aceita e documentada
 ```
 
 ## Referências

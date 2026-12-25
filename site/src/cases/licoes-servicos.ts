@@ -2628,14 +2628,14 @@ export const rastreamento = {
       title: 'Guardar o que importa',
       body: [
         'A conta de guardar tudo: 8.000 pedidos × 30 requisições = 240.000 por dia; × 6 trechos = 1,44 milhão de trechos; × 0,5 KB ≈ 720 MB por dia. A maior parte é de pedidos normais, iguais entre si.',
-        'A decisão de guardar é tomada no fim de cada rastro: todos os que deram erro ou passaram de 2 s, e 10% dos normais. Fica ≈80 MB por dia, e o custo cai para ≈R$ 750 por mês. O número do rastro vai para o log, então ainda se acha o pedido do cliente que reclamou, mesmo que o rastro não tenha sido guardado.',
+        'A decisão de guardar é tomada no fim de cada rastro: todos os que deram erro ou passaram de 2 s, até um teto por minuto, e 10% dos normais. O teto existe para o dia em que tudo dá erro: a métrica segue contando cada erro, mas os rastros não se multiplicam por dez no pior momento. Num dia comum fica ≈80 MB, e o custo cai para ≈R$ 750 por mês. O número do rastro vai para o log, então ainda se acha o pedido do cliente que reclamou, mesmo que o rastro não tenha sido guardado.',
         'E nada de dado pessoal nos trechos: o trecho diz "estoque, reservar, 7,1 s", não o nome nem o endereço do cliente.',
       ],
       conceitos: [
         {
           id: 'amostragem-de-rastros',
           termo: 'Amostragem de rastros',
-          texto: 'Escolher quais rastros guardar: todos os com erro ou lentos e uma fração dos normais. Mantém o que serve para investigar e corta o custo do resto.',
+          texto: 'Escolher quais rastros guardar: os com erro ou lentos, até um teto, e uma fração dos normais. Mantém o que serve para investigar e corta o custo do resto.',
           formas: ['amostragem'],
         },
       ],

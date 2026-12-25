@@ -167,7 +167,7 @@ organizacao:
 
 convencao-de-nomes:
   formato: "<tipo>-<carga>-<ambiente>[-<regiao>]-<sequencial>"
-  exemplos: ["rede-faturamento-prod-r1-001", "banco-faturamento-nprod-001"]
+  exemplos: ["rede-faturamento-prod-r1-001", "banco-faturamento-teste-001"]
   regra: "somente atributos permanentes; nada de dono, versão ou centro de custo"
 
 rotulos-obrigatorios:
@@ -187,18 +187,18 @@ pedido-de-nova-carga:
   ambientes: [dev, teste, prod]
   regioes: [r1, r2]
   cotas-esperadas:
-    instancias-tipo-A: { r1: 200, r2: 200 }   # r2 dimensionada para assumir r1 em falha
+    instancias-tipo-A: { r1: 400, r2: 400 }   # ativo-ativo: 200 próprias + 200 da outra região em falha
     balanceadores:     { r1: 10,  r2: 10 }
   orcamento-mensal: { dev: 500, teste: 1500, prod: 20000 }
 
 fabrica-de-contas(pedido):
   para cada ambiente em pedido.ambientes:
-    conta = criar-conta(nome="faturamento-" + ambiente, no=cargas.<producao|nao-producao>)
+    conta = criar-ou-obter-conta(nome="faturamento-" + ambiente, no=cargas.<producao|nao-producao>)
     aplicar(conta, base-minima)           # auditoria, rede base, rotulos, orçamento, alertas
     registrar-cotas(conta, pedido.cotas-esperadas)
     solicitar-aumento-de-cota-se(necessario, antecedencia = prazo-do-provedor)
     agendar-alerta-de-uso-de-cota(conta, limiar = 0.8)
-  confirmar-conformidade(conta, regras = [rotulos, regioes, auditoria])
+    confirmar-conformidade(conta, regras = [rotulos, regioes, auditoria])
 ```
 
 ## Referências

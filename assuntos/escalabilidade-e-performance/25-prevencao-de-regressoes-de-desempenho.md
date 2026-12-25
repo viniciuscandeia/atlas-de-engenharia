@@ -221,10 +221,12 @@ para cada operacao com orcamento determinístico:
     se valor > limite: FALHA (limite fixo, resultado reproduzivel)
 
 para cada teste de tempo (3 repeticoes, ordem aleatoria dos dispositivos):
-    valor = resumo(repeticoes)        # minimo para tempo; maximo para memoria de pico
+    valor = resumo(repeticoes)        # regra 11: mediana para tempo de resposta (minimo se os outliers sao so para cima);
+                                      # maximo para memoria de pico
     historico = ultimos m=40 resultados da serie (operacao, config, ambiente, metrica)
-    se valor > media(historico) + n*desvio(historico):   # n = 4, exemplo
-        FALHA (anomalia)
+    se tamanho(historico) < m_minimo: registrar sem bloquear; continuar   # serie nova: ainda sem base
+    se valor > media(historico) + n*max(desvio(historico), piso_de_ruido):   # n = 4, exemplo; piso evita desvio zero
+        FALHA (anomalia)                                 # para vazao, o sinal se inverte
 
 # 2) Contínuo no mainline, ao fim de cada rodada
 para cada serie (operacao, config, ambiente, metrica):
@@ -232,8 +234,9 @@ para cada serie (operacao, config, ambiente, metrica):
     pontos = detectar_mudanca_de_nivel(janela)          # retroativo; nao avalia o ultimo ponto
     para cada ponto em pontos:
         regiao_antes, regiao_depois = trechos estaveis ao redor
-        gravidade = log(media(regiao_antes) / media(regiao_depois))
-        se subiu_o_tempo(ponto): registrar_aviso(ponto, gravidade, intervalo_suspeito)
+        gravidade = abs(log(media(regiao_depois) / media(regiao_antes)))    # magnitude; 2x pior e 2x melhor valem igual
+        piorou = direcao(metrica) == "menor e melhor" ? depois > antes : depois < antes   # tempo x vazao
+        se piorou: registrar_aviso(ponto, gravidade, intervalo_suspeito)
         se ponto em varias series na mesma mudanca: agrupar por mudanca
 
 # 3) Testes controle do ambiente
@@ -246,7 +249,7 @@ para cada teste_controle:
 Triagem e atribuição:
 
 ```text
-fila = pontos_de_mudanca nao_processados, ordenados por gravidade desc
+fila = pontos_de_mudanca nao_processados que pioraram, ordenados por gravidade desc
 para cada ponto em fila:
     se controle mudou no periodo:                  ocultar(ponto, motivo="ambiente")
     senao se grafico mostra ruido correlacionado:  ocultar(ponto, motivo="ruido")
@@ -267,10 +270,11 @@ Comparação em liberação gradual com decisão sequencial (observada continuam
 grupos: controle = versao_anterior, tratamento = candidata (tráfego equivalente)
 a cada novo lote de observacoes:
     atualizar intervalos de confianca validos em qualquer momento para quantis (p50, p95, p99)
-    testar H1: distribuicao_tratamento piora em relacao ao controle (ordem estocastica)
-    se rejeita H1 (taxa de falso positivo controlada em qualquer instante): ABORTAR liberacao
+    testar H0: tratamento nao e pior que o controle (ordem estocastica)
+    se rejeita H0 (taxa de falso positivo controlada em qualquer instante): ABORTAR liberacao
     se intervalo exclui diferenca > tolerancia_pratica: ACEITAR "sem diferenca relevante"
-    se numero maximo de observacoes atingido: decidir com a estimativa atual
+    se numero maximo de observacoes atingido: decidir com a estimativa atual, declarando-a inconclusiva
+    se um grupo nao recebe observacoes: nao aceitar; manter a fracao e alertar
 ```
 
 Monitoramento do crescimento de dados:

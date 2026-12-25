@@ -65,7 +65,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 ### Cache e execução distribuída
 
 17. **DEVE** só habilitar cache remoto depois de o build ser hermético e determinístico, e medir se baixar é mais rápido que construir. Porque: sem isso o cache é fonte de falso acerto, e latência de rede pode anular o ganho.
-18. **DEVE** restringir a escrita do cache remoto ao CI (ou a identidades confiáveis) e deixar clientes de desenvolvedores só-leitura. Porque: o cache guarda binários que serão executados; quem grava nele define o que os outros recebem (envenenamento de cache).
+18. **DEVE** restringir a escrita do cache confiável às execuções de CI de **ramo protegido** (código revisado e integrado) e deixar os clientes de desenvolvedores só-leitura. Execução de PR lê o cache confiável e grava em espaço separado, que nenhum build de linha principal ou de release lê. O build do artefato de produção **DEVE** ignorar cache escrito por execução de menor confiança (ver [cadeia de suprimentos](../seguranca-por-design/13-seguranca-da-cadeia-de-suprimentos.md), regra 44). Porque: o cache guarda binários que serão executados; quem grava nele define o que os outros recebem, e um PR executa código ainda não revisado com a identidade do CI (envenenamento de cache).
 19. **DEVE** proteger o cache com autenticação e transporte cifrado, e ter procedimento para recriar o cache limpo. Porque: cache envenenado se corrige apagando conteúdo; credenciais em texto claro são interceptáveis.
 20. **DEVERIA** excluir do cache compartilhado alvos sensíveis (contêm segredos, saídas com dados de produção). Porque: saídas cacheadas ficam legíveis por quem puder ler o cache.
 21. **DEVERIA** impedir que entradas mudem durante o build (ou detectar a mudança concorrente). Porque: resultado calculado sobre entrada alterada no meio e gravado no cache é inválido e contamina todos.
@@ -77,7 +77,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 24. **DEVE** eliminar fontes de variância dos artefatos publicados: timestamps (usar a data-fonte padronizada derivada do commit), fusos e locale fixos, caminhos de build fixos ou removidos dos binários, ordenação estável de arquivos e entradas de arquivo compactado, metadados de arquivos normalizados, aleatoriedade com semente fixa, versão embutida derivada do commit. Porque: cada item dessa lista faz hashes diferirem sem mudança de código.
 25. **DEVE** registrar o ambiente de build de forma recriável (ferramentas por hash, instruções versionadas). Porque: reprodutibilidade exige que terceiros recriem o ambiente, não só as fontes.
 26. **DEVERIA** verificar reprodutibilidade por reconstrução independente e comparação de hash, no mínimo para artefatos que vão a produção. Porque: é a única verificação confiável e sustenta confiança na cadeia de build (ver [seguranca-por-design](../seguranca-por-design/)).
-27. **EVITAR** versões flutuantes ("a mais recente aceitável") em dependências. Porque: mudanças incompatíveis chegam sem aviso e o build deixa de ser reprodutível.
+27. **EVITAR** versões flutuantes ("a mais recente aceitável") no que se constrói e implanta: use versão exata e arquivo de bloqueio versionado. Biblioteca publicada para terceiros é o caso à parte: declara intervalo com piso (ver [ciclo de vida de dependências](../decisoes-e-documentacao/15-ciclo-de-vida-e-atualizacao-de-dependencias.md), regra 9). Porque: mudanças incompatíveis chegam sem aviso e o build deixa de ser reprodutível; já a versão exata numa biblioteca impõe a escolha a todos os consumidores.
 
 ### Alvos afetados e seleção de testes
 
@@ -103,7 +103,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 
 42. **DEVE** manter um único manifesto global das dependências externas com versão explícita e hash criptográfico de cada uma, alterado só por mudança revisada. Porque: reproduz o build de um commit antigo e bloqueia adulteração.
 43. **DEVE** espelhar dependências externas em servidor sob controle da organização e bloquear acesso direto a registros públicos no build. Porque: o hash protege contra adulteração, o espelho protege contra indisponibilidade.
-44. **DEVE** listar dependências externas transitivas explicitamente no manifesto, em vez de aceitar resolução automática. Porque: resolução automática traz versões conflitantes e quebra a versão única.
+44. **DEVE** registrar toda dependência externa transitiva, com versão e hash, em arquivo versionado e revisado: manifesto escrito à mão ou arquivo de bloqueio gerado pelo resolvedor. O build nunca resolve versões na hora. Porque: resolução durante o build traz versões conflitantes, quebra a versão única e muda o resultado sem mudança no código.
 45. **DEVE** avaliar cada importação como custo recorrente: tem testes passando? quem mantém? que compatibilidade promete? com que frequência quebra? quem fará o upgrade? Porque: reuso é barato ao programar e caro ao manter (segurança, dependência de comportamento observável).
 46. **DEVERIA** nomear um dono para cada pacote de terceiros no repositório. Porque: pacote órfão vira urgência impossível quando um upgrade de segurança é exigido.
 47. **DEVERIA** preferir evidência de testes e CI à confiança em números de versão semântica. Porque: versionamento semântico é estimativa humana; superconstringe (bloqueia upgrades compatíveis) e superpromete (patch que quebra quem dependia de comportamento observável).
@@ -127,7 +127,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 | Projetos têm requisitos distintos de acesso, segredo, licença ou conformidade | Repositórios separados por requisito; monorepo virtual para unificar grafo e ferramentas | Monorepo único com propriedade por diretório |
 | Poucas equipes, poucas dezenas de módulos, uma linguagem | Repositório único simples com ferramentas nativas da linguagem | Sistema de build baseado em artefatos |
 | Mais de uma linguagem, centenas de módulos, CI lento | Sistema de build baseado em artefatos, módulos finos, cache remoto | Mantenha tarefas, mas declare entradas e use cache de camada |
-| Build não hermético ou não determinístico | Corrigir antes de ligar cache remoto | Ligar cache remoto com escrita só no CI |
+| Build não hermético ou não determinístico | Corrigir antes de ligar cache remoto | Ligar cache remoto com escrita só do CI de ramo protegido |
 | CPU local ou do CI é gargalo mesmo com cache | Execução distribuída | Cache remoto apenas |
 | Pipeline roda tudo a cada mudança | Alvos afetados + cache remoto, com execução completa periódica | Particionar testes por tempo se não houver grafo confiável |
 | Repositório com clone lento | Clone parcial + checkout esparso em cone | Monitor de arquivos e índice esparso; depois avaliar sistema de controle de versão com busca sob demanda |
@@ -146,7 +146,7 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 - [ ] A regra da versão única vale para internos e externos, com exceção de migração documentada.
 - [ ] O sistema de build é baseado em artefatos, com módulos finos, dependências diretas explícitas e visibilidade mínima.
 - [ ] Ferramentas do build vêm do repositório, por hash; rede e escrita na árvore de fontes são proibidas nas ações.
-- [ ] Plano para cache local, depois cache remoto com escrita restrita ao CI; só depois execução distribuída.
+- [ ] Plano para cache local, depois cache remoto com escrita restrita ao CI de ramo protegido; só depois execução distribuída.
 - [ ] Alvos afetados definidos: base de comparação, arquivos globais, histórico suficiente no checkout, execução completa periódica.
 - [ ] Propriedade de diretórios definida com equipes como donos e imposição na proteção de ramo.
 - [ ] Manifesto global de externos com hash, espelho interno e dono por pacote.
@@ -156,9 +156,9 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 **Ao revisar**
 - [ ] Segundo build sem mudanças não reconstrói nada; builds em máquinas distintas dão o mesmo hash.
 - [ ] Taxa de acerto do cache remoto monitorada; quedas investigadas por diferença de ambiente.
-- [ ] Clientes de desenvolvedores não escrevem no cache remoto.
+- [ ] Clientes de desenvolvedores e execuções de PR não escrevem no cache que a linha principal e a release leem.
 - [ ] Mudança em arquivo global ou de bloqueio de dependências afeta o conjunto esperado.
-- [ ] Nenhuma dependência com versão flutuante; nenhuma segunda versão de componente sem plano de migração.
+- [ ] Nenhuma dependência com versão flutuante no que é construído e implantado, e transitivas registradas com hash; nenhuma segunda versão de componente sem plano de migração.
 - [ ] Arquivo de propriedade válido, sem linhas ignoradas, protegido por dono, e sem equipe sem permissão.
 - [ ] Artefatos de produção reconstruíveis e com hash conferido; sem timestamp, caminho de build ou ordem de arquivos variável.
 - [ ] Nenhum pacote de terceiros órfão.
@@ -171,11 +171,11 @@ relacionados: [entrega-continua/01-fundamentos-de-entrega-continua, entrega-cont
 | Mesmo commit gera artefatos com hashes diferentes | Remover timestamp, caminho absoluto, ordem não estável e aleatoriedade |
 | Cache remoto com taxa de acerto baixa | Comparar ambiente entre clientes; normalizar variáveis e caminhos; ferramentas por hash |
 | Resultado errado vindo do cache | Achar a entrada não declarada (ferramenta do host, variável de ambiente) e declarar; recriar o cache limpo |
-| Qualquer desenvolvedor escreve no cache compartilhado | Escrita só do CI; clientes somente leitura |
+| Qualquer desenvolvedor, ou qualquer PR pelo CI, escreve no cache compartilhado | Escrita só do CI de ramo protegido; PR em espaço separado; clientes somente leitura |
 | CI executa tudo em cada PR | Alvos afetados com base correta e execução completa periódica |
 | Alvos afetados "perdeu um teste" depois de mudar arquivo de configuração | Tratar arquivos globais como entradas; testar o cálculo com mudanças sintéticas |
 | Duas versões da mesma biblioteca no produto | Regra da versão única; migração incremental com bloqueio de novos usuários da antiga |
-| Dependências transitivas usadas sem declarar | Exigir dependências diretas explícitas; migrar em lote com ferramenta |
+| Dependências transitivas usadas no código sem declarar | Exigir dependências diretas explícitas; migrar em lote com ferramenta |
 | Todo alvo público | Privado por padrão; listas de visibilidade por time |
 | Módulo gigante por projeto | Quebrar em módulos finos por pacote |
 | Polirrepo onde cada mudança exige três PRs sincronizados | Unir em monorepo ou monorepo virtual; ou estabilizar contratos e versionar módulos |
@@ -226,11 +226,13 @@ chave_acao = hash(
 
 executar(acao):
   se local.tem(chave_acao):         usar local
-  senão se remoto.tem(chave_acao):  baixar do remoto
+  senão se remoto.confiavel.tem(chave_acao):               baixar dele
+  senão se é build de PR e remoto.do_pr.tem(chave_acao):   baixar dele
   senão:
     saida = executar_isolado(acao)  # sem rede, sem escrita fora das saídas declaradas
     local.grava(chave_acao, saida)
-    se identidade == CI:            remoto.grava(chave_acao, saida)
+    se identidade == CI e ramo é protegido:  remoto.confiavel.grava(chave_acao, saida)
+    senão se identidade == CI:               remoto.do_pr.grava(chave_acao, saida)   # só este PR lê
 ```
 
 Cálculo de alvos afetados no CI:
